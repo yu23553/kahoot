@@ -354,6 +354,68 @@ export class RoomManager {
     return { ok: true as const }
   }
 
+  /**
+   * 对局中切换个人答题语言：只改该玩家的 language，并按需下发当前题/统计的本地化文案。
+   * 已提交的排序答案会按条目下标映射到新语言，避免计分被语言切换打断。
+   */
+  setPlayerLanguage(socketId: string, language: string) {
+    const info = this.playerSocketIndex.get(socketId)
+    if (!info) return { ok: false as const, message: '未加入房间' }
+    const room = this.rooms.get(info.pin)
+    if (!room) return { ok: false as const, message: '房间不存在' }
+    const player = room.players.get(info.playerId)
+    if (!player) return { ok: false as const, message: '玩家不存在' }
+
+    const langs = quizLanguages(room.quiz)
+    const langCode = String(language ?? '').trim().toLowerCase()
+    if (!langs.some((l) => l.code === langCode)) {
+      return { ok: false as const, message: '不支持的语言' }
+    }
+    if (player.language === langCode) {
+      return {
+        ok: true as const,
+        myLanguage: player.language,
+        snapshot: this.snapshot(room, player.id),
+      }
+    }
+
+    const fallback = quizDefaultLanguage(room.quiz)
+    const prevLang = player.language
+    const existing = room.answers.get(player.id)
+    if (existing?.order?.length && room.phase === 'question') {
+      const q = room.quiz.questions[room.currentQuestionIndex]
+      if (q?.type === 'order') {
+        const oldItems = resolveLocale(q, prevLang, fallback).items ?? []
+        const newItems = resolveLocale(q, langCode, fallback).items ?? []
+        if (oldItems.length === newItems.length && oldItems.length > 0) {
+          const mapped = existing.order.map((item) => {
+            const idx = oldItems.indexOf(item)
+            return idx >= 0 ? newItems[idx] : item
+          })
+          room.answers.set(player.id, { ...existing, order: mapped })
+        }
+      }
+    }
+
+    player.language = langCode
+    touch(room)
+
+    const snapshot = this.snapshot(room, player.id) as Record<string, unknown>
+    if (player.socketId) {
+      this.io.to(player.socketId).emit('player:language', {
+        myLanguage: langCode,
+        question: snapshot.question,
+        questionText: snapshot.questionText,
+        correctAnswers: snapshot.correctAnswers,
+        correctOrder: snapshot.correctOrder,
+        options: snapshot.options,
+        phase: room.phase,
+      })
+    }
+
+    return { ok: true as const, myLanguage: langCode, snapshot }
+  }
+
   private emitLocalized(
     room: Room,
     event: string,

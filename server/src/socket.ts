@@ -225,6 +225,11 @@ export function registerSocketHandlers(io: Server, rooms: RoomManager) {
       ack?.(result)
     })
 
+    socket.on('player:setLanguage', (payload, ack) => {
+      const language = String(payload?.language ?? '')
+      ack?.(rooms.setPlayerLanguage(socket.id, language))
+    })
+
     socket.on('room:sync', (payload, ack) => {
       const pin = String(payload?.pin ?? '')
       const room = rooms.getRoom(pin)

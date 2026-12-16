@@ -76,6 +76,7 @@ type GameContextValue = {
   createRoom: (quizId: string) => Promise<void>
   myLanguage: string | null
   roomLanguages: { code: string; label: string }[]
+  setQuizLanguage: (language: string) => Promise<void>
   joinGame: (pin: string, nickname: string, language?: string) => Promise<void>
   previewRoom: (
     pin: string,
@@ -342,6 +343,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
       phase: GamePhase
       players: Player[]
       locked?: boolean
+      languages?: { code: string; label: string }[]
     }) => {
       setPin(payload.pin)
       setQuizTitle(payload.title)
@@ -349,6 +351,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
       setPhase(payload.phase)
       setPlayers(payload.players)
       if (typeof payload.locked === 'boolean') setLocked(payload.locked)
+      if (Array.isArray(payload.languages)) setRoomLanguages(payload.languages)
     }
 
     const onIntro = (payload: {
@@ -464,6 +467,42 @@ export function GameProvider({ children }: { children: ReactNode }) {
       saveSession(null)
     }
 
+    /** 中途切换答题语言：只刷新题面/统计文案，不重置作答与阶段 */
+    const onLanguage = (payload: {
+      myLanguage?: string
+      question?: PublicQuestion
+      questionText?: string
+      correctAnswers?: string[]
+      correctOrder?: string[]
+      options?: string[]
+    }) => {
+      if (typeof payload.myLanguage === 'string') setMyLanguage(payload.myLanguage)
+      if (payload.question && typeof payload.question === 'object') {
+        setQuestionMeta(payload.question)
+        if (typeof payload.question.endsAt === 'number') {
+          setEndsAt(payload.question.endsAt)
+          setTimeLeft(calcTimeLeft(payload.question.endsAt))
+        }
+      }
+      setRoundStats((prev) => {
+        if (!prev) return prev
+        return {
+          ...prev,
+          questionText:
+            typeof payload.questionText === 'string' ? payload.questionText : prev.questionText,
+          correctAnswers: Array.isArray(payload.correctAnswers)
+            ? payload.correctAnswers
+            : prev.correctAnswers,
+          correctOrder: Array.isArray(payload.correctOrder)
+            ? payload.correctOrder
+            : prev.correctOrder,
+          options: Array.isArray(payload.options) ? payload.options : prev.options,
+        }
+      })
+      if (Array.isArray(payload.correctAnswers)) setCorrectAnswers(payload.correctAnswers)
+      if (Array.isArray(payload.correctOrder)) setCorrectOrder(payload.correctOrder)
+    }
+
     socket.on('connect', onConnect)
     socket.on('disconnect', onDisconnect)
     socket.on('lobby:update', onLobby)
@@ -476,6 +515,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     socket.on('game:reset', onReset)
     socket.on('room:closed', onClosed)
     socket.on('player:kicked', onKicked)
+    socket.on('player:language', onLanguage)
     setConnected(socket.connected)
     if (socket.connected) void tryReconnect()
 
@@ -492,6 +532,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
       socket.off('game:reset', onReset)
       socket.off('room:closed', onClosed)
       socket.off('player:kicked', onKicked)
+      socket.off('player:language', onLanguage)
     }
   }, [tryReconnect])
 
@@ -610,6 +651,48 @@ export function GameProvider({ children }: { children: ReactNode }) {
     [myAnswer],
   )
 
+  const setQuizLanguage = useCallback(async (language: string) => {
+    const code = language.trim().toLowerCase()
+    if (!code) throw new Error('请选择答题语言')
+    const res = await emitAck<{
+      ok: boolean
+      message?: string
+      myLanguage?: string
+      snapshot?: Record<string, unknown>
+    }>('player:setLanguage', { language: code })
+    if (!res.ok) throw new Error(res.message || '切换语言失败')
+    if (typeof res.myLanguage === 'string') setMyLanguage(res.myLanguage)
+    if (res.snapshot) {
+      const snap = res.snapshot
+      if (snap.question && typeof snap.question === 'object') {
+        const q = snap.question as PublicQuestion
+        setQuestionMeta(q)
+        if (typeof q.endsAt === 'number') {
+          setEndsAt(q.endsAt)
+          setTimeLeft(calcTimeLeft(q.endsAt))
+        }
+      }
+      if (typeof snap.myAnswer !== 'undefined') {
+        setMyAnswer(parseMyAnswer(snap.myAnswer))
+      }
+      if (typeof snap.phase === 'string' && snap.phase === 'stats') {
+        setRoundStats((prev) => {
+          const parsed = parseRoundStats(snap)
+          if (!prev) return parsed
+          return {
+            ...prev,
+            questionText: parsed.questionText || prev.questionText,
+            correctAnswers: parsed.correctAnswers ?? prev.correctAnswers,
+            correctOrder: parsed.correctOrder ?? prev.correctOrder,
+            options: parsed.options ?? prev.options,
+          }
+        })
+        if (Array.isArray(snap.correctAnswers)) setCorrectAnswers(snap.correctAnswers as string[])
+        if (Array.isArray(snap.correctOrder)) setCorrectOrder(snap.correctOrder as string[])
+      }
+    }
+  }, [])
+
   const kickPlayer = useCallback(
     async (playerId: string) => {
       if (!user?.token || !pin) throw new Error('无法踢人')
@@ -727,6 +810,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     error,
     myLanguage,
     roomLanguages,
+    setQuizLanguage,
     clearError: () => setError(''),
     createRoom,
     joinGame,
