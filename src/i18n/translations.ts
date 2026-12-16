@@ -86,9 +86,9 @@ const zh: Dict = {
   'dash.backHome': '← 返回首页',
 
   'lobby.closeRoom': '关闭房间',
-  'lobby.invite': '共 {n} 题 · 邀请玩家加入',
+  'lobby.invite': '共 {n} 题',
   'lobby.players': '玩家列表（{n}/80）',
-  'lobby.empty': '还没有人加入。可让玩家输入 PIN，或用微信扫描上方二维码。',
+  'lobby.empty': '还没有人加入。',
   'lobby.start': '开始游戏',
   'lobby.starting': '开始中…',
   'lobby.startFailed': '开始失败',
