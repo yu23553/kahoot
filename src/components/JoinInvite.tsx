@@ -66,7 +66,6 @@ export function JoinInvite({ pin }: Props) {
   if (cloudHosted) {
     return (
       <div className="space-y-4">
-        <p className="text-center text-sm font-bold text-white/80">{t('invite.cloudHint')}</p>
         <div className="mx-auto grid max-w-2xl gap-4 sm:grid-cols-2">
           <div className="rounded-2xl bg-white p-5 text-center text-kahoot-purple shadow-xl">
             <p className="text-sm font-bold text-kahoot-purple/60">{t('invite.pinLabel')}</p>
