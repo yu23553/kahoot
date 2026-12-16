@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { QuestionIntro } from '../components/QuestionIntro'
+import { QuizLanguageSwitcher } from '../components/QuizLanguageSwitcher'
 import { RoundStatsPanel } from '../components/RoundStatsPanel'
 import { AnswerShape, CountdownRing, Logo } from '../components/ui'
 import { useGame } from '../context/GameContext'
@@ -29,11 +30,16 @@ export default function PlayerPlayPage() {
     reconnecting,
     myLanguage,
     roomLanguages,
+    setQuizLanguage,
   } = useGame()
   const { t, questionTypeLabel } = useUiLanguage()
 
   const [fillText, setFillText] = useState('')
   const [orderItems, setOrderItems] = useState<string[]>([])
+  const [switchingLang, setSwitchingLang] = useState(false)
+  /** 相对服务端乱序条目的排列，换语言时用来保留玩家已调顺序 */
+  const orderPermRef = useRef<number[] | null>(null)
+  const orderQuestionIdRef = useRef<string | null>(null)
 
   useEffect(() => {
     if (role !== 'player' || !pin) navigate('/', { replace: true })
@@ -44,13 +50,35 @@ export default function PlayerPlayPage() {
   }, [phase, navigate])
 
   useEffect(() => {
-    setFillText('')
-    if (currentQuestion?.type === 'order') {
-      setOrderItems([...(currentQuestion.items ?? [])])
-    } else {
+    if (currentQuestion?.type !== 'order') {
       setOrderItems([])
+      orderPermRef.current = null
+      orderQuestionIdRef.current = null
+      return
     }
+    const next = currentQuestion.items ?? []
+    const qid = currentQuestion.id
+    const sameQuestion = orderQuestionIdRef.current === qid
+    if (sameQuestion && orderPermRef.current && orderPermRef.current.length === next.length) {
+      setOrderItems(orderPermRef.current.map((i) => next[i] ?? ''))
+      return
+    }
+    orderQuestionIdRef.current = qid
+    orderPermRef.current = next.map((_, i) => i)
+    setOrderItems([...next])
   }, [currentQuestion?.id, currentQuestion?.type, currentQuestion?.items])
+
+  useEffect(() => {
+    setFillText('')
+  }, [currentQuestion?.id])
+
+  const onSwitchLanguage = (code: string) => {
+    if (!code || code === myLanguage || switchingLang) return
+    setSwitchingLang(true)
+    void setQuizLanguage(code)
+      .catch(() => undefined)
+      .finally(() => setSwitchingLang(false))
+  }
 
   const me = players.find((p) => p.id === currentPlayerId)
   const waitingLobby = phase === 'lobby' || phase === 'idle'
@@ -66,13 +94,13 @@ export default function PlayerPlayPage() {
         </div>
         <p className="max-w-xs text-white/80">{t('player.waitStart')}</p>
         <p className="text-sm text-white/50">{t('player.roomCount', { n: players.length })}</p>
-        {myLanguage && (
-          <p className="text-sm font-bold text-white/70">
-            {t('player.quizLang', {
-              lang: roomLanguages.find((l) => l.code === myLanguage)?.label || myLanguage,
-            })}
-          </p>
-        )}
+        <QuizLanguageSwitcher
+          languages={roomLanguages}
+          value={myLanguage}
+          onChange={onSwitchLanguage}
+          disabled={switchingLang || !connected}
+          className="mt-1"
+        />
         {(reconnecting || !connected) && (
           <p className="text-sm font-bold text-amber-300">{t('common.reconnectShort')}</p>
         )}
@@ -94,6 +122,13 @@ export default function PlayerPlayPage() {
   if (phase === 'stats' && roundStats) {
     return (
       <div className="bg-kahoot-gradient min-h-dvh px-4 py-6">
+        <QuizLanguageSwitcher
+          languages={roomLanguages}
+          value={myLanguage}
+          onChange={onSwitchLanguage}
+          disabled={switchingLang || !connected}
+          className="mx-auto mb-4 max-w-4xl"
+        />
         <RoundStatsPanel
           stats={roundStats}
           players={players}
@@ -131,6 +166,12 @@ export default function PlayerPlayPage() {
         <p className="text-white/70">
           {t('player.waitOthers', { a: answeredCount, total: players.length })}
         </p>
+        <QuizLanguageSwitcher
+          languages={roomLanguages}
+          value={myLanguage}
+          onChange={onSwitchLanguage}
+          disabled={switchingLang || !connected}
+        />
       </div>
     )
   }
@@ -147,6 +188,12 @@ export default function PlayerPlayPage() {
       const next = [...prev]
       const [item] = next.splice(from, 1)
       next.splice(to, 0, item)
+      if (orderPermRef.current && orderPermRef.current.length === prev.length) {
+        const perm = [...orderPermRef.current]
+        const [idx] = perm.splice(from, 1)
+        perm.splice(to, 0, idx)
+        orderPermRef.current = perm
+      }
       return next
     })
   }
@@ -180,6 +227,13 @@ export default function PlayerPlayPage() {
         <h1 className="text-center font-display text-xl font-black leading-snug text-white sm:text-2xl">
           {currentQuestion.text}
         </h1>
+        <QuizLanguageSwitcher
+          languages={roomLanguages}
+          value={myLanguage}
+          onChange={onSwitchLanguage}
+          disabled={switchingLang || !connected}
+          className="mt-3"
+        />
       </div>
 
       {type === 'choice' && (
