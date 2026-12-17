@@ -89,6 +89,7 @@ export default function HostCreatePage() {
   const [loaded, setLoaded] = useState(!editId)
   const [customCode, setCustomCode] = useState('')
   const [customLabel, setCustomLabel] = useState('')
+  const [showCustomLangModal, setShowCustomLangModal] = useState(false)
   const tfFallback = [t('tf.true'), t('tf.false')]
 
   useEffect(() => {
@@ -172,6 +173,20 @@ export default function HostCreatePage() {
     setEditLang(lang.code)
   }
 
+  const openCustomLangModal = () => {
+    setCustomCode('')
+    setCustomLabel('')
+    setError('')
+    setShowCustomLangModal(true)
+  }
+
+  const closeCustomLangModal = () => {
+    setShowCustomLangModal(false)
+    setCustomCode('')
+    setCustomLabel('')
+    setError('')
+  }
+
   const addCustomLanguage = () => {
     const code = customCode.trim().toLowerCase().slice(0, 16)
     const label = customLabel.trim().slice(0, 32)
@@ -186,8 +201,7 @@ export default function HostCreatePage() {
     setError('')
     setLanguages([...draft.languages, { code, label }])
     setEditLang(code)
-    setCustomCode('')
-    setCustomLabel('')
+    closeCustomLangModal()
   }
 
   const removeLanguage = (code: string) => {
@@ -335,28 +349,79 @@ export default function HostCreatePage() {
               ),
             )}
           </div>
-          <div className="flex flex-wrap gap-2">
-            <input
-              value={customCode}
-              onChange={(e) => setCustomCode(e.target.value)}
-              placeholder={t('create.codePlaceholder')}
-              className="w-24 rounded-lg border-0 px-2 py-1.5 text-sm font-bold text-kahoot-purple"
-            />
-            <input
-              value={customLabel}
-              onChange={(e) => setCustomLabel(e.target.value)}
-              placeholder={t('create.labelPlaceholder')}
-              className="w-28 rounded-lg border-0 px-2 py-1.5 text-sm font-bold text-kahoot-purple"
-            />
-            <button
-              type="button"
-              onClick={addCustomLanguage}
-              className="rounded-lg bg-white px-3 py-1.5 text-xs font-black text-kahoot-purple"
-            >
-              {t('create.addCustom')}
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={openCustomLangModal}
+            className="rounded-lg bg-white px-3 py-1.5 text-xs font-black text-kahoot-purple"
+          >
+            {t('create.addCustom')}
+          </button>
         </section>
+
+        {showCustomLangModal && (
+          <div
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+            role="presentation"
+            onClick={closeCustomLangModal}
+          >
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="custom-lang-title"
+              className="w-full max-w-sm space-y-4 rounded-2xl bg-white p-5 text-kahoot-purple shadow-xl"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <h3 id="custom-lang-title" className="font-display text-lg font-black">
+                {t('create.addCustom')}
+              </h3>
+              <div className="space-y-3">
+                <label className="block space-y-1">
+                  <span className="text-xs font-bold text-kahoot-purple/70">
+                    {t('create.codePlaceholder')}
+                  </span>
+                  <input
+                    value={customCode}
+                    onChange={(e) => setCustomCode(e.target.value)}
+                    placeholder={t('create.codePlaceholder')}
+                    autoFocus
+                    className="w-full rounded-lg border-2 border-kahoot-purple/15 px-3 py-2 text-sm font-bold outline-none focus:border-kahoot-purple"
+                  />
+                </label>
+                <label className="block space-y-1">
+                  <span className="text-xs font-bold text-kahoot-purple/70">
+                    {t('create.labelPlaceholder')}
+                  </span>
+                  <input
+                    value={customLabel}
+                    onChange={(e) => setCustomLabel(e.target.value)}
+                    placeholder={t('create.labelPlaceholder')}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') addCustomLanguage()
+                    }}
+                    className="w-full rounded-lg border-2 border-kahoot-purple/15 px-3 py-2 text-sm font-bold outline-none focus:border-kahoot-purple"
+                  />
+                </label>
+              </div>
+              {error && <p className="text-sm font-bold text-answer-red">{error}</p>}
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={closeCustomLangModal}
+                  className="flex-1 rounded-xl border-2 border-kahoot-purple/20 py-2.5 text-sm font-black hover:bg-kahoot-purple/5"
+                >
+                  {t('create.cancel')}
+                </button>
+                <button
+                  type="button"
+                  onClick={addCustomLanguage}
+                  className="flex-1 rounded-xl bg-kahoot-magenta py-2.5 text-sm font-black text-white hover:brightness-110"
+                >
+                  {t('create.add')}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* 编辑语言切换 */}
         <div className="flex flex-wrap gap-2">
@@ -654,7 +719,9 @@ export default function HostCreatePage() {
           })}
         </div>
 
-        {error && <p className="font-bold text-red-200">{error}</p>}
+        {error && !showCustomLangModal && (
+          <p className="font-bold text-red-200">{error}</p>
+        )}
 
         <div className="sticky bottom-4 flex flex-col gap-2 sm:flex-row">
           <button
