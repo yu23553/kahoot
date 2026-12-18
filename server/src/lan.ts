@@ -1,5 +1,15 @@
 import { networkInterfaces } from 'node:os'
 
+/** 是否为局域网 / 本机主机名（含可选端口） */
+export function isLanOrLocalHost(hostname: string) {
+  const host = hostname.replace(/^\[|\]$/g, '').split(':')[0] || hostname
+  if (host === 'localhost' || host === '127.0.0.1' || host === '::1') return true
+  if (/^192\.168\.\d+\.\d+$/.test(host)) return true
+  if (/^10\.\d+\.\d+\.\d+$/.test(host)) return true
+  if (/^172\.(1[6-9]|2\d|3[0-1])\.\d+\.\d+$/.test(host)) return true
+  return false
+}
+
 /** 返回本机可用于手机访问的局域网 IPv4 */
 export function listLanIPv4() {
   const nets = networkInterfaces()

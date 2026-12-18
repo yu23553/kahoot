@@ -103,7 +103,7 @@ function printReady(url, provider) {
   console.log('\n========================================')
   console.log(`  公网隧道已就绪（${provider}）`)
   console.log(`  ${url}`)
-  console.log('  刷新大厅后扫「蜂窝」二维码')
+  console.log('  刷新大厅后扫公网二维码（WiFi/流量通用）')
   console.log('  断线会自动重连（地址可能变化）')
   console.log('  按 Ctrl+C 结束')
   console.log('========================================\n')
@@ -258,7 +258,7 @@ async function main() {
   await unregister()
 
   console.log(`[tunnel] 长期运行：暴露 http://127.0.0.1:${PORT}（后端+静态前端同源）`)
-  console.log('[tunnel] WiFi 仍可用局域网 :5173；蜂窝请扫大厅「蜂窝」码\n')
+  console.log('[tunnel] 刷新大厅后扫公网二维码即可加入（WiFi/流量通用）\n')
 
   const cf = findCloudflared()
   if (cf) {

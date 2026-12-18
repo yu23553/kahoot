@@ -5,7 +5,7 @@ import { createServer } from 'node:http'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { Server } from 'socket.io'
-import { listLanIPv4 } from './lan.js'
+import { isLanOrLocalHost, listLanIPv4 } from './lan.js'
 import { clearPublicOrigin, getPublicOrigin, setPublicOrigin } from './publicOrigin.js'
 import { RoomManager } from './RoomManager.js'
 import { authRouter, quizRouter } from './routes.js'
@@ -40,8 +40,11 @@ app.get('/api/join-info', async (req, res) => {
       ? `${xfProto}://${xfHost}`
       : null
 
-  // 云端部署时：站点自身就是公网地址，无需本机隧道
-  const cloudHosted = process.env.RENDER === 'true' || process.env.CLOUD_HOSTED === 'true'
+  // 云端部署，或请求本身已是公网地址：站点即公网入口，无需双 QR / 本机隧道
+  const envCloudHosted =
+    process.env.RENDER === 'true' || process.env.CLOUD_HOSTED === 'true'
+  const requestPublic = Boolean(selfOrigin && xfHost && !isLanOrLocalHost(xfHost))
+  const cloudHosted = envCloudHosted || requestPublic
   if (cloudHosted && selfOrigin) {
     publicOrigin = selfOrigin
   }
@@ -67,19 +70,30 @@ app.get('/api/join-info', async (req, res) => {
     }
   }
 
+  const resolvedPublic = publicOrigin || selfOrigin
+  let resolvedPublicIsLan = false
+  if (resolvedPublic) {
+    try {
+      resolvedPublicIsLan = isLanOrLocalHost(new URL(resolvedPublic).hostname)
+    } catch {
+      resolvedPublicIsLan = true
+    }
+  }
+  const hasPublicJoin = Boolean(cloudHosted || (resolvedPublic && !resolvedPublicIsLan))
+
   res.json({
     frontendPort: FRONTEND_PORT,
-    ips: cloudHosted ? [] : ips,
-    preferredOrigin: cloudHosted
-      ? selfOrigin
+    ips: hasPublicJoin ? [] : ips,
+    preferredOrigin: hasPublicJoin
+      ? resolvedPublic
       : preferred
         ? `http://${preferred}:${FRONTEND_PORT}`
         : null,
-    publicOrigin: publicOrigin || selfOrigin,
-    tunnelActive: Boolean(publicOrigin || (cloudHosted && selfOrigin)),
+    publicOrigin: resolvedPublic,
+    tunnelActive: Boolean(resolvedPublic && hasPublicJoin),
     tunnelTargetPort: PORT,
     staticFrontend: existsSync(DIST_DIR),
-    cloudHosted,
+    cloudHosted: hasPublicJoin,
   })
 })
 
@@ -123,7 +137,7 @@ if (existsSync(DIST_DIR)) {
   })
   console.log(`[static] serving frontend from ${DIST_DIR}`)
 } else {
-  console.warn('[static] dist/ 不存在。蜂窝隧道前请先执行: npm run build')
+  console.warn('[static] dist/ 不存在。公网隧道前请先执行: npm run build')
 }
 
 const httpServer = createServer(app)
