@@ -416,25 +416,46 @@ export class RoomManager {
     return { ok: true as const, myLanguage: langCode, snapshot }
   }
 
+  /**
+   * 向整房广播本地化事件（按语言打包 locales）。
+   * 旧实现按 player.socketId 单播：断线清空 socketId、或漏收单播时，该玩家会停在「已提交等别人」，
+   * 而房间其他人照常收到下一阶段。改为 room 频道广播后，只要仍在房间即可跟上。
+   */
   private emitLocalized(
     room: Room,
     event: string,
     build: (language: string) => Record<string, unknown>,
   ) {
     const players = toPublicPlayers(room)
+    const defaultLanguage = quizDefaultLanguage(room.quiz)
+    const langCodes = new Set<string>([defaultLanguage])
     for (const player of room.players.values()) {
-      if (!player.socketId) continue
-      this.io.to(player.socketId).emit(event, {
-        ...build(player.language),
-        players,
-      })
+      if (player.language) langCodes.add(player.language)
     }
-    if (room.hostSocketId) {
-      this.io.to(room.hostSocketId).emit(event, {
-        ...build(quizDefaultLanguage(room.quiz)),
-        players,
-      })
+
+    const locales: Record<string, Record<string, unknown>> = {}
+    for (const language of langCodes) {
+      locales[language] = build(language)
     }
+    const defaultPayload = locales[defaultLanguage] ?? build(defaultLanguage)
+
+    this.io.to(`room:${room.pin}`).emit(event, {
+      ...defaultPayload,
+      players,
+      defaultLanguage,
+      locales,
+      phase: room.phase,
+      currentQuestionIndex: room.currentQuestionIndex,
+      language: defaultLanguage,
+    })
+
+    // 轻量阶段推进信号：客户端发现本地 phase/index 落后时主动 room:sync
+    this.io.to(`room:${room.pin}`).emit('room:advance', {
+      phase: room.phase,
+      currentQuestionIndex: room.currentQuestionIndex,
+      answeredCount: room.answers.size,
+      totalPlayers: room.players.size,
+    })
   }
 
   private beginIntro(room: Room, index: number) {
@@ -455,6 +476,14 @@ export class RoomManager {
       introEndsAt: room.introEndsAt,
       durationMs: INTRO_DURATION_MS,
       players: toPublicPlayers(room),
+      phase: room.phase,
+      currentQuestionIndex: index,
+    })
+    this.io.to(`room:${room.pin}`).emit('room:advance', {
+      phase: room.phase,
+      currentQuestionIndex: index,
+      answeredCount: 0,
+      totalPlayers: room.players.size,
     })
 
     room.introTimer = setTimeout(() => this.beginQuestion(room, index), INTRO_DURATION_MS)

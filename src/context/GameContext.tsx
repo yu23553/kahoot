@@ -172,6 +172,22 @@ function parseRoundStats(payload: Record<string, unknown>): RoundStatsView {
   }
 }
 
+/** 从服务端 locales 包中取出当前语言文案；兼容旧版「顶层已展开」载荷 */
+function resolveLocalizedPayload(
+  payload: Record<string, unknown>,
+  preferredLang: string | null,
+): Record<string, unknown> {
+  const locales = payload.locales
+  const defaultLanguage =
+    typeof payload.defaultLanguage === 'string' ? payload.defaultLanguage : null
+  if (!locales || typeof locales !== 'object') return payload
+  const map = locales as Record<string, Record<string, unknown>>
+  const want = preferredLang || defaultLanguage
+  const picked = (want && map[want]) || (defaultLanguage && map[defaultLanguage]) || null
+  if (!picked) return payload
+  return { ...payload, ...picked }
+}
+
 export function GameProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth()
   const initialSession = loadSession()
@@ -210,10 +226,19 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const pinRef = useRef(pin)
   const playerIdRef = useRef(currentPlayerId)
   const tokenRef = useRef(user?.token)
+  const myLanguageRef = useRef(myLanguage)
+  const phaseRef = useRef(phase)
+  const questionIndexRef = useRef(currentQuestionIndex)
+  const myAnswerRef = useRef(myAnswer)
+  const syncInFlightRef = useRef(false)
   roleRef.current = role
   pinRef.current = pin
   playerIdRef.current = currentPlayerId
   tokenRef.current = user?.token
+  myLanguageRef.current = myLanguage
+  phaseRef.current = phase
+  questionIndexRef.current = currentQuestionIndex
+  myAnswerRef.current = myAnswer
 
   const persist = useCallback((nextRole: Role, nextPin: string, nextPlayerId?: string | null) => {
     saveSession({
@@ -270,6 +295,23 @@ export function GameProvider({ children }: { children: ReactNode }) {
       setPhase('stats')
     }
   }, [])
+
+  const requestSync = useCallback(async () => {
+    const livePin = pinRef.current
+    if (!livePin || syncInFlightRef.current) return
+    syncInFlightRef.current = true
+    try {
+      const res = await emitAck<{
+        ok: boolean
+        snapshot?: Record<string, unknown>
+      }>('room:sync', { pin: livePin }, 8000)
+      if (res.ok && res.snapshot) applySnapshot(res.snapshot)
+    } catch {
+      // 网络抖动时忽略，后续 advance / 定时再试
+    } finally {
+      syncInFlightRef.current = false
+    }
+  }, [applySnapshot])
 
   const tryReconnect = useCallback(async () => {
     const session = loadSession()
@@ -382,14 +424,21 @@ export function GameProvider({ children }: { children: ReactNode }) {
       setAnsweredCount(0)
     }
 
-    const onQuestionShow = (payload: { question: PublicQuestion; players: Player[] }) => {
+    const preferredLang = () =>
+      roleRef.current === 'host' ? null : myLanguageRef.current
+
+    const onQuestionShow = (payload: Record<string, unknown> & { players?: Player[] }) => {
+      const resolved = resolveLocalizedPayload(payload, preferredLang())
+      const question = resolved.question as PublicQuestion | undefined
+      if (!question || typeof question !== 'object') return
       setPhase('question')
-      setPlayers(payload.players)
-      setQuestionMeta(payload.question)
-      setCurrentQuestionIndex(payload.question.index)
-      setEndsAt(payload.question.endsAt)
-      setTimeLeft(calcTimeLeft(payload.question.endsAt))
-      setIntroType(payload.question.type)
+      if (Array.isArray(resolved.players)) setPlayers(resolved.players as Player[])
+      else if (Array.isArray(payload.players)) setPlayers(payload.players)
+      setQuestionMeta(question)
+      setCurrentQuestionIndex(question.index)
+      setEndsAt(question.endsAt)
+      setTimeLeft(calcTimeLeft(question.endsAt))
+      setIntroType(question.type)
       setMyAnswer(null)
       setCorrectIndex(null)
       setCorrectAnswers(null)
@@ -401,10 +450,12 @@ export function GameProvider({ children }: { children: ReactNode }) {
       setAnsweredCount(0)
     }
 
-    const onStats = (payload: Record<string, unknown> & { players: Player[] }) => {
+    const onStats = (payload: Record<string, unknown> & { players?: Player[] }) => {
+      const resolved = resolveLocalizedPayload(payload, preferredLang())
       setPhase('stats')
-      setPlayers(payload.players)
-      const stats = parseRoundStats(payload)
+      if (Array.isArray(resolved.players)) setPlayers(resolved.players as Player[])
+      else if (Array.isArray(payload.players)) setPlayers(payload.players)
+      const stats = parseRoundStats(resolved)
       setRoundStats(stats)
       setCorrectIndex(stats.correctIndex)
       setCorrectAnswers(stats.correctAnswers)
@@ -417,6 +468,32 @@ export function GameProvider({ children }: { children: ReactNode }) {
 
     const onProgress = (payload: { answeredCount: number }) => {
       setAnsweredCount(payload.answeredCount)
+    }
+
+    /** 房间已推进但本地仍停在旧阶段 → 主动拉快照（修复单人卡住） */
+    const onAdvance = (payload: {
+      phase?: GamePhase
+      currentQuestionIndex?: number
+      answeredCount?: number
+      totalPlayers?: number
+    }) => {
+      if (typeof payload.answeredCount === 'number') setAnsweredCount(payload.answeredCount)
+      const remotePhase = payload.phase
+      const remoteIndex =
+        typeof payload.currentQuestionIndex === 'number'
+          ? payload.currentQuestionIndex
+          : questionIndexRef.current
+      const localPhase = phaseRef.current
+      const localIndex = questionIndexRef.current
+      const drifted =
+        (remotePhase && remotePhase !== localPhase) || remoteIndex !== localIndex
+      // 已答题仍停在 question，而房间已进入 stats/intro/下一题
+      const stuckAfterAnswer =
+        Boolean(myAnswerRef.current) &&
+        localPhase === 'question' &&
+        Boolean(remotePhase) &&
+        remotePhase !== 'question'
+      if (drifted || stuckAfterAnswer) void requestSync()
     }
 
     const onAccepted = (payload: unknown) => {
@@ -511,6 +588,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     socket.on('question:stats', onStats)
     socket.on('answer:progress', onProgress)
     socket.on('answer:accepted', onAccepted)
+    socket.on('room:advance', onAdvance)
     socket.on('game:end', onEnd)
     socket.on('game:reset', onReset)
     socket.on('room:closed', onClosed)
@@ -528,13 +606,48 @@ export function GameProvider({ children }: { children: ReactNode }) {
       socket.off('question:stats', onStats)
       socket.off('answer:progress', onProgress)
       socket.off('answer:accepted', onAccepted)
+      socket.off('room:advance', onAdvance)
       socket.off('game:end', onEnd)
       socket.off('game:reset', onReset)
       socket.off('room:closed', onClosed)
       socket.off('player:kicked', onKicked)
       socket.off('player:language', onLanguage)
     }
-  }, [tryReconnect])
+  }, [requestSync, tryReconnect])
+
+  // 已提交却仍停在 question：倒计时结束或全员答完后主动 sync，避免漏收 stats
+  useEffect(() => {
+    if (phase !== 'question' || myAnswer === null || !pin) return
+    const allAnswered = players.length > 0 && answeredCount >= players.length
+    if (!allAnswered && timeLeft > 0) return
+    const timer = window.setTimeout(() => {
+      if (phaseRef.current === 'question' && myAnswerRef.current !== null) {
+        void requestSync()
+      }
+    }, 600)
+    return () => window.clearTimeout(timer)
+  }, [phase, myAnswer, pin, answeredCount, players.length, timeLeft, requestSync])
+
+  // 答题等待中周期性兜底同步（弱网漏包）
+  useEffect(() => {
+    if (phase !== 'question' || myAnswer === null || !pin) return
+    const timer = window.setInterval(() => {
+      void requestSync()
+    }, 4000)
+    return () => window.clearInterval(timer)
+  }, [phase, myAnswer, pin, requestSync])
+
+  // 切回前台时校对房间阶段
+  useEffect(() => {
+    const onVisible = () => {
+      if (document.visibilityState !== 'visible') return
+      if (roleRef.current === 'none' || !pinRef.current) return
+      if (phaseRef.current === 'idle' || phaseRef.current === 'lobby') return
+      void requestSync()
+    }
+    document.addEventListener('visibilitychange', onVisible)
+    return () => document.removeEventListener('visibilitychange', onVisible)
+  }, [requestSync])
 
   useEffect(() => {
     if (phase !== 'question' || !endsAt) return
