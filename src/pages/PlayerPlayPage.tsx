@@ -166,6 +166,9 @@ export default function PlayerPlayPage() {
         <p className="text-white/70">
           {t('player.waitOthers', { a: answeredCount, total: players.length })}
         </p>
+        {(reconnecting || !connected) && (
+          <p className="text-sm font-bold text-amber-300">{t('common.reconnectShort')}</p>
+        )}
         <QuizLanguageSwitcher
           languages={roomLanguages}
           value={myLanguage}
