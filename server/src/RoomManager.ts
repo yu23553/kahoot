@@ -313,6 +313,8 @@ export class RoomManager {
       this.io.to(`room:${room.pin}`).emit('game:end', {
         players: toPublicPlayers(room),
       })
+      // 与 intro/show/stats 一样补发 advance，漏收 game:end 的客户端可据此 room:sync
+      this.emitRoomAdvance(room)
       return { ok: true as const }
     }
     this.beginIntro(room, next)
@@ -449,7 +451,11 @@ export class RoomManager {
       language: defaultLanguage,
     })
 
-    // 轻量阶段推进信号：客户端发现本地 phase/index 落后时主动 room:sync
+    this.emitRoomAdvance(room)
+  }
+
+  /** 轻量阶段推进信号：客户端发现本地 phase/index 落后时主动 room:sync */
+  private emitRoomAdvance(room: Room) {
     this.io.to(`room:${room.pin}`).emit('room:advance', {
       phase: room.phase,
       currentQuestionIndex: room.currentQuestionIndex,
@@ -479,12 +485,7 @@ export class RoomManager {
       phase: room.phase,
       currentQuestionIndex: index,
     })
-    this.io.to(`room:${room.pin}`).emit('room:advance', {
-      phase: room.phase,
-      currentQuestionIndex: index,
-      answeredCount: 0,
-      totalPlayers: room.players.size,
-    })
+    this.emitRoomAdvance(room)
 
     room.introTimer = setTimeout(() => this.beginQuestion(room, index), INTRO_DURATION_MS)
   }
