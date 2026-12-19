@@ -294,6 +294,11 @@ export function GameProvider({ children }: { children: ReactNode }) {
       setRoundStats(parseRoundStats(snapshot))
       setPhase('stats')
     }
+
+    if (snapshot.phase === 'finished') {
+      setRoundStats(null)
+      setPhase('finished')
+    }
   }, [])
 
   const requestSync = useCallback(async () => {
@@ -636,6 +641,15 @@ export function GameProvider({ children }: { children: ReactNode }) {
     }, 4000)
     return () => window.clearInterval(timer)
   }, [phase, myAnswer, pin, requestSync])
+
+  // 统计页周期性兜底：漏收 question:intro / game:end 时也能跟上结束或下一题
+  useEffect(() => {
+    if (phase !== 'stats' || !pin) return
+    const timer = window.setInterval(() => {
+      void requestSync()
+    }, 4000)
+    return () => window.clearInterval(timer)
+  }, [phase, pin, requestSync])
 
   // 切回前台时校对房间阶段
   useEffect(() => {
