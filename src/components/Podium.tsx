@@ -11,7 +11,6 @@ const PODIUM_SECOND_FLASH_MS = PODIUM_SECOND_MS + PODIUM_RISE_MS
 const PODIUM_FIRST_MS = PODIUM_SECOND_FLASH_MS + PODIUM_FLASH_MS + 1500
 const PODIUM_FIRST_FLASH_MS = PODIUM_FIRST_MS + PODIUM_RISE_MS
 export const PODIUM_RANKING_MS = PODIUM_FIRST_FLASH_MS + PODIUM_FLASH_MS
-const PODIUM_CROWN_MS = PODIUM_RANKING_MS + 1000
 
 const FLAG_COLORS = ['#ffd700', '#c039f3', '#e21b3c', '#1368ce', '#26890c', '#ffffff', '#f5a623', '#ff6bd6']
 const CROWN_FLAGS = Array.from({ length: 32 }, (_, i) => ({
@@ -46,7 +45,6 @@ export function Podium({
       window.setTimeout(() => setStep(4), PODIUM_SECOND_FLASH_MS),
       window.setTimeout(() => setStep(5), PODIUM_FIRST_MS),
       window.setTimeout(() => setStep(6), PODIUM_FIRST_FLASH_MS),
-      window.setTimeout(() => setStep(7), PODIUM_CROWN_MS),
     ]
     return () => {
       for (const timer of timers) window.clearTimeout(timer)
@@ -55,7 +53,7 @@ export function Podium({
 
   return (
     <div className="relative w-full max-w-xl">
-      {step >= 7 && first ? <CrownFlags /> : null}
+      {step >= 6 && first ? <CrownFlags /> : null}
       <div className="flex items-end justify-center gap-3 sm:gap-5" style={{ minHeight: 280 }}>
         <PodiumColumn
           player={second}
@@ -72,7 +70,7 @@ export function Podium({
           visible={step >= 5}
           flash={step >= 6}
           highlight={highlightId === first?.id}
-          crown={step >= 7}
+          crown={step >= 6}
         />
         <PodiumColumn
           player={third}
