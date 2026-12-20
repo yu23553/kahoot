@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom'
 import { LeaderboardList, Logo } from '../components/ui'
-import { Podium } from '../components/Podium'
+import { Podium, PODIUM_RANKING_MS } from '../components/Podium'
 import { useGame } from '../context/GameContext'
 import { useUiLanguage } from '../context/UiLanguageContext'
 
@@ -21,7 +21,7 @@ export default function GameOverPage() {
 
         <Podium players={sortedPlayers} highlightId={currentPlayerId} />
 
-        <div className="w-full animate-pop-in" style={{ animationDelay: '1.6s' }}>
+        <div className="w-full animate-pop-in" style={{ animationDelay: `${PODIUM_RANKING_MS}ms` }}>
           <p className="mb-3 text-sm font-bold text-white/60">{t('over.fullRank')}</p>
           <LeaderboardList players={sortedPlayers} highlightId={currentPlayerId} />
         </div>

@@ -2,6 +2,12 @@ import { useEffect, useState } from 'react'
 import { useUiLanguage } from '../context/UiLanguageContext'
 import type { Player } from '../types'
 
+const PODIUM_THIRD_MS = 200
+const PODIUM_SECOND_MS = 700
+const PODIUM_FIRST_MS = 1200
+export const PODIUM_RANKING_MS = 1900
+const PODIUM_CROWN_MS = 2400
+
 export function Podium({
   players,
   highlightId,
@@ -17,10 +23,10 @@ export function Podium({
 
   useEffect(() => {
     setStep(0)
-    const t1 = window.setTimeout(() => setStep(1), 200)
-    const t2 = window.setTimeout(() => setStep(2), 700)
-    const t3 = window.setTimeout(() => setStep(3), 1200)
-    const t4 = window.setTimeout(() => setStep(4), 1800)
+    const t1 = window.setTimeout(() => setStep(1), PODIUM_THIRD_MS)
+    const t2 = window.setTimeout(() => setStep(2), PODIUM_SECOND_MS)
+    const t3 = window.setTimeout(() => setStep(3), PODIUM_FIRST_MS)
+    const t4 = window.setTimeout(() => setStep(4), PODIUM_CROWN_MS)
     return () => {
       window.clearTimeout(t1)
       window.clearTimeout(t2)
@@ -36,15 +42,15 @@ export function Podium({
           player={second}
           place={2}
           height={140}
-          visible={step >= 1}
+          visible={step >= 2}
           highlight={highlightId === second?.id}
-          delay={0}
+          delay={40}
         />
         <PodiumColumn
           player={first}
           place={1}
           height={200}
-          visible={step >= 2}
+          visible={step >= 3}
           highlight={highlightId === first?.id}
           delay={80}
           crown={step >= 4}
@@ -53,9 +59,9 @@ export function Podium({
           player={third}
           place={3}
           height={110}
-          visible={step >= 3}
+          visible={step >= 1}
           highlight={highlightId === third?.id}
-          delay={40}
+          delay={0}
         />
       </div>
     </div>
