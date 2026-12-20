@@ -2,11 +2,16 @@ import { useEffect, useState } from 'react'
 import { useUiLanguage } from '../context/UiLanguageContext'
 import type { Player } from '../types'
 
-const PODIUM_THIRD_MS = 200
-const PODIUM_SECOND_MS = 700
-const PODIUM_FIRST_MS = 1200
-export const PODIUM_RANKING_MS = 1900
-const PODIUM_CROWN_MS = 2400
+const PODIUM_RISE_MS = 1200
+const PODIUM_FLASH_MS = 500
+const PODIUM_THIRD_MS = 1000
+const PODIUM_THIRD_FLASH_MS = PODIUM_THIRD_MS + PODIUM_RISE_MS
+const PODIUM_SECOND_MS = PODIUM_THIRD_FLASH_MS + PODIUM_FLASH_MS + 1000
+const PODIUM_SECOND_FLASH_MS = PODIUM_SECOND_MS + PODIUM_RISE_MS
+const PODIUM_FIRST_MS = PODIUM_SECOND_FLASH_MS + PODIUM_FLASH_MS + 1500
+const PODIUM_FIRST_FLASH_MS = PODIUM_FIRST_MS + PODIUM_RISE_MS
+export const PODIUM_RANKING_MS = PODIUM_FIRST_FLASH_MS + PODIUM_FLASH_MS
+const PODIUM_CROWN_MS = PODIUM_RANKING_MS + 1000
 
 export function Podium({
   players,
@@ -23,15 +28,17 @@ export function Podium({
 
   useEffect(() => {
     setStep(0)
-    const t1 = window.setTimeout(() => setStep(1), PODIUM_THIRD_MS)
-    const t2 = window.setTimeout(() => setStep(2), PODIUM_SECOND_MS)
-    const t3 = window.setTimeout(() => setStep(3), PODIUM_FIRST_MS)
-    const t4 = window.setTimeout(() => setStep(4), PODIUM_CROWN_MS)
+    const timers = [
+      window.setTimeout(() => setStep(1), PODIUM_THIRD_MS),
+      window.setTimeout(() => setStep(2), PODIUM_THIRD_FLASH_MS),
+      window.setTimeout(() => setStep(3), PODIUM_SECOND_MS),
+      window.setTimeout(() => setStep(4), PODIUM_SECOND_FLASH_MS),
+      window.setTimeout(() => setStep(5), PODIUM_FIRST_MS),
+      window.setTimeout(() => setStep(6), PODIUM_FIRST_FLASH_MS),
+      window.setTimeout(() => setStep(7), PODIUM_CROWN_MS),
+    ]
     return () => {
-      window.clearTimeout(t1)
-      window.clearTimeout(t2)
-      window.clearTimeout(t3)
-      window.clearTimeout(t4)
+      for (const timer of timers) window.clearTimeout(timer)
     }
   }, [players])
 
@@ -42,26 +49,26 @@ export function Podium({
           player={second}
           place={2}
           height={140}
-          visible={step >= 2}
+          visible={step >= 3}
+          flash={step >= 4}
           highlight={highlightId === second?.id}
-          delay={40}
         />
         <PodiumColumn
           player={first}
           place={1}
           height={200}
-          visible={step >= 3}
+          visible={step >= 5}
+          flash={step >= 6}
           highlight={highlightId === first?.id}
-          delay={80}
-          crown={step >= 4}
+          crown={step >= 7}
         />
         <PodiumColumn
           player={third}
           place={3}
           height={110}
           visible={step >= 1}
+          flash={step >= 2}
           highlight={highlightId === third?.id}
-          delay={0}
         />
       </div>
     </div>
@@ -73,16 +80,16 @@ function PodiumColumn({
   place,
   height,
   visible,
+  flash,
   highlight,
-  delay,
   crown,
 }: {
   player?: Player
   place: 1 | 2 | 3
   height: number
   visible: boolean
+  flash?: boolean
   highlight?: boolean
-  delay: number
   crown?: boolean
 }) {
   const { t } = useUiLanguage()
@@ -99,7 +106,6 @@ function PodiumColumn({
   return (
     <div
       className={`flex w-24 flex-col items-center sm:w-28 ${visible ? 'animate-podium-rise' : 'opacity-0'}`}
-      style={{ animationDelay: `${delay}ms` }}
     >
       <div className="relative mb-2 flex flex-col items-center">
         {crown && (
@@ -123,10 +129,18 @@ function PodiumColumn({
         </p>
       </div>
       <div
-        className={`flex w-full items-start justify-center rounded-t-2xl bg-gradient-to-b pt-3 font-display text-3xl font-black text-white/90 shadow-inner ${colors[place]}`}
+        className={`relative flex w-full items-start justify-center overflow-hidden rounded-t-2xl bg-gradient-to-b pt-3 font-display text-3xl font-black text-white/90 shadow-inner ${colors[place]} ${
+          flash ? 'animate-podium-flash' : ''
+        }`}
         style={{ height }}
       >
         {place}
+        {flash && (
+          <span
+            className="animate-podium-shine pointer-events-none absolute inset-y-0 w-1/2 bg-gradient-to-r from-transparent via-white/80 to-transparent"
+            aria-hidden
+          />
+        )}
       </div>
     </div>
   )

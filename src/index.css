@@ -105,7 +105,45 @@ select {
 }
 
 .animate-podium-rise {
-  animation: podium-rise 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: podium-rise 1.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes podium-flash {
+  0% {
+    filter: brightness(1);
+    box-shadow: none;
+  }
+  35% {
+    filter: brightness(1.85);
+    box-shadow: 0 0 32px rgba(255, 255, 255, 0.95);
+  }
+  100% {
+    filter: brightness(1);
+    box-shadow: none;
+  }
+}
+
+.animate-podium-flash {
+  animation: podium-flash 0.5s ease-out 1;
+}
+
+@keyframes podium-shine {
+  0% {
+    transform: translateX(-120%);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translateX(120%);
+    opacity: 0;
+  }
+}
+
+.animate-podium-shine {
+  opacity: 0;
+  animation: podium-shine 0.5s ease-out 1 both;
 }
 
 .bg-kahoot-gradient {
