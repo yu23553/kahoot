@@ -146,6 +146,30 @@ select {
   animation: podium-shine 0.5s ease-out 1 both;
 }
 
+@keyframes podium-flag-fall {
+  0% {
+    transform: translate3d(0, -28px, 0) rotate(0deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(var(--drift, 0px), 520px, 0) rotate(var(--spin, 540deg));
+    opacity: 0.15;
+  }
+}
+
+.podium-flag {
+  position: absolute;
+  top: 0;
+  clip-path: polygon(0 0, 100% 14%, 72% 50%, 100% 86%, 0 100%);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.25);
+  animation-name: podium-flag-fall;
+  animation-timing-function: linear;
+  animation-fill-mode: both;
+}
+
 .bg-kahoot-gradient {
   background:
     radial-gradient(ellipse at 20% 10%, rgba(192, 57, 243, 0.35), transparent 45%),

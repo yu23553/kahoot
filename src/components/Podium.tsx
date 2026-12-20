@@ -13,6 +13,17 @@ const PODIUM_FIRST_FLASH_MS = PODIUM_FIRST_MS + PODIUM_RISE_MS
 export const PODIUM_RANKING_MS = PODIUM_FIRST_FLASH_MS + PODIUM_FLASH_MS
 const PODIUM_CROWN_MS = PODIUM_RANKING_MS + 1000
 
+const FLAG_COLORS = ['#ffd700', '#c039f3', '#e21b3c', '#1368ce', '#26890c', '#ffffff', '#f5a623', '#ff6bd6']
+const CROWN_FLAGS = Array.from({ length: 32 }, (_, i) => ({
+  left: `${4 + ((i * 29) % 92)}%`,
+  delay: `${(i % 10) * 70}ms`,
+  duration: `${2400 + (i % 6) * 220}ms`,
+  drift: `${((i % 9) - 4) * 16}px`,
+  color: FLAG_COLORS[i % FLAG_COLORS.length],
+  width: 11 + (i % 4) * 3,
+  spin: 420 + (i % 5) * 80,
+}))
+
 export function Podium({
   players,
   highlightId,
@@ -43,7 +54,8 @@ export function Podium({
   }, [players])
 
   return (
-    <div className="w-full max-w-xl">
+    <div className="relative w-full max-w-xl">
+      {step >= 7 && first ? <CrownFlags /> : null}
       <div className="flex items-end justify-center gap-3 sm:gap-5" style={{ minHeight: 280 }}>
         <PodiumColumn
           player={second}
@@ -71,6 +83,29 @@ export function Podium({
           highlight={highlightId === third?.id}
         />
       </div>
+    </div>
+  )
+}
+
+function CrownFlags() {
+  return (
+    <div className="pointer-events-none absolute inset-x-[-12%] -top-10 z-10 h-[560px] overflow-hidden" aria-hidden>
+      {CROWN_FLAGS.map((flag, index) => (
+        <span
+          key={index}
+          className="podium-flag"
+          style={{
+            left: flag.left,
+            width: flag.width,
+            height: Math.round(flag.width * 1.45),
+            background: flag.color,
+            animationDelay: flag.delay,
+            animationDuration: flag.duration,
+            ['--drift' as string]: flag.drift,
+            ['--spin' as string]: `${flag.spin}deg`,
+          }}
+        />
+      ))}
     </div>
   )
 }
