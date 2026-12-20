@@ -119,12 +119,22 @@ function PodiumColumn({
           }`}
           style={{ background: player.avatarColor }}
         >
-          {player.nickname.slice(0, 1)}
+          <span className={flash ? 'animate-pop-in' : 'opacity-0'} aria-hidden={!flash}>
+            {player.nickname.slice(0, 1)}
+          </span>
         </div>
-        <p className="mt-2 max-w-full truncate text-center text-sm font-black text-white">
+        <p
+          className={`mt-2 max-w-full truncate text-center text-sm font-black text-white ${
+            flash ? 'animate-pop-in' : 'opacity-0'
+          }`}
+          aria-hidden={!flash}
+        >
           {player.nickname}
         </p>
-        <p className="text-xs font-bold text-white/70">
+        <p
+          className={`text-xs font-bold text-white/70 ${flash ? 'animate-pop-in' : 'opacity-0'}`}
+          aria-hidden={!flash}
+        >
           {t('podium.points', { n: player.score })}
         </p>
       </div>
