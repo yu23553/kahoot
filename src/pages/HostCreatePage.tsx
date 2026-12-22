@@ -90,6 +90,8 @@ export default function HostCreatePage() {
   const [customCode, setCustomCode] = useState('')
   const [customLabel, setCustomLabel] = useState('')
   const [showCustomLangModal, setShowCustomLangModal] = useState(false)
+  const [dragFromIndex, setDragFromIndex] = useState<number | null>(null)
+  const [dragOverIndex, setDragOverIndex] = useState<number | null>(null)
   const tfFallback = [t('tf.true'), t('tf.false')]
 
   useEffect(() => {
@@ -242,6 +244,21 @@ export default function HostCreatePage() {
         return ensureQuestionLocales({ ...q, type, correctIndex: 0 }, prev.languages, type)
       }),
     }))
+  }
+
+  const moveQuestion = (from: number, to: number) => {
+    if (from === to || from < 0 || to < 0) return
+    setDraft((prev) => {
+      if (from >= prev.questions.length || to >= prev.questions.length) return prev
+      const questions = [...prev.questions]
+      const [item] = questions.splice(from, 1)
+      questions.splice(to, 0, item)
+      return { ...prev, questions }
+    })
+  }
+
+  const moveQuestionBy = (index: number, delta: -1 | 1) => {
+    moveQuestion(index, index + delta)
   }
 
   const onSave = async () => {
@@ -447,16 +464,75 @@ export default function HostCreatePage() {
         <div className="space-y-4">
           {draft.questions.map((q, qi) => {
             const loc = q.locales?.[langCode] || emptyLocale(q.type, langCode)
+            const isDragging = dragFromIndex === qi
+            const isDropTarget = dragOverIndex === qi && dragFromIndex !== null && dragFromIndex !== qi
             return (
               <article
                 key={q.id}
-                className="animate-pop-in space-y-3 rounded-2xl bg-white p-4 text-kahoot-purple shadow-lg sm:p-5"
+                onDragOver={(e) => {
+                  if (dragFromIndex === null) return
+                  e.preventDefault()
+                  e.dataTransfer.dropEffect = 'move'
+                  if (dragOverIndex !== qi) setDragOverIndex(qi)
+                }}
+                onDragLeave={() => {
+                  if (dragOverIndex === qi) setDragOverIndex(null)
+                }}
+                onDrop={(e) => {
+                  e.preventDefault()
+                  const raw = e.dataTransfer.getData('text/plain')
+                  const from = Number(raw)
+                  if (Number.isInteger(from)) moveQuestion(from, qi)
+                  setDragFromIndex(null)
+                  setDragOverIndex(null)
+                }}
+                className={`animate-pop-in space-y-3 rounded-2xl bg-white p-4 text-kahoot-purple shadow-lg sm:p-5 ${
+                  isDragging ? 'opacity-50' : ''
+                } ${isDropTarget ? 'ring-4 ring-kahoot-magenta/50' : ''}`}
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h3 className="font-black">
-                    {t('create.questionLabel', { n: qi + 1, lang: activeLang?.label || '' })}
-                  </h3>
+                  <div className="flex min-w-0 items-center gap-2">
+                    <button
+                      type="button"
+                      draggable
+                      onDragStart={(e) => {
+                        e.dataTransfer.effectAllowed = 'move'
+                        e.dataTransfer.setData('text/plain', String(qi))
+                        setDragFromIndex(qi)
+                      }}
+                      onDragEnd={() => {
+                        setDragFromIndex(null)
+                        setDragOverIndex(null)
+                      }}
+                      aria-label={t('create.dragHandle')}
+                      title={t('create.dragHandle')}
+                      className="cursor-grab touch-none rounded-lg border-2 border-kahoot-purple/15 px-2 py-1.5 text-sm font-black text-kahoot-purple/50 hover:bg-kahoot-purple/5 active:cursor-grabbing"
+                    >
+                      ⋮⋮
+                    </button>
+                    <h3 className="font-black">
+                      {t('create.questionLabel', { n: qi + 1, lang: activeLang?.label || '' })}
+                    </h3>
+                  </div>
                   <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      disabled={qi === 0}
+                      onClick={() => moveQuestionBy(qi, -1)}
+                      aria-label={t('create.moveUp')}
+                      className="rounded-lg border-2 border-kahoot-purple/15 px-2.5 py-1.5 text-sm font-bold disabled:opacity-40"
+                    >
+                      ↑
+                    </button>
+                    <button
+                      type="button"
+                      disabled={qi >= draft.questions.length - 1}
+                      onClick={() => moveQuestionBy(qi, 1)}
+                      aria-label={t('create.moveDown')}
+                      className="rounded-lg border-2 border-kahoot-purple/15 px-2.5 py-1.5 text-sm font-bold disabled:opacity-40"
+                    >
+                      ↓
+                    </button>
                     <select
                       value={q.type}
                       onChange={(e) => changeType(qi, e.target.value as QuestionType)}
