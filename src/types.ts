@@ -115,4 +115,5 @@ export const PRESET_LANGUAGES: QuizLanguage[] = [
   { code: 'th', label: 'ไทย' },
   { code: 'id', label: 'Indonesia' },
   { code: 'en', label: 'English' },
+  { code: 'uz', label: "O'zbekcha" },
 ]
