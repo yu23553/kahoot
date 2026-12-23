@@ -37,6 +37,7 @@ function readStoredLang(): UiLang {
   const nav = (navigator.language || 'zh').toLowerCase()
   if (nav.startsWith('th')) return 'th'
   if (nav.startsWith('id')) return 'id'
+  if (nav.startsWith('uz')) return 'uz'
   if (nav.startsWith('en')) return 'en'
   return 'zh'
 }
