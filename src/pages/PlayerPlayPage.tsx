@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { QuestionIntro } from '../components/QuestionIntro'
+import { RoomClosedNotice } from '../components/RoomClosedNotice'
 import { QuizLanguageSwitcher } from '../components/QuizLanguageSwitcher'
 import { RoundStatsPanel } from '../components/RoundStatsPanel'
 import { AnswerShape, CountdownRing, Logo } from '../components/ui'
@@ -31,6 +32,7 @@ export default function PlayerPlayPage() {
     myLanguage,
     roomLanguages,
     setQuizLanguage,
+    roomClosed,
   } = useGame()
   const { t, questionTypeLabel } = useUiLanguage()
 
@@ -42,12 +44,14 @@ export default function PlayerPlayPage() {
   const orderQuestionIdRef = useRef<string | null>(null)
 
   useEffect(() => {
+    if (roomClosed) return
     if (role !== 'player' || !pin) navigate('/', { replace: true })
-  }, [role, pin, navigate])
+  }, [role, pin, navigate, roomClosed])
 
   useEffect(() => {
+    if (roomClosed) return
     if (phase === 'finished') navigate('/game-over')
-  }, [phase, navigate])
+  }, [phase, navigate, roomClosed])
 
   useEffect(() => {
     if (currentQuestion?.type !== 'order') {
@@ -82,6 +86,10 @@ export default function PlayerPlayPage() {
 
   const me = players.find((p) => p.id === currentPlayerId)
   const waitingLobby = phase === 'lobby' || phase === 'idle'
+
+  if (roomClosed) {
+    return <RoomClosedNotice destination="home" />
+  }
 
   if (waitingLobby) {
     return (

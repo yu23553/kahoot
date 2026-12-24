@@ -9,7 +9,7 @@ export default function JoinByPinPage() {
   const { pin: pinParam } = useParams()
   const pin = (pinParam || '').replace(/\D/g, '').slice(0, 6)
   const navigate = useNavigate()
-  const { joinGame, previewRoom, connected } = useGame()
+  const { joinGame, previewRoom, connected, error: gameError, roomClosed } = useGame()
   const { t } = useUiLanguage()
   const [nickname, setNickname] = useState('')
   const [languages, setLanguages] = useState<QuizLanguage[]>([])
@@ -110,7 +110,12 @@ export default function JoinByPinPage() {
                 </div>
               </div>
             )}
-            {error && <p className="text-center text-sm font-bold text-answer-red">{error}</p>}
+            {(roomClosed || error === '主持人已关闭房间' || gameError === '主持人已关闭房间') && (
+              <p className="text-center text-base font-black text-answer-red">{t('room.hostClosed')}</p>
+            )}
+            {error && error !== '主持人已关闭房间' && (
+              <p className="text-center text-sm font-bold text-answer-red">{error}</p>
+            )}
             <button
               type="submit"
               disabled={

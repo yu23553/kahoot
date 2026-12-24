@@ -10,6 +10,7 @@ import {
 } from 'react'
 import { useAuth } from './AuthContext'
 import { emitAck, getSocket } from '../lib/socket'
+import { HOST_CLOSED_REASON, isHostClosedPayload, isRoomClosedPayload } from '../lib/roomClosed'
 import type {
   FillAnswerStat,
   GamePhase,
@@ -72,7 +73,10 @@ type GameContextValue = {
   connected: boolean
   reconnecting: boolean
   error: string
+  roomClosed: boolean
+  closedByHost: boolean
   clearError: () => void
+  dismissRoomClosed: () => void
   createRoom: (quizId: string) => Promise<void>
   myLanguage: string | null
   roomLanguages: { code: string; label: string }[]
@@ -92,11 +96,13 @@ type GameContextValue = {
   kickPlayer: (playerId: string) => Promise<void>
   setRoomLocked: (locked: boolean) => Promise<void>
   backToLobby: () => Promise<void>
+  closeRoom: () => Promise<void>
   goHome: () => void
 }
 
 const GameContext = createContext<GameContextValue | null>(null)
 const SESSION_KEY = 'kahoot_game_session_v1'
+const CLOSED_NOTICE_KEY = 'kahoot_room_closed_notice_v1'
 
 function calcTimeLeft(endsAt?: number) {
   if (!endsAt) return 0
@@ -181,6 +187,32 @@ function loadSession(): SessionPersist | null {
   }
 }
 
+type ClosedNotice = { hostClosed: boolean }
+
+function saveClosedNotice(data: ClosedNotice | null) {
+  try {
+    if (!data) {
+      sessionStorage.removeItem(CLOSED_NOTICE_KEY)
+      return
+    }
+    sessionStorage.setItem(CLOSED_NOTICE_KEY, JSON.stringify(data))
+  } catch {
+    // ignore
+  }
+}
+
+function loadClosedNotice(): ClosedNotice | null {
+  try {
+    const raw = sessionStorage.getItem(CLOSED_NOTICE_KEY)
+    if (!raw) return null
+    const parsed = JSON.parse(raw) as ClosedNotice
+    if (!parsed || typeof parsed !== 'object') return null
+    return { hostClosed: Boolean(parsed.hostClosed) }
+  } catch {
+    return null
+  }
+}
+
 function parseRoundStats(payload: Record<string, unknown>): RoundStatsView {
   return {
     questionIndex: Number(payload.questionIndex ?? 0),
@@ -233,6 +265,7 @@ function resolveLocalizedPayload(
 export function GameProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth()
   const initialSession = loadSession()
+  const initialClosedNotice = loadClosedNotice()
   const [role, setRole] = useState<Role>(initialSession?.role === 'host' || initialSession?.role === 'player' ? initialSession.role : 'none')
   const [pin, setPin] = useState(initialSession?.pin ?? '')
   const [quizTitle, setQuizTitle] = useState('')
@@ -261,6 +294,8 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const [connected, setConnected] = useState(false)
   const [reconnecting, setReconnecting] = useState(false)
   const [error, setError] = useState('')
+  const [roomClosed, setRoomClosed] = useState(Boolean(initialClosedNotice))
+  const [closedByHost, setClosedByHost] = useState(Boolean(initialClosedNotice?.hostClosed))
   const [myLanguage, setMyLanguage] = useState<string | null>(null)
   const [roomLanguages, setRoomLanguages] = useState<{ code: string; label: string }[]>([])
 
@@ -290,6 +325,48 @@ export function GameProvider({ children }: { children: ReactNode }) {
       playerId: nextPlayerId || undefined,
     })
   }, [])
+
+  const resetLocalGame = useCallback(() => {
+    setRole('none')
+    setPin('')
+    setQuizTitle('')
+    setQuestionCount(0)
+    setPlayers([])
+    setCurrentPlayerId(null)
+    setPhase('idle')
+    setLocked(false)
+    setQuestionMeta(null)
+    setMyAnswer(null)
+    setCorrectIndex(null)
+    setCorrectAnswers(null)
+    setCorrectOrder(null)
+    setLastRoundScores({})
+    setRoundStats(null)
+    setAnsweredCount(0)
+    setIntroType(null)
+    setMyLanguage(null)
+    setRoomLanguages([])
+    saveSession(null)
+  }, [])
+
+  const markRoomClosed = useCallback(
+    (payload?: { code?: string; reason?: string; hostClosed?: boolean; message?: string }) => {
+      const wasHost = roleRef.current === 'host'
+      const hostClosed = isHostClosedPayload(payload) || payload?.reason === HOST_CLOSED_REASON
+      resetLocalGame()
+      if (wasHost) {
+        setRoomClosed(false)
+        setClosedByHost(false)
+        setError('')
+        return
+      }
+      setRoomClosed(true)
+      setClosedByHost(hostClosed || isRoomClosedPayload(payload))
+      saveClosedNotice({ hostClosed: hostClosed || isRoomClosedPayload(payload) })
+      setError(hostClosed ? '主持人已关闭房间' : payload?.message || '房间已关闭')
+    },
+    [resetLocalGame],
+  )
 
   const applySnapshot = useCallback((snapshot: Record<string, unknown>) => {
     const snapPhase = typeof snapshot.phase === 'string' ? snapshot.phase : ''
@@ -373,7 +450,15 @@ export function GameProvider({ children }: { children: ReactNode }) {
       const res = await emitAck<{
         ok: boolean
         snapshot?: Record<string, unknown>
+        code?: string
+        reason?: string
+        hostClosed?: boolean
+        message?: string
       }>('room:sync', { pin: livePin }, 8000)
+      if (!res.ok && isRoomClosedPayload(res)) {
+        markRoomClosed(res)
+        return
+      }
       if (res.ok && res.snapshot) applySnapshot(res.snapshot)
     } catch {
       // 网络抖动时忽略，后续 advance / 定时再试
@@ -384,7 +469,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
         void requestSync()
       }
     }
-  }, [applySnapshot])
+  }, [applySnapshot, markRoomClosed])
 
   const tryReconnect = useCallback(async () => {
     const session = loadSession()
@@ -401,9 +486,16 @@ export function GameProvider({ children }: { children: ReactNode }) {
         const res = await emitAck<{
           ok: boolean
           message?: string
+          code?: string
+          reason?: string
+          hostClosed?: boolean
           snapshot?: Record<string, unknown>
         }>('host:rejoin', { token, pin: livePin })
         if (!res.ok || !res.snapshot) {
+          if (isRoomClosedPayload(res)) {
+            markRoomClosed({ ...res, hostClosed: true, reason: HOST_CLOSED_REASON })
+            return
+          }
           if (res.message) setError(res.message)
           return
         }
@@ -415,10 +507,17 @@ export function GameProvider({ children }: { children: ReactNode }) {
         const res = await emitAck<{
           ok: boolean
           message?: string
+          code?: string
+          reason?: string
+          hostClosed?: boolean
           player?: Player
           snapshot?: Record<string, unknown>
         }>('player:rejoin', { pin: livePin, playerId: livePlayerId })
         if (!res.ok || !res.player) {
+          if (isRoomClosedPayload(res)) {
+            markRoomClosed(res)
+            return
+          }
           saveSession(null)
           setError(res.message || '重连失败，请重新加入')
           setRole('none')
@@ -438,7 +537,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     } finally {
       setReconnecting(false)
     }
-  }, [applySnapshot, persist])
+  }, [applySnapshot, markRoomClosed, persist])
 
   useEffect(() => {
     const socket = getSocket()
@@ -615,15 +714,12 @@ export function GameProvider({ children }: { children: ReactNode }) {
       setIntroType(null)
     }
 
-    const onClosed = (payload: { reason?: string }) => {
-      setError(payload.reason || '房间已关闭')
-      setRole('none')
-      setPin('')
-      setPhase('idle')
-      setPlayers([])
-      setCurrentPlayerId(null)
-      setLocked(false)
-      saveSession(null)
+    const onClosed = (payload: {
+      reason?: string
+      code?: string
+      hostClosed?: boolean
+    }) => {
+      markRoomClosed(payload)
     }
 
     const onKicked = (payload: { reason?: string }) => {
@@ -708,7 +804,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
       socket.off('player:kicked', onKicked)
       socket.off('player:language', onLanguage)
     }
-  }, [requestSync, tryReconnect])
+  }, [markRoomClosed, requestSync, tryReconnect])
 
   // 已提交却仍停在 question：倒计时结束或全员答完后主动 sync，避免漏收 stats
   useEffect(() => {
@@ -764,7 +860,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     const onVisible = () => {
       if (document.visibilityState !== 'visible') return
       if (roleRef.current === 'none' || !pinRef.current) return
-      if (phaseRef.current === 'idle' || phaseRef.current === 'lobby') return
+      if (phaseRef.current === 'idle') return
       void requestSync()
     }
     document.addEventListener('visibilitychange', onVisible)
@@ -823,6 +919,9 @@ export function GameProvider({ children }: { children: ReactNode }) {
       setMyAnswer(null)
       setRoundStats(null)
       setError('')
+      setRoomClosed(false)
+      setClosedByHost(false)
+      saveClosedNotice(null)
       persist('host', res.pin)
     },
     [persist, user],
@@ -836,8 +935,14 @@ export function GameProvider({ children }: { children: ReactNode }) {
       languages?: { code: string; label: string }[]
       defaultLanguage?: string
       locked?: boolean
+      code?: string
+      reason?: string
+      hostClosed?: boolean
     }>('room:preview', { pin: pinInput })
-    if (!res.ok) throw new Error(res.message || '房间不存在')
+    if (!res.ok) {
+      if (isRoomClosedPayload(res)) throw new Error('主持人已关闭房间')
+      throw new Error(res.message || '房间不存在')
+    }
     return {
       title: res.title || '',
       languages: res.languages?.length ? res.languages : [{ code: 'zh', label: '中文' }],
@@ -853,12 +958,24 @@ export function GameProvider({ children }: { children: ReactNode }) {
         message?: string
         player?: Player & { language?: string }
         snapshot?: Record<string, unknown>
+        code?: string
+        reason?: string
+        hostClosed?: boolean
       }>('player:join', { pin: pinInput, nickname, language })
-      if (!res.ok || !res.player) throw new Error(res.message || '加入失败')
+      if (!res.ok || !res.player) {
+        if (isRoomClosedPayload(res)) {
+          markRoomClosed(res)
+          throw new Error('主持人已关闭房间')
+        }
+        throw new Error(res.message || '加入失败')
+      }
       setRole('player')
       setCurrentPlayerId(res.player.id)
       if (res.player.language) setMyLanguage(res.player.language)
       setError('')
+      setRoomClosed(false)
+      setClosedByHost(false)
+      saveClosedNotice(null)
       persist('player', pinInput, res.player.id)
       if (res.snapshot) applySnapshot(res.snapshot)
       else {
@@ -866,7 +983,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
         setPhase('lobby')
       }
     },
-    [applySnapshot, persist],
+    [applySnapshot, markRoomClosed, persist],
   )
 
   const startGame = useCallback(async () => {
@@ -981,32 +1098,34 @@ export function GameProvider({ children }: { children: ReactNode }) {
     persist('host', pin)
   }, [persist, pin, user])
 
+  const closeRoom = useCallback(async () => {
+    if (!user?.token || !pin) throw new Error('无法关闭房间')
+    const res = await emitAck<{ ok: boolean; message?: string }>('host:closeRoom', {
+      token: user.token,
+      pin,
+    })
+    if (!res.ok) throw new Error(res.message || '关闭房间失败')
+    resetLocalGame()
+    setRoomClosed(false)
+    setClosedByHost(false)
+    saveClosedNotice(null)
+    setError('')
+  }, [pin, resetLocalGame, user])
+
   const goHome = useCallback(() => {
     if (role === 'host' && user?.token && pin) {
-      void emitAck('host:closeRoom', { token: user.token, pin }).catch(() => undefined)
+      void closeRoom().catch(() => {
+        resetLocalGame()
+        setError('')
+      })
+      return
     }
-    setRole('none')
-    setPin('')
-    setQuizTitle('')
-    setQuestionCount(0)
-    setPlayers([])
-    setCurrentPlayerId(null)
-    setPhase('idle')
-    setLocked(false)
-    setQuestionMeta(null)
-    setMyAnswer(null)
-    setCorrectIndex(null)
-    setCorrectAnswers(null)
-    setCorrectOrder(null)
-    setLastRoundScores({})
-    setRoundStats(null)
-    setAnsweredCount(0)
-    setIntroType(null)
-    setMyLanguage(null)
-    setRoomLanguages([])
+    resetLocalGame()
+    setRoomClosed(false)
+    setClosedByHost(false)
+    saveClosedNotice(null)
     setError('')
-    saveSession(null)
-  }, [pin, role, user])
+  }, [closeRoom, pin, resetLocalGame, role, user])
 
   const currentQuestion = questionMeta
     ? {
@@ -1054,10 +1173,18 @@ export function GameProvider({ children }: { children: ReactNode }) {
     connected,
     reconnecting,
     error,
+    roomClosed,
+    closedByHost,
     myLanguage,
     roomLanguages,
     setQuizLanguage,
     clearError: () => setError(''),
+    dismissRoomClosed: () => {
+      setRoomClosed(false)
+      setClosedByHost(false)
+      saveClosedNotice(null)
+      setError('')
+    },
     createRoom,
     joinGame,
     previewRoom,
@@ -1067,6 +1194,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     kickPlayer,
     setRoomLocked,
     backToLobby,
+    closeRoom,
     goHome,
   }
 

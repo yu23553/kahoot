@@ -25,7 +25,10 @@ import type {
   StoredAnswer,
 } from './types.js'
 import {
+  CLOSED_ROOM_TTL_MS,
   FINISHED_IDLE_MS,
+  HOST_CLOSED_CODE,
+  HOST_CLOSED_REASON,
   IN_GAME_IDLE_MS,
   INTRO_DURATION_MS,
   LOBBY_IDLE_MS,
@@ -86,8 +89,14 @@ function myAnswerView(answer?: StoredAnswer) {
   return null
 }
 
+type ClosedRoomInfo = {
+  closedAt: number
+  reason: string
+}
+
 export class RoomManager {
   private rooms = new Map<string, Room>()
+  private closedRooms = new Map<string, ClosedRoomInfo>()
   private playerSocketIndex = new Map<string, { pin: string; playerId: string }>()
   private hostSocketIndex = new Map<string, string>()
   private cleanupTimer: NodeJS.Timeout | null = null
@@ -100,12 +109,34 @@ export class RoomManager {
     return this.rooms.get(pin)
   }
 
+  /** 关房后一段时间内识别旧 PIN，避免重连误以为房间从未存在 */
+  closedRoomAck(pin: string) {
+    this.pruneClosedRooms()
+    const info = this.closedRooms.get(pin)
+    if (!info) return null
+    if (info.reason === HOST_CLOSED_REASON) {
+      return {
+        ok: false as const,
+        code: HOST_CLOSED_CODE,
+        reason: HOST_CLOSED_REASON,
+        message: '主持人已关闭房间',
+      }
+    }
+    return {
+      ok: false as const,
+      code: HOST_CLOSED_CODE,
+      reason: info.reason,
+      message: '房间已关闭',
+    }
+  }
+
   createRoom(hostId: string, hostSocketId: string, quiz: Quiz) {
     for (const [pin, room] of this.rooms) {
       if (room.hostId === hostId) this.destroyRoom(pin, '主持人创建了新房间')
     }
 
-    const pin = generatePin(new Set(this.rooms.keys()))
+    const taken = new Set([...this.rooms.keys(), ...this.closedRooms.keys()])
+    const pin = generatePin(taken)
     const now = Date.now()
     const languages = quizLanguages(quiz)
     const defaultLanguage = quizDefaultLanguage(quiz)
@@ -146,12 +177,27 @@ export class RoomManager {
     const room = this.rooms.get(pin)
     if (!room) return
     clearTimers(room)
-    this.io.to(`room:${pin}`).emit('room:closed', { reason })
+    const hostClosed = reason === HOST_CLOSED_REASON
+    this.io.to(`room:${pin}`).emit('room:closed', {
+      reason,
+      code: HOST_CLOSED_CODE,
+      hostClosed,
+    })
     for (const player of room.players.values()) {
       if (player.socketId) this.playerSocketIndex.delete(player.socketId)
     }
     if (room.hostSocketId) this.hostSocketIndex.delete(room.hostSocketId)
     this.rooms.delete(pin)
+    this.closedRooms.set(pin, { closedAt: Date.now(), reason })
+  }
+
+  closeRoomByHost(pin: string, hostId: string) {
+    const room = this.rooms.get(pin)
+    if (!room || room.hostId !== hostId) {
+      return { ok: false as const, message: '无权限' }
+    }
+    this.destroyRoom(pin, HOST_CLOSED_REASON)
+    return { ok: true as const }
   }
 
   attachHost(pin: string, hostId: string, socketId: string) {
@@ -166,7 +212,9 @@ export class RoomManager {
 
   joinPlayer(pin: string, nickname: string, socketId: string, language?: string) {
     const room = this.rooms.get(pin)
-    if (!room) return { ok: false as const, message: '房间不存在' }
+    if (!room) {
+      return this.closedRoomAck(pin) ?? { ok: false as const, message: '房间不存在' }
+    }
     if (room.phase !== 'lobby') return { ok: false as const, message: '游戏已开始，无法加入' }
     if (room.locked) return { ok: false as const, message: '房间已锁定，无法加入' }
     if (room.players.size >= MAX_ROOM_PLAYERS) {
@@ -204,7 +252,9 @@ export class RoomManager {
 
   rejoinPlayer(pin: string, playerId: string, socketId: string) {
     const room = this.rooms.get(pin)
-    if (!room) return { ok: false as const, message: '房间不存在' }
+    if (!room) {
+      return this.closedRoomAck(pin) ?? { ok: false as const, message: '房间不存在' }
+    }
     const player = room.players.get(playerId)
     if (!player) return { ok: false as const, message: '玩家不存在，请重新加入' }
 
@@ -650,7 +700,11 @@ export class RoomManager {
 
   previewRoom(pin: string) {
     const room = this.rooms.get(pin)
-    if (!room) return null
+    if (!room) {
+      const closed = this.closedRoomAck(pin)
+      if (closed) return { closedAck: closed }
+      return null
+    }
     if (room.phase !== 'lobby') return { closed: true as const }
     return {
       pin: room.pin,
@@ -741,7 +795,15 @@ export class RoomManager {
     return room
   }
 
+  private pruneClosedRooms() {
+    const now = Date.now()
+    for (const [pin, info] of this.closedRooms) {
+      if (now - info.closedAt >= CLOSED_ROOM_TTL_MS) this.closedRooms.delete(pin)
+    }
+  }
+
   private cleanupIdleRooms() {
+    this.pruneClosedRooms()
     const now = Date.now()
     for (const [pin, room] of this.rooms) {
       const idle = now - room.lastActiveAt

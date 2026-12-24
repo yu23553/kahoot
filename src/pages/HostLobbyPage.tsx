@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { HostCloseControl } from '../components/HostCloseControl'
 import { JoinInvite } from '../components/JoinInvite'
 import { Logo } from '../components/ui'
 import { useGame } from '../context/GameContext'
@@ -15,7 +16,6 @@ export default function HostLobbyPage() {
     startGame,
     phase,
     role,
-    goHome,
     locked,
     kickPlayer,
     setRoomLocked,
@@ -92,16 +92,7 @@ export default function HostLobbyPage() {
                   ? t('lobby.unlock')
                   : t('lobby.lock')}
             </button>
-            <button
-              type="button"
-              onClick={() => {
-                goHome()
-                navigate('/host')
-              }}
-              className="rounded-lg bg-white/10 px-3 py-2 text-sm font-bold text-white hover:bg-white/20"
-            >
-              {t('lobby.closeRoom')}
-            </button>
+            <HostCloseControl variant="lobby" />
           </div>
         </div>
 
