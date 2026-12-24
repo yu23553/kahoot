@@ -12,7 +12,6 @@ export default function HostDrawHomePage() {
   const { user, loading: authLoading } = useAuth()
   const { t } = useUiLanguage()
   const [lists, setLists] = useState<RemoteDrawList[]>([])
-  const [title, setTitle] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
 
@@ -47,13 +46,15 @@ export default function HostDrawHomePage() {
     }
   }
 
-  const createList = async (rawTitle?: string) => {
+  const createList = async () => {
     if (!user) return
-    const name = (rawTitle ?? title).trim() || t('draw.defaultListTitle')
     setBusy(true)
     setError('')
     try {
-      const list = await api.createDrawList(user.token, { title: name, names: [] })
+      const list = await api.createDrawList(user.token, {
+        title: t('draw.defaultListTitle'),
+        names: [],
+      })
       navigate(`/host/draw/list/${list.id}`)
     } catch (err) {
       setError(err instanceof Error ? err.message : t('common.saveFailed'))
@@ -83,7 +84,7 @@ export default function HostDrawHomePage() {
       subtitle={t('draw.homeSubtitle')}
       createLabel={t('dash.createDraw')}
       createDisabled={busy}
-      onCreate={() => void createList(title)}
+      onCreate={() => void createList()}
     >
       <div className="mb-4 flex flex-wrap gap-2">
         <button
@@ -94,15 +95,6 @@ export default function HostDrawHomePage() {
         >
           {t('draw.openEmptyRoom')}
         </button>
-      </div>
-
-      <div className="mb-4 rounded-2xl bg-white/10 p-4">
-        <input
-          value={title}
-          onChange={(e) => setTitle(e.target.value.slice(0, 40))}
-          placeholder={t('draw.listTitlePlaceholder')}
-          className="w-full rounded-xl px-4 py-3 font-bold text-kahoot-purple outline-none"
-        />
       </div>
 
       {error && <p className="mb-4 font-bold text-red-200">{error}</p>}

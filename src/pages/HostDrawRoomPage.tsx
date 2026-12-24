@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { DrawInvite } from '../components/DrawInvite'
+import { DrawWinnerReveal } from '../components/DrawWinnerReveal'
 import { FullscreenToggle } from '../components/FullscreenToggle'
 import { Logo } from '../components/ui'
 import { useAuth } from '../context/AuthContext'
@@ -142,7 +143,7 @@ export default function HostDrawRoomPage() {
           )}
         </section>
 
-        {snapshot && snapshot.phase !== 'idle' && (
+        {snapshot && snapshot.phase !== 'idle' && snapshot.phase !== 'result' && (
           <section className="rounded-2xl bg-white p-6 text-center text-kahoot-purple shadow-xl">
             {snapshot.phase === 'rolling' ? (
               <>
@@ -151,15 +152,14 @@ export default function HostDrawRoomPage() {
                   {rollingName || '…'}
                 </div>
               </>
-            ) : snapshot.phase === 'result' && snapshot.winner ? (
-              <>
-                <p className="text-sm font-bold text-kahoot-purple/60">{t('draw.winnerLabel')}</p>
-                <div className="mt-3 font-display text-4xl font-black">{snapshot.winner.name}</div>
-              </>
             ) : (
               <p className="font-black">{t('draw.readyHint')}</p>
             )}
           </section>
+        )}
+
+        {snapshot?.phase === 'result' && snapshot.winner && (
+          <DrawWinnerReveal name={snapshot.winner.name} />
         )}
 
         <section className="rounded-2xl bg-white/10 p-4 backdrop-blur sm:p-6">
