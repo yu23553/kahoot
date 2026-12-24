@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { FullscreenToggle } from '../components/FullscreenToggle'
 import { QuestionIntro } from '../components/QuestionIntro'
 import { RoomClosedNotice } from '../components/RoomClosedNotice'
 import { QuizLanguageSwitcher } from '../components/QuizLanguageSwitcher'
@@ -8,6 +9,7 @@ import { AnswerShape, CountdownRing, Logo } from '../components/ui'
 import { useGame } from '../context/GameContext'
 import { useUiLanguage } from '../context/UiLanguageContext'
 import { ANSWER_COLORS } from '../data/mock'
+import { exitPlayFullscreen } from '../lib/fullscreen'
 
 export default function PlayerPlayPage() {
   const navigate = useNavigate()
@@ -76,6 +78,19 @@ export default function PlayerPlayPage() {
     setFillText('')
   }, [currentQuestion?.id])
 
+  useEffect(() => {
+    return () => {
+      void exitPlayFullscreen()
+    }
+  }, [])
+
+  const withPlayFullscreen = (node: ReactNode) => (
+    <>
+      <FullscreenToggle />
+      {node}
+    </>
+  )
+
   const onSwitchLanguage = (code: string) => {
     if (!code || code === myLanguage || switchingLang) return
     setSwitchingLang(true)
@@ -117,19 +132,19 @@ export default function PlayerPlayPage() {
   }
 
   if (phase === 'intro' && introType) {
-    return (
+    return withPlayFullscreen(
       <QuestionIntro
         type={introType}
         index={currentQuestionIndex}
         total={questionCount}
         progress={introProgress}
         questionText={currentQuestion?.text}
-      />
+      />,
     )
   }
 
   if (phase === 'stats' && roundStats) {
-    return (
+    return withPlayFullscreen(
       <div className="bg-kahoot-gradient min-h-dvh px-4 py-6">
         <QuizLanguageSwitcher
           languages={roomLanguages}
@@ -144,20 +159,20 @@ export default function PlayerPlayPage() {
           currentPlayerId={currentPlayerId}
           options={roundStats.options ?? currentQuestion?.options}
         />
-      </div>
+      </div>,
     )
   }
 
   if (!currentQuestion) {
-    return (
+    return withPlayFullscreen(
       <div className="bg-kahoot-gradient flex min-h-dvh items-center justify-center text-white">
         {reconnecting || !connected ? t('common.reconnect') : t('common.loading')}
-      </div>
+      </div>,
     )
   }
 
   if (myAnswer !== null && phase === 'question') {
-    return (
+    return withPlayFullscreen(
       <div className="bg-kahoot-gradient flex min-h-dvh flex-col items-center justify-center gap-4 px-4 text-center">
         <div className="h-2 w-full max-w-sm overflow-hidden rounded-full bg-white/15">
           <div
@@ -184,7 +199,7 @@ export default function PlayerPlayPage() {
           onChange={onSwitchLanguage}
           disabled={switchingLang || !connected}
         />
-      </div>
+      </div>,
     )
   }
 
@@ -210,7 +225,7 @@ export default function PlayerPlayPage() {
     })
   }
 
-  return (
+  return withPlayFullscreen(
     <div className="flex min-h-dvh flex-col bg-[#1b0a3a]">
       <header className="flex items-center justify-between gap-2 bg-kahoot-purple px-4 py-3 pr-28">
         <div className="text-sm font-bold text-white/80">
@@ -345,6 +360,6 @@ export default function PlayerPlayPage() {
           </button>
         </div>
       )}
-    </div>
+    </div>,
   )
 }
