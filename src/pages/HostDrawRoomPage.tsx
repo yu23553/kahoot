@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { DrawInvite } from '../components/DrawInvite'
 import { DrawWinnerReveal } from '../components/DrawWinnerReveal'
@@ -8,7 +8,15 @@ import { useAuth } from '../context/AuthContext'
 import { useUiLanguage } from '../context/UiLanguageContext'
 import type { DrawAck, DrawSnapshot } from '../lib/draw'
 import { exitPlayFullscreen } from '../lib/fullscreen'
-import { emitAck, getSocket } from '../lib/socket'
+import { getSocket } from '../lib/socket'
+import {
+  emitDrawAck,
+  isDrawSocketError,
+  useDrawCatchUp,
+  useDrawSocketStatus,
+} from '../lib/useDrawLive'
+
+type HostAction = 'lock' | 'unlock' | 'start' | 'stop' | 'again' | 'close'
 
 export default function HostDrawRoomPage() {
   const { code: codeParam } = useParams()
@@ -16,10 +24,19 @@ export default function HostDrawRoomPage() {
   const navigate = useNavigate()
   const { user, loading: authLoading } = useAuth()
   const { t } = useUiLanguage()
+  const { connected, reconnecting } = useDrawSocketStatus()
   const [snapshot, setSnapshot] = useState<DrawSnapshot | null>(null)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [action, setAction] = useState<HostAction | null>(null)
   const [rollIndex, setRollIndex] = useState(0)
+  const busyRef = useRef(false)
+  const joinedRoomRef = useRef(false)
+  const snapshotRef = useRef<DrawSnapshot | null>(null)
+
+  useEffect(() => {
+    snapshotRef.current = snapshot
+  }, [snapshot])
 
   useEffect(() => {
     return () => {
@@ -27,46 +44,82 @@ export default function HostDrawRoomPage() {
     }
   }, [])
 
+  const applySnapshot = useCallback((next: DrawSnapshot) => {
+    if (next.code !== code) return
+    setSnapshot(next)
+    setError('')
+  }, [code])
+
+  const rejoinHost = useCallback(async () => {
+    if (!user || !getSocket().connected) return
+    try {
+      const res = await emitDrawAck<DrawAck>('draw:hostRejoin', { token: user.token, code })
+      if (!res.ok || !res.snapshot) {
+        joinedRoomRef.current = false
+        if (!snapshotRef.current) setError(res.message || t('draw.roomMissing'))
+        return
+      }
+      joinedRoomRef.current = true
+      applySnapshot(res.snapshot)
+    } catch (e) {
+      if (!snapshotRef.current) {
+        setError(isDrawSocketError(e) ? t('draw.needConnect') : t('draw.roomMissing'))
+      }
+    }
+  }, [applySnapshot, code, t, user])
+
+  const syncRoom = useCallback(async () => {
+    if (!user || !getSocket().connected) return
+    if (!joinedRoomRef.current) {
+      await rejoinHost()
+      return
+    }
+    try {
+      const res = await emitDrawAck<DrawAck>('draw:sync', { code })
+      if (!res.ok || !res.snapshot) {
+        joinedRoomRef.current = false
+        await rejoinHost()
+        return
+      }
+      applySnapshot(res.snapshot)
+    } catch {
+      // 网络抖动时忽略，下一次 connect / 定时再试
+    }
+  }, [applySnapshot, code, rejoinHost, user])
+
   useEffect(() => {
     if (authLoading) return
     if (!user) {
       navigate('/host/login', { replace: true })
-      return
     }
-    let alive = true
-    void emitAck<DrawAck>('draw:hostRejoin', { token: user.token, code })
-      .then((res) => {
-        if (!alive) return
-        if (!res.ok || !res.snapshot) {
-          setError(res.message || t('draw.roomMissing'))
-          return
-        }
-        setSnapshot(res.snapshot)
-      })
-      .catch((e) => {
-        if (alive) setError(e instanceof Error ? e.message : t('draw.roomMissing'))
-      })
-    return () => {
-      alive = false
-    }
-  }, [authLoading, user, code, navigate, t])
+  }, [authLoading, user, navigate])
+
+  useDrawCatchUp(Boolean(user) && !authLoading, () => {
+    void rejoinHost()
+  })
 
   useEffect(() => {
     const socket = getSocket()
     const onUpdate = (next: DrawSnapshot) => {
-      if (next.code === code) setSnapshot(next)
+      if (next.code === code) applySnapshot(next)
     }
     const onClosed = () => {
       setError(t('draw.roomClosed'))
       setSnapshot(null)
+      joinedRoomRef.current = false
+    }
+    const onDisconnect = () => {
+      joinedRoomRef.current = false
     }
     socket.on('draw:update', onUpdate)
     socket.on('draw:closed', onClosed)
+    socket.on('disconnect', onDisconnect)
     return () => {
       socket.off('draw:update', onUpdate)
       socket.off('draw:closed', onClosed)
+      socket.off('disconnect', onDisconnect)
     }
-  }, [code, t])
+  }, [applySnapshot, code, t])
 
   useEffect(() => {
     if (snapshot?.phase !== 'rolling' || snapshot.names.length === 0) return
@@ -81,30 +134,62 @@ export default function HostDrawRoomPage() {
     return snapshot.names[rollIndex % snapshot.names.length]?.name ?? ''
   }, [snapshot, rollIndex])
 
-  const run = async (event: string, extra: Record<string, unknown> = {}) => {
-    if (!user) return
+  const describeError = (e: unknown, fallback: string) => {
+    if (isDrawSocketError(e)) {
+      return getSocket().connected ? t('draw.noResponse') : t('draw.needConnect')
+    }
+    return e instanceof Error ? e.message : fallback
+  }
+
+  const run = async (event: string, nextAction: HostAction, extra: Record<string, unknown> = {}) => {
+    if (!user || busyRef.current) return
+    if (!getSocket().connected) {
+      setError(t('draw.needConnect'))
+      return
+    }
+    busyRef.current = true
     setBusy(true)
+    setAction(nextAction)
     setError('')
     try {
-      const res = await emitAck<DrawAck>(event, { token: user.token, code, ...extra })
+      const res = await emitDrawAck<DrawAck>(event, { token: user.token, code, ...extra })
       if (!res.ok) throw new Error(res.message || t('common.error'))
-      if (res.snapshot) setSnapshot(res.snapshot)
+      if (res.snapshot) applySnapshot(res.snapshot)
+      else await syncRoom()
     } catch (e) {
-      setError(e instanceof Error ? e.message : t('common.error'))
+      setError(describeError(e, t('common.error')))
+      if (getSocket().connected) void syncRoom()
     } finally {
+      busyRef.current = false
       setBusy(false)
+      setAction(null)
     }
   }
 
   const closeRoom = async () => {
-    if (!user) return
+    if (!user || busyRef.current) return
+    if (!getSocket().connected) {
+      setError(t('draw.needConnect'))
+      return
+    }
+    busyRef.current = true
     setBusy(true)
+    setAction('close')
+    setError('')
     try {
-      await emitAck('draw:close', { token: user.token, code })
-    } finally {
+      const res = await emitDrawAck<DrawAck>('draw:close', { token: user.token, code })
+      if (!res.ok) throw new Error(res.message || t('common.error'))
       navigate('/host/draw')
+    } catch (e) {
+      setError(describeError(e, t('common.error')))
+    } finally {
+      busyRef.current = false
+      setBusy(false)
+      setAction(null)
     }
   }
+
+  const actionsDisabled = busy || !connected || reconnecting
 
   if (authLoading || !user) {
     return (
@@ -122,12 +207,20 @@ export default function HostDrawRoomPage() {
           <Logo size="sm" />
           <button
             type="button"
+            disabled={actionsDisabled}
             onClick={() => void closeRoom()}
-            className="rounded-lg bg-white/10 px-3 py-2 text-sm font-bold text-white hover:bg-white/20"
+            className="rounded-lg bg-white/10 px-3 py-2 text-sm font-bold text-white hover:bg-white/20 disabled:opacity-50"
           >
-            {t('draw.closeRoom')}
+            {action === 'close' ? t('draw.closeBusy') : t('draw.closeRoom')}
           </button>
         </div>
+
+        <p className={`text-center text-xs font-bold ${connected ? 'text-green-300' : 'text-yellow-200'}`}>
+          {connected ? t('home.connected') : t('home.connecting')}
+        </p>
+        {(!connected || reconnecting) && (
+          <p className="text-center text-sm font-bold text-amber-200">{t('common.reconnectWait')}</p>
+        )}
 
         <section className="space-y-3 text-center">
           <h1 className="font-display text-2xl font-black text-white sm:text-3xl">
@@ -142,6 +235,12 @@ export default function HostDrawRoomPage() {
             <DrawInvite code={snapshot.code} />
           )}
         </section>
+
+        {!snapshot && !error && (
+          <p className="text-center font-bold text-white/80">
+            {!connected || reconnecting ? t('common.reconnect') : t('common.loading')}
+          </p>
+        )}
 
         {snapshot && snapshot.phase !== 'idle' && snapshot.phase !== 'result' && (
           <section className="rounded-2xl bg-white p-6 text-center text-kahoot-purple shadow-xl">
@@ -192,51 +291,51 @@ export default function HostDrawRoomPage() {
           {snapshot?.phase === 'idle' && (
             <button
               type="button"
-              disabled={busy || !snapshot || snapshot.names.length === 0}
-              onClick={() => void run('draw:setLocked', { locked: true })}
+              disabled={actionsDisabled || snapshot.names.length === 0}
+              onClick={() => void run('draw:setLocked', 'lock', { locked: true })}
               className="rounded-2xl bg-kahoot-magenta py-4 text-xl font-black text-white disabled:opacity-50"
             >
-              {t('draw.lock')}
+              {action === 'lock' ? t('draw.lockBusy') : t('draw.lock')}
             </button>
           )}
           {snapshot?.phase === 'ready' && (
             <>
               <button
                 type="button"
-                disabled={busy}
-                onClick={() => void run('draw:start')}
+                disabled={actionsDisabled}
+                onClick={() => void run('draw:start', 'start')}
                 className="rounded-2xl bg-kahoot-magenta py-4 text-xl font-black text-white disabled:opacity-50"
               >
-                {t('draw.start')}
+                {action === 'start' ? t('draw.startBusy') : t('draw.start')}
               </button>
               <button
                 type="button"
-                disabled={busy}
-                onClick={() => void run('draw:setLocked', { locked: false })}
-                className="rounded-2xl bg-white/10 py-3 font-black text-white"
+                disabled={actionsDisabled}
+                onClick={() => void run('draw:setLocked', 'unlock', { locked: false })}
+                className="rounded-2xl bg-white/10 py-3 font-black text-white disabled:opacity-50"
               >
-                {t('draw.unlock')}
+                {action === 'unlock' ? t('draw.unlockBusy') : t('draw.unlock')}
               </button>
             </>
           )}
           {snapshot?.phase === 'rolling' && (
             <button
               type="button"
-              disabled={busy}
-              onClick={() => void run('draw:stop')}
+              disabled={actionsDisabled}
+              onClick={() => void run('draw:stop', 'stop')}
               className="rounded-2xl bg-answer-yellow py-4 text-xl font-black text-white disabled:opacity-50"
             >
-              {t('draw.stop')}
+              {action === 'stop' ? t('draw.stopBusy') : t('draw.stop')}
             </button>
           )}
           {snapshot?.phase === 'result' && (
             <button
               type="button"
-              disabled={busy}
-              onClick={() => void run('draw:again')}
+              disabled={actionsDisabled}
+              onClick={() => void run('draw:again', 'again')}
               className="rounded-2xl bg-kahoot-magenta py-4 text-xl font-black text-white disabled:opacity-50"
             >
-              {t('draw.again')}
+              {action === 'again' ? t('draw.againBusy') : t('draw.again')}
             </button>
           )}
         </div>
