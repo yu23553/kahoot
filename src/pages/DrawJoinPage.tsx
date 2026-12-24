@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { DrawWinnerReveal } from '../components/DrawWinnerReveal'
 import { FullscreenToggle } from '../components/FullscreenToggle'
@@ -24,6 +24,67 @@ export default function DrawJoinPage() {
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
   const [closed, setClosed] = useState(false)
+  const participantIdRef = useRef('')
+  const joinedRef = useRef(false)
+  const closedRef = useRef(false)
+
+  const markClosed = () => {
+    closedRef.current = true
+    joinedRef.current = false
+    participantIdRef.current = ''
+    setClosed(true)
+    setSnapshot(null)
+    saveDrawJoin(null)
+  }
+
+  const applyJoined = (nextName: string, nextId: string, nextSnapshot: DrawSnapshot) => {
+    participantIdRef.current = nextId
+    joinedRef.current = true
+    closedRef.current = false
+    setJoinedName(nextName)
+    setSnapshot(nextSnapshot)
+    setClosed(false)
+    saveDrawJoin({ code, participantId: nextId, name: nextName })
+  }
+
+  const catchUp = async () => {
+    if (!isDrawCode(code) || closedRef.current) return
+    const saved = loadDrawJoin()
+    const participantId =
+      participantIdRef.current || (saved?.code === code ? saved.participantId : '')
+    if (!participantId && !joinedRef.current) return
+    try {
+      if (participantId) {
+        const rejoined = await emitAck<DrawAck>('draw:rejoin', { code, participantId })
+        if (rejoined.ok && rejoined.snapshot && rejoined.participant) {
+          applyJoined(rejoined.participant.name, rejoined.participant.id, rejoined.snapshot)
+          return
+        }
+        if (rejoined.code === 'DRAW_NOT_FOUND') {
+          markClosed()
+          return
+        }
+      }
+      const synced = await emitAck<DrawAck>('draw:sync', {
+        code,
+        participantId: participantId || undefined,
+      })
+      if (!synced.ok) {
+        if (synced.code === 'DRAW_NOT_FOUND') markClosed()
+        return
+      }
+      if (synced.participant && synced.snapshot) {
+        applyJoined(synced.participant.name, synced.participant.id, synced.snapshot)
+        return
+      }
+      if (synced.snapshot && joinedRef.current) {
+        setSnapshot(synced.snapshot)
+        setClosed(false)
+      }
+    } catch {
+      // 弱网时等下次重连、回到前台或定时同步
+    }
+  }
 
   useEffect(() => {
     if (!isDrawCode(code)) {
@@ -34,14 +95,14 @@ export default function DrawJoinPage() {
     const saved = loadDrawJoin()
     const tryRejoin = async () => {
       if (saved?.code === code && saved.participantId) {
+        participantIdRef.current = saved.participantId
         const res = await emitAck<DrawAck>('draw:rejoin', {
           code,
           participantId: saved.participantId,
         })
         if (!alive) return
         if (res.ok && res.snapshot && res.participant) {
-          setJoinedName(res.participant.name)
-          setSnapshot(res.snapshot)
+          applyJoined(res.participant.name, res.participant.id, res.snapshot)
           return
         }
       }
@@ -70,20 +131,24 @@ export default function DrawJoinPage() {
       if (next.code === code) {
         setSnapshot(next)
         setClosed(false)
+        closedRef.current = false
       }
     }
     const onClosed = (payload: { code?: string }) => {
       if (!payload?.code || payload.code === code) {
-        setClosed(true)
-        setSnapshot(null)
-        saveDrawJoin(null)
+        markClosed()
       }
+    }
+    const onConnect = () => {
+      if (joinedRef.current || participantIdRef.current) void catchUp()
     }
     socket.on('draw:update', onUpdate)
     socket.on('draw:closed', onClosed)
+    socket.on('connect', onConnect)
     return () => {
       socket.off('draw:update', onUpdate)
       socket.off('draw:closed', onClosed)
+      socket.off('connect', onConnect)
     }
   }, [code])
 
@@ -96,19 +161,36 @@ export default function DrawJoinPage() {
       if (!res.ok || !res.snapshot || !res.participant) {
         throw new Error(res.message || t('draw.joinFailed'))
       }
-      saveDrawJoin({
-        code,
-        participantId: res.participant.id,
-        name: res.participant.name,
-      })
-      setJoinedName(res.participant.name)
-      setSnapshot(res.snapshot)
+      applyJoined(res.participant.name, res.participant.id, res.snapshot)
     } catch (err) {
       setError(err instanceof Error ? err.message : t('draw.joinFailed'))
     } finally {
       setLoading(false)
     }
   }
+
+  useEffect(() => {
+    if (!joinedName || closed) return
+    const timer = window.setInterval(() => {
+      void catchUp()
+    }, 2000)
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') void catchUp()
+    }
+    const onResume = () => {
+      void catchUp()
+    }
+    document.addEventListener('visibilitychange', onVisible)
+    window.addEventListener('pageshow', onResume)
+    window.addEventListener('focus', onResume)
+    void catchUp()
+    return () => {
+      window.clearInterval(timer)
+      document.removeEventListener('visibilitychange', onVisible)
+      window.removeEventListener('pageshow', onResume)
+      window.removeEventListener('focus', onResume)
+    }
+  }, [joinedName, closed, code])
 
   useEffect(() => {
     return () => {

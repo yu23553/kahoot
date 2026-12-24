@@ -171,15 +171,32 @@ export function registerDrawSocketHandlers(io: Server, draws: DrawRoomManager) {
 
     socket.on('draw:sync', (payload, ack) => {
       const code = normalizeDrawCode(String(payload?.code ?? ''))
+      const participantId = String(payload?.participantId ?? '').trim()
       if (!isDrawCode(code)) {
         ack?.({ ok: false, code: 'DRAW_INVALID_CODE', message: '无效的抽签码' })
         return
+      }
+      if (participantId) {
+        const rejoined = draws.rejoinParticipant(code, participantId, socket.id)
+        if (rejoined.ok) {
+          void socket.join(`draw:${code}`)
+          ack?.({
+            ok: true,
+            participant: { id: rejoined.participant.id, name: rejoined.participant.name },
+            snapshot: draws.snapshot(rejoined.room),
+          })
+          return
+        }
       }
       const room = draws.getRoom(code)
       if (!room) {
         ack?.({ ok: false, code: 'DRAW_NOT_FOUND', message: '抽签房间不存在' })
         return
       }
+      const knownMember =
+        room.hostSocketId === socket.id ||
+        [...room.participants.values()].some((participant) => participant.socketId === socket.id)
+      if (knownMember) void socket.join(`draw:${code}`)
       ack?.({ ok: true, snapshot: draws.snapshot(room) })
     })
 
