@@ -4,7 +4,12 @@ import { HostLibraryShell } from '../components/HostLibraryShell'
 import { useAuth } from '../context/AuthContext'
 import { useUiLanguage } from '../context/UiLanguageContext'
 import { api } from '../lib/api'
-import type { DrawAck, RemoteDrawList } from '../lib/draw'
+import {
+  NEW_DRAW_LIST_ID,
+  releasePendingDrawListCreate,
+  type DrawAck,
+  type RemoteDrawList,
+} from '../lib/draw'
 import { getSocket } from '../lib/socket'
 import { emitDrawAck, isDrawSocketError, useDrawSocketStatus } from '../lib/useDrawLive'
 
@@ -15,8 +20,7 @@ export default function HostDrawHomePage() {
   const { connected } = useDrawSocketStatus()
   const [lists, setLists] = useState<RemoteDrawList[]>([])
   const [error, setError] = useState('')
-  const [busy, setBusy] = useState(false)
-  const [opening, setOpening] = useState(false)
+  const [busyKey, setBusyKey] = useState<string | null>(null)
 
   useEffect(() => {
     if (authLoading) return
@@ -31,13 +35,13 @@ export default function HostDrawHomePage() {
   }, [user, authLoading, navigate, t])
 
   const openRoom = async (opts: { listId?: string; title?: string }) => {
-    if (!user || busy || opening) return
+    if (!user || busyKey) return
     if (!getSocket().connected) {
       setError(t('draw.needConnect'))
       return
     }
-    setOpening(true)
-    setBusy(true)
+    const key = opts.listId || 'empty'
+    setBusyKey(key)
     setError('')
     try {
       const res = await emitDrawAck<DrawAck>('draw:createRoom', {
@@ -46,7 +50,7 @@ export default function HostDrawHomePage() {
         title: opts.title,
       })
       if (!res.ok || !res.snapshot) throw new Error(res.message || t('draw.createRoomFailed'))
-      navigate(`/host/draw/room/${res.snapshot.code}`)
+      navigate(`/host/draw/room/${res.snapshot.code}`, { state: { snapshot: res.snapshot } })
     } catch (e) {
       setError(
         isDrawSocketError(e)
@@ -58,26 +62,13 @@ export default function HostDrawHomePage() {
             : t('draw.createRoomFailed'),
       )
     } finally {
-      setOpening(false)
-      setBusy(false)
+      setBusyKey(null)
     }
   }
 
-  const createList = async () => {
-    if (!user) return
-    setBusy(true)
-    setError('')
-    try {
-      const list = await api.createDrawList(user.token, {
-        title: t('draw.defaultListTitle'),
-        names: [],
-      })
-      navigate(`/host/draw/list/${list.id}`)
-    } catch (err) {
-      setError(err instanceof Error ? err.message : t('common.saveFailed'))
-    } finally {
-      setBusy(false)
-    }
+  const createList = () => {
+    releasePendingDrawListCreate()
+    navigate(`/host/draw/list/${NEW_DRAW_LIST_ID}`)
   }
 
   const removeList = async (id: string) => {
@@ -100,8 +91,7 @@ export default function HostDrawHomePage() {
       title={t('draw.homeTitle')}
       subtitle={t('draw.homeSubtitle')}
       createLabel={t('dash.createDraw')}
-      createDisabled={busy}
-      onCreate={() => void createList()}
+      onCreate={createList}
     >
       <p className={`mb-3 text-xs font-bold ${connected ? 'text-green-300' : 'text-yellow-200'}`}>
         {connected ? t('home.connected') : t('home.connecting')}
@@ -109,11 +99,11 @@ export default function HostDrawHomePage() {
       <div className="mb-4 flex flex-wrap gap-2">
         <button
           type="button"
-          disabled={busy || !connected}
+          disabled={busyKey !== null || !connected}
           onClick={() => void openRoom({ title: t('draw.defaultRoomTitle') })}
           className="rounded-xl bg-white/15 px-4 py-3 font-black text-white hover:bg-white/25 disabled:opacity-60"
         >
-          {opening ? t('draw.openingRoom') : t('draw.openEmptyRoom')}
+          {busyKey === 'empty' ? t('draw.creating') : t('draw.openEmptyRoom')}
         </button>
       </div>
 
@@ -151,11 +141,11 @@ export default function HostDrawHomePage() {
                 </button>
                 <button
                   type="button"
-                  disabled={busy || !connected}
+                  disabled={busyKey !== null || !connected}
                   onClick={() => void openRoom({ listId: list.id })}
                   className="rounded-lg bg-kahoot-purple px-3 py-2 text-sm font-bold text-white disabled:opacity-60"
                 >
-                  {opening ? t('draw.openingRoom') : t('draw.openRoom')}
+                  {busyKey === list.id ? t('draw.creating') : t('draw.openRoom')}
                 </button>
               </div>
             </li>

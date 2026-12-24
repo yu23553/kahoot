@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { DrawInvite } from '../components/DrawInvite'
 import { DrawWinnerReveal } from '../components/DrawWinnerReveal'
 import { FullscreenToggle } from '../components/FullscreenToggle'
@@ -16,23 +16,38 @@ import {
   useDrawSocketStatus,
 } from '../lib/useDrawLive'
 
-type HostAction = 'lock' | 'unlock' | 'start' | 'stop' | 'again' | 'close'
+type HostAction = 'lock' | 'unlock' | 'start' | 'stop' | 'again' | 'close' | 'kick'
+
+type DrawRoomLocationState = {
+  snapshot?: DrawSnapshot
+}
+
+function snapshotFromState(state: unknown, code: string): DrawSnapshot | null {
+  const snapshot = (state as DrawRoomLocationState | null)?.snapshot
+  if (!snapshot || snapshot.code !== code) return null
+  return snapshot
+}
 
 export default function HostDrawRoomPage() {
   const { code: codeParam } = useParams()
   const code = (codeParam || '').toUpperCase()
   const navigate = useNavigate()
+  const location = useLocation()
   const { user, loading: authLoading } = useAuth()
   const { t } = useUiLanguage()
   const { connected, reconnecting } = useDrawSocketStatus()
-  const [snapshot, setSnapshot] = useState<DrawSnapshot | null>(null)
+  const [snapshot, setSnapshot] = useState<DrawSnapshot | null>(() =>
+    snapshotFromState(location.state, code),
+  )
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [busyId, setBusyId] = useState<string | null>(null)
   const [action, setAction] = useState<HostAction | null>(null)
   const [rollIndex, setRollIndex] = useState(0)
   const busyRef = useRef(false)
   const joinedRoomRef = useRef(false)
   const snapshotRef = useRef<DrawSnapshot | null>(null)
+  const canKick = Boolean(snapshot && !snapshot.locked && snapshot.phase === 'idle')
 
   useEffect(() => {
     snapshotRef.current = snapshot
@@ -111,15 +126,21 @@ export default function HostDrawRoomPage() {
     const onDisconnect = () => {
       joinedRoomRef.current = false
     }
+    const onConnect = () => {
+      if (!user) return
+      void rejoinHost()
+    }
     socket.on('draw:update', onUpdate)
     socket.on('draw:closed', onClosed)
     socket.on('disconnect', onDisconnect)
+    socket.on('connect', onConnect)
     return () => {
       socket.off('draw:update', onUpdate)
       socket.off('draw:closed', onClosed)
       socket.off('disconnect', onDisconnect)
+      socket.off('connect', onConnect)
     }
-  }, [applySnapshot, code, t])
+  }, [applySnapshot, code, rejoinHost, t, user])
 
   useEffect(() => {
     if (snapshot?.phase !== 'rolling' || snapshot.names.length === 0) return
@@ -166,6 +187,37 @@ export default function HostDrawRoomPage() {
     }
   }
 
+  const onKick = async (participantId: string) => {
+    if (!user || busyRef.current) return
+    if (!getSocket().connected) {
+      setError(t('draw.needConnect'))
+      return
+    }
+    busyRef.current = true
+    setBusyId(participantId)
+    setAction('kick')
+    setError('')
+    try {
+      const res = await emitDrawAck<DrawAck>('draw:kick', {
+        token: user.token,
+        code,
+        participantId,
+      })
+      if (!res.ok) {
+        throw new Error(
+          res.code === 'DRAW_LOCKED' ? t('draw.kickLocked') : res.message || t('draw.kickFailed'),
+        )
+      }
+      if (res.snapshot) applySnapshot(res.snapshot)
+    } catch (e) {
+      setError(describeError(e, t('draw.kickFailed')))
+    } finally {
+      busyRef.current = false
+      setBusyId(null)
+      setAction(null)
+    }
+  }
+
   const closeRoom = async () => {
     if (!user || busyRef.current) return
     if (!getSocket().connected) {
@@ -189,7 +241,7 @@ export default function HostDrawRoomPage() {
     }
   }
 
-  const actionsDisabled = busy || !connected || reconnecting
+  const actionsDisabled = busy || !connected || reconnecting || busyId !== null
 
   if (authLoading || !user) {
     return (
@@ -272,13 +324,23 @@ export default function HostDrawRoomPage() {
               {snapshot.names.map((item) => (
                 <li
                   key={item.id}
-                  className={`rounded-xl px-3 py-3 font-bold ${
+                  className={`flex items-center gap-2 rounded-xl px-3 py-3 font-bold ${
                     snapshot.winner?.id === item.id
                       ? 'bg-white text-kahoot-purple'
                       : 'bg-white/15 text-white'
                   }`}
                 >
-                  {item.name}
+                  <span className="min-w-0 flex-1 truncate">{item.name}</span>
+                  {canKick && (
+                    <button
+                      type="button"
+                      onClick={() => void onKick(item.id)}
+                      disabled={busyId === item.id || actionsDisabled}
+                      className="shrink-0 rounded-lg bg-answer-red/90 px-2 py-1 text-xs font-bold text-white hover:brightness-110 disabled:opacity-50"
+                    >
+                      {busyId === item.id ? '…' : t('draw.kick')}
+                    </button>
+                  )}
                 </li>
               ))}
             </ul>
