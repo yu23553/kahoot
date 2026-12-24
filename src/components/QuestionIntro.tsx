@@ -1,3 +1,4 @@
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useUiLanguage } from '../context/UiLanguageContext'
 import type { QuestionType } from '../types'
 
@@ -27,6 +28,64 @@ const TYPE_VISUAL: Record<
   },
 }
 
+const PLAYER_REVEAL_MS = 2000
+const INTRO_MS = 5000
+
+function IntroQuestionText({ text }: { text: string }) {
+  const boxRef = useRef<HTMLDivElement>(null)
+  const textRef = useRef<HTMLParagraphElement>(null)
+  const [fontPx, setFontPx] = useState(32)
+
+  useLayoutEffect(() => {
+    const box = boxRef.current
+    const el = textRef.current
+    if (!box || !el) return
+
+    const fit = () => {
+      const width = box.clientWidth || 320
+      const max = Math.min(38, Math.max(26, Math.round(width * 0.092)))
+      const min = 16
+      let size = max
+      el.style.fontSize = `${size}px`
+      el.style.lineHeight = '1.28'
+      const overflows = () =>
+        el.scrollHeight > box.clientHeight + 1 || el.scrollWidth > box.clientWidth + 1
+      while (size > min && overflows()) {
+        size -= 1
+        el.style.fontSize = `${size}px`
+      }
+      // 极长题干在最小字号仍超出时允许换行撑开，避免裁切
+      box.style.overflow = overflows() ? 'visible' : 'hidden'
+      setFontPx(size)
+    }
+
+    fit()
+    const observer = new ResizeObserver(fit)
+    observer.observe(box)
+    return () => observer.disconnect()
+  }, [text])
+
+  return (
+    <div
+      ref={boxRef}
+      className="flex h-[34dvh] max-h-[260px] min-h-[7.5rem] w-full max-w-md items-center justify-center overflow-hidden px-1"
+    >
+      <p
+        ref={textRef}
+        className="animate-intro-question w-full break-words text-center font-display font-black text-[#ffe566]"
+        style={{
+          fontSize: fontPx,
+          lineHeight: 1.28,
+          overflowWrap: 'anywhere',
+          textShadow: '0 2px 0 rgba(20, 6, 40, 0.35), 0 0 18px rgba(255, 214, 70, 0.38)',
+        }}
+      >
+        {text}
+      </p>
+    </div>
+  )
+}
+
 export function QuestionIntro({
   type,
   index,
@@ -44,18 +103,36 @@ export function QuestionIntro({
 }) {
   const { t, questionTypeLabel, questionTypeHint } = useUiLanguage()
   const visual = TYPE_VISUAL[type] || TYPE_VISUAL.choice
+  const playerPreview = Boolean(questionText)
+  const [holdType, setHoldType] = useState(true)
+
+  useEffect(() => {
+    setHoldType(true)
+    const timer = window.setTimeout(() => setHoldType(false), PLAYER_REVEAL_MS)
+    return () => window.clearTimeout(timer)
+  }, [index, type, questionText])
+
+  const elapsedByProgress = (1 - Math.max(0, Math.min(1, progress))) * INTRO_MS
+  const revealQuestion =
+    playerPreview && Boolean(questionText) && (!holdType || elapsedByProgress >= PLAYER_REVEAL_MS)
 
   return (
-    <div className="bg-kahoot-gradient flex min-h-dvh flex-col items-center justify-center gap-8 px-4 text-center">
+    <div className="bg-kahoot-gradient flex min-h-dvh flex-col items-center justify-center gap-6 px-4 py-8 text-center sm:gap-8">
       <p className="text-sm font-bold uppercase tracking-[0.25em] text-white/55">
         {t('intro.question', { n: index + 1, total })}
       </p>
 
       <div
-        className={`animate-intro-burst relative flex h-40 w-40 items-center justify-center rounded-[2rem] bg-gradient-to-br shadow-2xl sm:h-52 sm:w-52 ${visual.bg}`}
+        className={`animate-intro-burst relative flex items-center justify-center rounded-[2rem] bg-gradient-to-br shadow-2xl ${
+          revealQuestion ? 'h-28 w-28 sm:h-36 sm:w-36' : 'h-40 w-40 sm:h-52 sm:w-52'
+        } ${visual.bg}`}
       >
         <div className="absolute inset-3 rounded-[1.5rem] border-2 border-white/25" />
-        <div className="flex flex-wrap items-center justify-center gap-2 px-4 text-4xl font-black text-white sm:text-5xl">
+        <div
+          className={`flex flex-wrap items-center justify-center gap-2 px-4 font-black text-white ${
+            revealQuestion ? 'text-3xl sm:text-4xl' : 'text-4xl sm:text-5xl'
+          }`}
+        >
           {visual.shapes.map((s) => (
             <span key={s} className="animate-pop-in drop-shadow-lg">
               {s}
@@ -64,19 +141,18 @@ export function QuestionIntro({
         </div>
       </div>
 
-      <div className="animate-pop-in space-y-2">
-        <h1 className="font-display text-4xl font-black text-white sm:text-5xl">
-          {questionTypeLabel(type)}
-        </h1>
-        <p className="mx-auto max-w-sm text-base font-bold text-white/75 sm:text-lg">
-          {questionTypeHint(type)}
-        </p>
-        {questionText ? (
-          <p className="mx-auto max-w-md px-2 pt-2 font-display text-lg font-black leading-snug text-white sm:text-xl">
-            {questionText}
+      {revealQuestion && questionText ? (
+        <IntroQuestionText text={questionText} />
+      ) : (
+        <div className="animate-pop-in space-y-2">
+          <h1 className="font-display text-4xl font-black text-white sm:text-5xl">
+            {questionTypeLabel(type)}
+          </h1>
+          <p className="mx-auto max-w-sm text-base font-bold text-white/75 sm:text-lg">
+            {questionTypeHint(type)}
           </p>
-        ) : null}
-      </div>
+        </div>
+      )}
 
       <div className="w-full max-w-md space-y-2">
         <div className="h-3 overflow-hidden rounded-full bg-white/15">
