@@ -60,6 +60,7 @@ export class DrawRoomManager {
       title: room.title,
       phase: room.phase as DrawPhase,
       locked: room.locked,
+      started: room.started,
       names: publicNames(room),
       winner: room.winner,
       nameCount: room.participants.size,
@@ -83,6 +84,7 @@ export class DrawRoomManager {
       participants: new Map(),
       locked: false,
       phase: 'idle',
+      started: false,
       winner: null,
       createdAt: now,
       lastActiveAt: now,
@@ -221,6 +223,7 @@ export class DrawRoomManager {
     if (room.participants.size === 0) return fail('DRAW_NEED_NAMES', '还没有人加入')
     room.locked = true
     room.phase = 'rolling'
+    room.started = true
     room.winner = null
     touch(room)
     this.broadcast(room)
