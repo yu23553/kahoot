@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { DrawInvite } from '../components/DrawInvite'
 import { DrawWinnerReveal } from '../components/DrawWinnerReveal'
 import { FullscreenToggle } from '../components/FullscreenToggle'
@@ -10,16 +10,31 @@ import type { DrawAck, DrawSnapshot } from '../lib/draw'
 import { exitPlayFullscreen } from '../lib/fullscreen'
 import { emitAck, getSocket } from '../lib/socket'
 
+type DrawRoomLocationState = {
+  snapshot?: DrawSnapshot
+}
+
+function snapshotFromState(state: unknown, code: string): DrawSnapshot | null {
+  const snapshot = (state as DrawRoomLocationState | null)?.snapshot
+  if (!snapshot || snapshot.code !== code) return null
+  return snapshot
+}
+
 export default function HostDrawRoomPage() {
   const { code: codeParam } = useParams()
   const code = (codeParam || '').toUpperCase()
   const navigate = useNavigate()
+  const location = useLocation()
   const { user, loading: authLoading } = useAuth()
   const { t } = useUiLanguage()
-  const [snapshot, setSnapshot] = useState<DrawSnapshot | null>(null)
+  const [snapshot, setSnapshot] = useState<DrawSnapshot | null>(() =>
+    snapshotFromState(location.state, code),
+  )
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [busyId, setBusyId] = useState<string | null>(null)
   const [rollIndex, setRollIndex] = useState(0)
+  const canKick = Boolean(snapshot && !snapshot.locked && snapshot.phase === 'idle')
 
   useEffect(() => {
     return () => {
@@ -106,6 +121,29 @@ export default function HostDrawRoomPage() {
     }
   }
 
+  const onKick = async (participantId: string) => {
+    if (!user) return
+    setBusyId(participantId)
+    setError('')
+    try {
+      const res = await emitAck<DrawAck>('draw:kick', {
+        token: user.token,
+        code,
+        participantId,
+      })
+      if (!res.ok) {
+        throw new Error(
+          res.code === 'DRAW_LOCKED' ? t('draw.kickLocked') : res.message || t('draw.kickFailed'),
+        )
+      }
+      if (res.snapshot) setSnapshot(res.snapshot)
+    } catch (e) {
+      setError(e instanceof Error ? e.message : t('draw.kickFailed'))
+    } finally {
+      setBusyId(null)
+    }
+  }
+
   const closeRoom = async () => {
     if (!user) return
     setBusy(true)
@@ -183,13 +221,23 @@ export default function HostDrawRoomPage() {
               {snapshot.names.map((item) => (
                 <li
                   key={item.id}
-                  className={`rounded-xl px-3 py-3 font-bold ${
+                  className={`flex items-center gap-2 rounded-xl px-3 py-3 font-bold ${
                     snapshot.winner?.id === item.id
                       ? 'bg-white text-kahoot-purple'
                       : 'bg-white/15 text-white'
                   }`}
                 >
-                  {item.name}
+                  <span className="min-w-0 flex-1 truncate">{item.name}</span>
+                  {canKick && (
+                    <button
+                      type="button"
+                      onClick={() => void onKick(item.id)}
+                      disabled={busyId === item.id}
+                      className="shrink-0 rounded-lg bg-answer-red/90 px-2 py-1 text-xs font-bold text-white hover:brightness-110 disabled:opacity-50"
+                    >
+                      {busyId === item.id ? '…' : t('draw.kick')}
+                    </button>
+                  )}
                 </li>
               ))}
             </ul>

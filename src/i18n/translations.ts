@@ -80,6 +80,8 @@ const zh: Dict = {
   'dash.quizLib': '测验',
   'dash.drawLib': '抽签',
   'dash.libraryNav': '资料库',
+  'dash.collapseSidebar': '折叠侧栏',
+  'dash.expandSidebar': '展开侧栏',
   'dash.empty': '还没有测验，先创建一个吧',
   'dash.questions': '{n} 题',
   'dash.edit': '编辑',
@@ -87,6 +89,7 @@ const zh: Dict = {
   'dash.confirmDelete': '确定删除该测验？',
   'dash.openRoom': '开房间',
   'dash.creating': '创建中…',
+  'draw.creating': '创建中…',
   'dash.createRoomFailed': '创建房间失败',
   'dash.logout': '退出登录',
   'dash.backHome': '← 返回首页',
@@ -285,6 +288,12 @@ const zh: Dict = {
   'draw.participantRolling': '正在抽签，请稍候…',
   'draw.youWon': '恭喜抽中！',
   'draw.noAccount': '无需账号，填写名字即可参加',
+  'draw.kick': '踢出',
+  'draw.kickFailed': '踢人失败',
+  'draw.kickLocked': '名单已锁定，无法踢人',
+  'draw.kicked': '你已被主持人移出抽签',
+  'draw.kickedHint': '如需再次参加，请重新填写名字加入。',
+  'draw.joinAgain': '重新加入',
 }
 
 const en: Dict = {
@@ -355,6 +364,8 @@ const en: Dict = {
   'dash.quizLib': 'Quizzes',
   'dash.drawLib': 'Draws',
   'dash.libraryNav': 'Library',
+  'dash.collapseSidebar': 'Collapse sidebar',
+  'dash.expandSidebar': 'Expand sidebar',
   'dash.empty': 'No quizzes yet — create one',
   'dash.questions': '{n} questions',
   'dash.edit': 'Edit',
@@ -362,6 +373,7 @@ const en: Dict = {
   'dash.confirmDelete': 'Delete this quiz?',
   'dash.openRoom': 'Open room',
   'dash.creating': 'Creating…',
+  'draw.creating': 'Creating…',
   'dash.createRoomFailed': 'Failed to create room',
   'dash.logout': 'Log out',
   'dash.backHome': '← Back to home',
@@ -560,6 +572,12 @@ const en: Dict = {
   'draw.participantRolling': 'Drawing now, please wait…',
   'draw.youWon': 'You won!',
   'draw.noAccount': 'No account needed — just enter your name',
+  'draw.kick': 'Kick',
+  'draw.kickFailed': 'Failed to kick',
+  'draw.kickLocked': 'The list is locked, so people cannot be removed',
+  'draw.kicked': 'The host removed you from the draw',
+  'draw.kickedHint': 'To take part again, enter your name and join.',
+  'draw.joinAgain': 'Join again',
 }
 
 const th: Dict = {
@@ -630,6 +648,8 @@ const th: Dict = {
   'dash.quizLib': 'แบบทดสอบ',
   'dash.drawLib': 'จับฉลาก',
   'dash.libraryNav': 'คลัง',
+  'dash.collapseSidebar': 'พับแถบด้านข้าง',
+  'dash.expandSidebar': 'ขยายแถบด้านข้าง',
   'dash.empty': 'ยังไม่มีแบบทดสอบ — สร้างสักอัน',
   'dash.questions': '{n} ข้อ',
   'dash.edit': 'แก้ไข',
@@ -637,6 +657,7 @@ const th: Dict = {
   'dash.confirmDelete': 'ลบแบบทดสอบนี้?',
   'dash.openRoom': 'เปิดห้อง',
   'dash.creating': 'กำลังสร้าง…',
+  'draw.creating': 'กำลังสร้าง…',
   'dash.createRoomFailed': 'สร้างห้องไม่สำเร็จ',
   'dash.logout': 'ออกจากระบบ',
   'dash.backHome': '← กลับหน้าแรก',
@@ -835,6 +856,12 @@ const th: Dict = {
   'draw.participantRolling': 'กำลังจับฉลาก กรุณารอ…',
   'draw.youWon': 'ยินดีด้วย คุณถูกเลือก!',
   'draw.noAccount': 'ไม่ต้องมีบัญชี แค่ใส่ชื่อก็เข้าร่วมได้',
+  'draw.kick': 'เตะ',
+  'draw.kickFailed': 'เตะไม่สำเร็จ',
+  'draw.kickLocked': 'รายชื่อถูกล็อกแล้ว ไม่สามารถเตะได้',
+  'draw.kicked': 'โฮสต์ได้ย้ายคุณออกจากการจับฉลาก',
+  'draw.kickedHint': 'หากต้องการเข้าร่วมอีกครั้ง ให้ใส่ชื่อแล้วเข้าร่วมใหม่',
+  'draw.joinAgain': 'เข้าร่วมอีกครั้ง',
 }
 
 const id: Dict = {
@@ -905,6 +932,8 @@ const id: Dict = {
   'dash.quizLib': 'Kuis',
   'dash.drawLib': 'Undian',
   'dash.libraryNav': 'Pustaka',
+  'dash.collapseSidebar': 'Ciutkan bilah sisi',
+  'dash.expandSidebar': 'Perluas bilah sisi',
   'dash.empty': 'Belum ada kuis — buat satu',
   'dash.questions': '{n} soal',
   'dash.edit': 'Edit',
@@ -912,6 +941,7 @@ const id: Dict = {
   'dash.confirmDelete': 'Hapus kuis ini?',
   'dash.openRoom': 'Buka ruang',
   'dash.creating': 'Membuat…',
+  'draw.creating': 'Membuat…',
   'dash.createRoomFailed': 'Gagal membuat ruang',
   'dash.logout': 'Keluar',
   'dash.backHome': '← Kembali ke beranda',
@@ -1110,6 +1140,12 @@ const id: Dict = {
   'draw.participantRolling': 'Sedang mengundi, harap tunggu…',
   'draw.youWon': 'Selamat, Anda terpilih!',
   'draw.noAccount': 'Tidak perlu akun — cukup isi nama',
+  'draw.kick': 'Keluarkan',
+  'draw.kickFailed': 'Gagal mengeluarkan',
+  'draw.kickLocked': 'Daftar terkunci, tidak bisa mengeluarkan peserta',
+  'draw.kicked': 'Host mengeluarkan Anda dari undian',
+  'draw.kickedHint': 'Untuk ikut lagi, isi nama Anda lalu bergabung.',
+  'draw.joinAgain': 'Gabung lagi',
 }
 
 
@@ -1181,6 +1217,8 @@ const uz: Dict = {
   "dash.quizLib": "Testlar",
   "dash.drawLib": "Qur'a",
   "dash.libraryNav": "Kutubxona",
+  "dash.collapseSidebar": "Yon panelni yig'ish",
+  "dash.expandSidebar": "Yon panelni ochish",
   "dash.empty": "Hali test yo'q — bittasini yarating",
   "dash.questions": "{n} ta savol",
   "dash.edit": "Tahrirlash",
@@ -1188,6 +1226,7 @@ const uz: Dict = {
   "dash.confirmDelete": "Bu test o'chirilsinmi?",
   "dash.openRoom": "Xona ochish",
   "dash.creating": "Yaratilmoqda…",
+  "draw.creating": "Yaratilmoqda…",
   "dash.createRoomFailed": "Xona yaratib bo'lmadi",
   "dash.logout": "Chiqish",
   "dash.backHome": "← Bosh sahifaga qaytish",
@@ -1386,6 +1425,12 @@ const uz: Dict = {
   "draw.participantRolling": "Qur'a ketmoqda, kuting…",
   "draw.youWon": "Tabriklaymiz, siz yutdingiz!",
   "draw.noAccount": "Hisob shart emas — faqat ismingizni yozing",
+  "draw.kick": "Chiqarish",
+  "draw.kickFailed": "Chiqarib bo'lmadi",
+  "draw.kickLocked": "Ro'yxat qulflangan, odamni chiqarib bo'lmaydi",
+  "draw.kicked": "Boshlovchi sizni qur'adan chiqardi",
+  "draw.kickedHint": "Yana qatnashish uchun ismingizni yozib qayta qo'shiling.",
+  "draw.joinAgain": "Qayta qo'shilish",
 }
 
 export const TRANSLATIONS: Record<UiLang, Dict> = { zh, en, th, id, uz }
