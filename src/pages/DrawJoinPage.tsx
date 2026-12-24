@@ -136,7 +136,7 @@ export default function DrawJoinPage() {
           <div
             className={`w-full space-y-4 rounded-2xl p-6 text-center shadow-xl ${
               snapshot.phase === 'result' && winner
-                ? 'bg-[#050814] text-white'
+                ? 'draw-winner-player-card text-white'
                 : 'bg-white text-kahoot-purple'
             }`}
           >
