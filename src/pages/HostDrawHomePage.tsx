@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { HostLibraryShell } from '../components/HostLibraryShell'
 import { useAuth } from '../context/AuthContext'
@@ -62,11 +62,6 @@ export default function HostDrawHomePage() {
     }
   }
 
-  const onCreateSubmit = (e: FormEvent) => {
-    e.preventDefault()
-    void createList(title)
-  }
-
   const removeList = async (id: string) => {
     if (!user || !confirm(t('draw.confirmDelete'))) return
     await api.deleteDrawList(user.token, id)
@@ -101,24 +96,14 @@ export default function HostDrawHomePage() {
         </button>
       </div>
 
-      <form
-        onSubmit={onCreateSubmit}
-        className="mb-4 flex flex-col gap-2 rounded-2xl bg-white/10 p-4 sm:flex-row"
-      >
+      <div className="mb-4 rounded-2xl bg-white/10 p-4">
         <input
           value={title}
           onChange={(e) => setTitle(e.target.value.slice(0, 40))}
           placeholder={t('draw.listTitlePlaceholder')}
-          className="min-w-0 flex-1 rounded-xl px-4 py-3 font-bold text-kahoot-purple outline-none"
+          className="w-full rounded-xl px-4 py-3 font-bold text-kahoot-purple outline-none"
         />
-        <button
-          type="submit"
-          disabled={busy}
-          className="rounded-xl bg-white px-4 py-3 font-black text-kahoot-purple disabled:opacity-60"
-        >
-          {t('draw.createList')}
-        </button>
-      </form>
+      </div>
 
       {error && <p className="mb-4 font-bold text-red-200">{error}</p>}
 

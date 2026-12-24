@@ -221,17 +221,14 @@ export default function HostDrawRoomPage() {
             </button>
           )}
           {snapshot?.phase === 'result' && (
-            <>
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => void run('draw:again')}
-                className="rounded-2xl bg-kahoot-magenta py-4 text-xl font-black text-white disabled:opacity-50"
-              >
-                {t('draw.again')}
-              </button>
-              <DrawInvite code={snapshot.code} />
-            </>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => void run('draw:again')}
+              className="rounded-2xl bg-kahoot-magenta py-4 text-xl font-black text-white disabled:opacity-50"
+            >
+              {t('draw.again')}
+            </button>
           )}
         </div>
       </div>
