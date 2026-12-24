@@ -128,7 +128,7 @@ export default function HostDrawRoomPage() {
               {t('draw.lockedBadge')}
             </p>
           )}
-          {snapshot && (snapshot.phase === 'idle' || snapshot.phase === 'ready') && (
+          {snapshot && !snapshot.started && snapshot.phase === 'idle' && (
             <DrawInvite code={snapshot.code} />
           )}
         </section>

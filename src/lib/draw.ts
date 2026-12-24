@@ -10,6 +10,7 @@ export type DrawSnapshot = {
   title: string
   phase: DrawPhase
   locked: boolean
+  started: boolean
   names: DrawName[]
   winner: { id: string; name: string } | null
   nameCount: number

@@ -26,6 +26,7 @@ export type DrawRoom = {
   participants: Map<string, DrawParticipant>
   locked: boolean
   phase: DrawPhase
+  started: boolean
   winner: { id: string; name: string } | null
   createdAt: number
   lastActiveAt: number
