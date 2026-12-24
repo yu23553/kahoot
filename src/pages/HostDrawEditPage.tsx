@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
+import { SaveResultDialog } from '../components/SaveResultDialog'
 import { Logo } from '../components/ui'
 import { useAuth } from '../context/AuthContext'
 import { useUiLanguage } from '../context/UiLanguageContext'
@@ -25,6 +26,7 @@ export default function HostDrawEditPage() {
   const [draft, setDraft] = useState('')
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
+  const [saveResult, setSaveResult] = useState<'success' | 'failure' | null>(null)
 
   useEffect(() => {
     if (authLoading) return
@@ -64,13 +66,16 @@ export default function HostDrawEditPage() {
     if (!user || !id) return
     setSaving(true)
     setError('')
+    setSaveResult(null)
     try {
       const saved = await api.updateDrawList(user.token, id, { title, names })
       setList(saved)
       setNames(saved.names)
       setTitle(saved.title)
+      setSaveResult('success')
     } catch (err) {
       setError(err instanceof Error ? err.message : t('common.saveFailed'))
+      setSaveResult('failure')
     } finally {
       setSaving(false)
     }
@@ -162,6 +167,15 @@ export default function HostDrawEditPage() {
           </div>
         </form>
       </div>
+
+      {saveResult && (
+        <SaveResultDialog
+          kind={saveResult}
+          onBackMenu={() => navigate('/host/draw')}
+          onContinue={() => setSaveResult(null)}
+          onCloseFailure={() => setSaveResult(null)}
+        />
+      )}
     </div>
   )
 }
