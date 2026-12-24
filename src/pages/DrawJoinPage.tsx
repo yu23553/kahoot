@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import { DrawWinnerReveal } from '../components/DrawWinnerReveal'
 import { FullscreenToggle } from '../components/FullscreenToggle'
 import { Logo } from '../components/ui'
 import { useUiLanguage } from '../context/UiLanguageContext'
@@ -132,16 +133,27 @@ export default function DrawJoinPage() {
             </Link>
           </div>
         ) : joinedName && snapshot ? (
-          <div className="w-full space-y-4 rounded-2xl bg-white p-6 text-center text-kahoot-purple shadow-xl">
-            <p className="text-sm font-bold text-kahoot-purple/60">{t('draw.youJoined')}</p>
+          <div
+            className={`w-full space-y-4 rounded-2xl p-6 text-center shadow-xl ${
+              snapshot.phase === 'result' && winner
+                ? 'bg-[#050814] text-white'
+                : 'bg-white text-kahoot-purple'
+            }`}
+          >
+            <p
+              className={`text-sm font-bold ${
+                snapshot.phase === 'result' && winner ? 'text-white/65' : 'text-kahoot-purple/60'
+              }`}
+            >
+              {t('draw.youJoined')}
+            </p>
             <p className="text-2xl font-black">{joinedName}</p>
             {snapshot.phase === 'rolling' ? (
               <p className="text-lg font-black">{t('draw.participantRolling')}</p>
             ) : snapshot.phase === 'result' && winner ? (
               <>
-                <p className="text-sm font-bold text-kahoot-purple/60">{t('draw.winnerLabel')}</p>
-                <p className="text-3xl font-black">{winner.name}</p>
-                {isWinner && <p className="font-black text-kahoot-magenta">{t('draw.youWon')}</p>}
+                <DrawWinnerReveal name={winner.name} compact />
+                {isWinner && <p className="font-black text-[#ffd84a]">{t('draw.youWon')}</p>}
               </>
             ) : snapshot.locked || snapshot.phase === 'ready' ? (
               <p className="font-bold">{t('draw.waitDraw')}</p>

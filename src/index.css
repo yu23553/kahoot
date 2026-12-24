@@ -214,6 +214,91 @@ select {
   animation: draw-roll 0.16s linear infinite;
 }
 
+@keyframes draw-winner-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.78);
+    filter: brightness(1.6);
+  }
+  58% {
+    opacity: 1;
+    transform: scale(1.05);
+    filter: brightness(1.2);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+    filter: brightness(1);
+  }
+}
+
+@keyframes draw-winner-glow {
+  0%,
+  100% {
+    text-shadow:
+      0 0 8px rgba(255, 220, 90, 0.95),
+      0 0 22px rgba(255, 196, 40, 0.7),
+      0 0 48px rgba(255, 170, 0, 0.42);
+  }
+  50% {
+    text-shadow:
+      0 0 14px rgba(255, 236, 140, 1),
+      0 0 34px rgba(255, 208, 70, 0.88),
+      0 0 72px rgba(255, 176, 0, 0.55);
+  }
+}
+
+.draw-winner-panel {
+  position: relative;
+  overflow: hidden;
+  border-radius: 1.25rem;
+  padding: 2.4rem 1.25rem 2.6rem;
+  text-align: center;
+  background:
+    radial-gradient(ellipse at 50% 42%, rgba(255, 196, 64, 0.16), transparent 52%),
+    radial-gradient(ellipse at 50% 100%, rgba(36, 72, 168, 0.28), transparent 58%),
+    #050814;
+  box-shadow:
+    0 18px 48px rgba(0, 0, 0, 0.38),
+    inset 0 0 0 1px rgba(255, 214, 120, 0.18);
+}
+
+.draw-winner-panel-compact {
+  padding: 1.6rem 0.9rem 1.8rem;
+}
+
+.draw-winner-banner {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  font-weight: 800;
+  letter-spacing: 0.28em;
+  color: #f3d36a;
+  text-shadow: 0 0 12px rgba(255, 206, 70, 0.55);
+}
+
+.draw-winner-name {
+  margin: 0.85rem 0 0;
+  font-family: var(--font-display);
+  font-size: clamp(2.6rem, 10vw, 5.4rem);
+  font-weight: 900;
+  line-height: 1.12;
+  color: #ffd84a;
+  word-break: break-word;
+  animation:
+    draw-winner-in 0.7s cubic-bezier(0.22, 1, 0.36, 1) both,
+    draw-winner-glow 2.4s ease-in-out 0.7s infinite;
+}
+
+.draw-winner-panel-compact .draw-winner-banner {
+  font-size: 0.78rem;
+  letter-spacing: 0.22em;
+}
+
+.draw-winner-panel-compact .draw-winner-name {
+  font-size: clamp(2rem, 9vw, 3.2rem);
+}
+
 .bg-kahoot-gradient {
   background:
     radial-gradient(ellipse at 20% 10%, rgba(192, 57, 243, 0.35), transparent 45%),
