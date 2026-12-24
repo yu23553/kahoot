@@ -294,6 +294,16 @@ const zh: Dict = {
   'draw.kicked': '你已被主持人移出抽签',
   'draw.kickedHint': '如需再次参加，请重新填写名字加入。',
   'draw.joinAgain': '重新加入',
+  'draw.needConnect': '尚未连上服务器，请稍候再试',
+  'draw.noResponse': '服务器没有响应，请重试',
+  'draw.rejoinFailed': '无法回到抽签，请重新填写名字加入',
+  'draw.lockBusy': '锁定中…',
+  'draw.unlockBusy': '解锁中…',
+  'draw.startBusy': '开始中…',
+  'draw.stopBusy': '揭晓中…',
+  'draw.againBusy': '准备中…',
+  'draw.closeBusy': '关闭中…',
+  'draw.openingRoom': '开房间中…',
 }
 
 const en: Dict = {
@@ -578,6 +588,16 @@ const en: Dict = {
   'draw.kicked': 'The host removed you from the draw',
   'draw.kickedHint': 'To take part again, enter your name and join.',
   'draw.joinAgain': 'Join again',
+  'draw.needConnect': 'Not connected yet. Please wait and try again.',
+  'draw.noResponse': 'The server did not respond. Please try again.',
+  'draw.rejoinFailed': 'Could not return to the draw. Enter your name to join again.',
+  'draw.lockBusy': 'Locking…',
+  'draw.unlockBusy': 'Unlocking…',
+  'draw.startBusy': 'Starting…',
+  'draw.stopBusy': 'Revealing…',
+  'draw.againBusy': 'Preparing…',
+  'draw.closeBusy': 'Closing…',
+  'draw.openingRoom': 'Opening room…',
 }
 
 const th: Dict = {
@@ -862,6 +882,16 @@ const th: Dict = {
   'draw.kicked': 'โฮสต์ได้ย้ายคุณออกจากการจับฉลาก',
   'draw.kickedHint': 'หากต้องการเข้าร่วมอีกครั้ง ให้ใส่ชื่อแล้วเข้าร่วมใหม่',
   'draw.joinAgain': 'เข้าร่วมอีกครั้ง',
+  'draw.needConnect': 'ยังไม่ได้เชื่อมต่อเซิร์ฟเวอร์ กรุณารอแล้วลองใหม่',
+  'draw.noResponse': 'เซิร์ฟเวอร์ไม่ตอบกลับ กรุณาลองใหม่',
+  'draw.rejoinFailed': 'กลับเข้าจับฉลากไม่ได้ กรุณาใส่ชื่อเพื่อเข้าร่วมใหม่',
+  'draw.lockBusy': 'กำลังล็อก…',
+  'draw.unlockBusy': 'กำลังปลดล็อก…',
+  'draw.startBusy': 'กำลังเริ่ม…',
+  'draw.stopBusy': 'กำลังประกาศผล…',
+  'draw.againBusy': 'กำลังเตรียม…',
+  'draw.closeBusy': 'กำลังปิด…',
+  'draw.openingRoom': 'กำลังเปิดห้อง…',
 }
 
 const id: Dict = {
@@ -1146,6 +1176,16 @@ const id: Dict = {
   'draw.kicked': 'Host mengeluarkan Anda dari undian',
   'draw.kickedHint': 'Untuk ikut lagi, isi nama Anda lalu bergabung.',
   'draw.joinAgain': 'Gabung lagi',
+  'draw.needConnect': 'Belum terhubung ke server. Tunggu sebentar lalu coba lagi.',
+  'draw.noResponse': 'Server tidak merespons. Silakan coba lagi.',
+  'draw.rejoinFailed': 'Tidak bisa kembali ke undian. Isi nama untuk bergabung lagi.',
+  'draw.lockBusy': 'Mengunci…',
+  'draw.unlockBusy': 'Membuka kunci…',
+  'draw.startBusy': 'Memulai…',
+  'draw.stopBusy': 'Mengumumkan…',
+  'draw.againBusy': 'Menyiapkan…',
+  'draw.closeBusy': 'Menutup…',
+  'draw.openingRoom': 'Membuka ruang…',
 }
 
 
@@ -1431,6 +1471,16 @@ const uz: Dict = {
   "draw.kicked": "Boshlovchi sizni qur'adan chiqardi",
   "draw.kickedHint": "Yana qatnashish uchun ismingizni yozib qayta qo'shiling.",
   "draw.joinAgain": "Qayta qo'shilish",
+  "draw.needConnect": "Serverga hali ulanilmadi. Biroz kutib qayta urinib ko'ring.",
+  "draw.noResponse": "Server javob bermadi. Qayta urinib ko'ring.",
+  "draw.rejoinFailed": "Qur'aga qaytib bo'lmadi. Qayta qo'shilish uchun ismingizni yozing.",
+  "draw.lockBusy": "Qulflanmoqda…",
+  "draw.unlockBusy": "Qulf ochilmoqda…",
+  "draw.startBusy": "Boshlanmoqda…",
+  "draw.stopBusy": "E'lon qilinmoqda…",
+  "draw.againBusy": "Tayyorlanmoqda…",
+  "draw.closeBusy": "Yopilmoqda…",
+  "draw.openingRoom": "Xona ochilmoqda…",
 }
 
 export const TRANSLATIONS: Record<UiLang, Dict> = { zh, en, th, id, uz }
