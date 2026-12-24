@@ -258,6 +258,32 @@ export class DrawRoomManager {
     return { ok: true as const, snapshot: this.snapshot(room) }
   }
 
+  kickParticipant(code: string, hostId: string, participantId: string) {
+    const room = this.rooms.get(code)
+    if (!room || room.hostId !== hostId) return fail('NO_PERMISSION', '无权限')
+    // 锁定后名单冻结：不能靠踢人改抽签名单，也不能因此解锁或改阶段
+    if (room.locked || room.phase !== 'idle') {
+      return fail('DRAW_LOCKED', '名单已锁定，无法踢人')
+    }
+    const participant = room.participants.get(participantId)
+    if (!participant) return fail('DRAW_NOT_FOUND', '该名字不在名单中')
+
+    const kickedSocketId = participant.socketId
+    room.participants.delete(participantId)
+    if (kickedSocketId) {
+      this.participantSocketIndex.delete(kickedSocketId)
+      this.io.to(kickedSocketId).emit('draw:kicked', {
+        code: room.code,
+        reason: '你已被主持人移出抽签',
+      })
+      const kickedSocket = this.io.sockets.sockets.get(kickedSocketId)
+      if (kickedSocket) void kickedSocket.leave(`draw:${code}`)
+    }
+    touch(room)
+    this.broadcast(room)
+    return { ok: true as const, snapshot: this.snapshot(room) }
+  }
+
   removeSocket(socketId: string) {
     const hostCode = this.hostSocketIndex.get(socketId)
     if (hostCode) {

@@ -158,6 +158,22 @@ export function registerDrawSocketHandlers(io: Server, draws: DrawRoomManager) {
       ack?.(draws.drawAgain(code, user.id))
     })
 
+    socket.on('draw:kick', (payload, ack) => {
+      const token = String(payload?.token ?? '')
+      const code = normalizeDrawCode(String(payload?.code ?? ''))
+      const participantId = String(payload?.participantId ?? '')
+      const user = verifyToken(token)
+      if (!user) {
+        ack?.({ ok: false, code: 'NEED_LOGIN', message: '请先登录' })
+        return
+      }
+      if (!participantId) {
+        ack?.({ ok: false, code: 'DRAW_NOT_FOUND', message: '缺少要移出的人' })
+        return
+      }
+      ack?.(draws.kickParticipant(code, user.id, participantId))
+    })
+
     socket.on('draw:close', (payload, ack) => {
       const token = String(payload?.token ?? '')
       const code = normalizeDrawCode(String(payload?.code ?? ''))
