@@ -1,5 +1,6 @@
 import type { Question, QuizLanguage } from '../types'
 import { getApiBase } from './config'
+import type { RemoteDrawList } from './draw'
 
 export type AuthSession = {
   id: string
@@ -94,5 +95,28 @@ export const api = {
   },
   deleteQuiz(token: string, id: string) {
     return request<{ ok: boolean }>(`/quizzes/${id}`, { method: 'DELETE' }, token)
+  },
+  listDrawLists(token: string) {
+    return request<RemoteDrawList[]>('/draw-lists', {}, token)
+  },
+  getDrawList(token: string, id: string) {
+    return request<RemoteDrawList>(`/draw-lists/${id}`, {}, token)
+  },
+  createDrawList(token: string, payload: { title: string; names: string[] }) {
+    return request<RemoteDrawList>(
+      '/draw-lists',
+      { method: 'POST', body: JSON.stringify(payload) },
+      token,
+    )
+  },
+  updateDrawList(token: string, id: string, payload: { title: string; names: string[] }) {
+    return request<RemoteDrawList>(
+      `/draw-lists/${id}`,
+      { method: 'PUT', body: JSON.stringify(payload) },
+      token,
+    )
+  },
+  deleteDrawList(token: string, id: string) {
+    return request<{ ok: boolean }>(`/draw-lists/${id}`, { method: 'DELETE' }, token)
   },
 }
