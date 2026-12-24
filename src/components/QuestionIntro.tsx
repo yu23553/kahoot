@@ -28,7 +28,7 @@ const TYPE_VISUAL: Record<
   },
 }
 
-const PLAYER_REVEAL_MS = 2000
+const INTRO_REVEAL_MS = 1000
 const INTRO_MS = 5000
 
 function IntroQuestionText({ text }: { text: string }) {
@@ -98,23 +98,23 @@ export function QuestionIntro({
   total: number
   /** 0–1 remaining */
   progress: number
-  /** 玩家导读屏展示当前题干；主持人端保持原布局 */
+  /** 导读屏展示当前题干：前 1 秒题型说明，之后突出题目 */
   questionText?: string
 }) {
   const { t, questionTypeLabel, questionTypeHint } = useUiLanguage()
   const visual = TYPE_VISUAL[type] || TYPE_VISUAL.choice
-  const playerPreview = Boolean(questionText)
+  const showQuestionPreview = Boolean(questionText)
   const [holdType, setHoldType] = useState(true)
 
   useEffect(() => {
     setHoldType(true)
-    const timer = window.setTimeout(() => setHoldType(false), PLAYER_REVEAL_MS)
+    const timer = window.setTimeout(() => setHoldType(false), INTRO_REVEAL_MS)
     return () => window.clearTimeout(timer)
   }, [index, type, questionText])
 
   const elapsedByProgress = (1 - Math.max(0, Math.min(1, progress))) * INTRO_MS
   const revealQuestion =
-    playerPreview && Boolean(questionText) && (!holdType || elapsedByProgress >= PLAYER_REVEAL_MS)
+    showQuestionPreview && Boolean(questionText) && (!holdType || elapsedByProgress >= INTRO_REVEAL_MS)
 
   return (
     <div className="bg-kahoot-gradient flex min-h-dvh flex-col items-center justify-center gap-6 px-4 py-8 text-center sm:gap-8">

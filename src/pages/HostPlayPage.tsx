@@ -44,6 +44,7 @@ export default function HostPlayPage() {
         index={currentQuestionIndex}
         total={questionCount}
         progress={introProgress}
+        questionText={currentQuestion?.text}
       />
     )
   }
