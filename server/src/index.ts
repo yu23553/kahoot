@@ -7,6 +7,9 @@ import { fileURLToPath } from 'node:url'
 import { Server } from 'socket.io'
 import { isLanOrLocalHost, listLanIPv4 } from './lan.js'
 import { clearPublicOrigin, getPublicOrigin, setPublicOrigin } from './publicOrigin.js'
+import { DrawRoomManager } from './DrawRoomManager.js'
+import { drawListRouter } from './drawRoutes.js'
+import { registerDrawSocketHandlers } from './drawSocket.js'
 import { RoomManager } from './RoomManager.js'
 import { authRouter, quizRouter } from './routes.js'
 import { registerSocketHandlers } from './socket.js'
@@ -124,6 +127,7 @@ app.delete('/api/tunnel/public-origin', (_req, res) => {
 
 app.use('/api/auth', authRouter)
 app.use('/api/quizzes', quizRouter)
+app.use('/api/draw-lists', drawListRouter)
 
 // 公网隧道走构建后的静态前端（避免 Vite 开发资源在手机流量下白屏）
 if (existsSync(DIST_DIR)) {
@@ -146,7 +150,9 @@ const io = new Server(httpServer, {
 })
 
 const rooms = new RoomManager(io)
+const draws = new DrawRoomManager(io)
 registerSocketHandlers(io, rooms)
+registerDrawSocketHandlers(io, draws)
 
 httpServer.listen(PORT, '0.0.0.0', () => {
   console.log(`Kahoot server listening on http://0.0.0.0:${PORT}`)

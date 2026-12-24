@@ -3,10 +3,14 @@ import { UiLanguageSwitcher } from './components/UiLanguageSwitcher'
 import { AuthProvider } from './context/AuthContext'
 import { GameProvider } from './context/GameContext'
 import { UiLanguageProvider } from './context/UiLanguageContext'
+import DrawJoinPage from './pages/DrawJoinPage'
 import GameOverPage from './pages/GameOverPage'
 import HomePage from './pages/HomePage'
 import HostCreatePage from './pages/HostCreatePage'
 import HostDashboardPage from './pages/HostDashboardPage'
+import HostDrawEditPage from './pages/HostDrawEditPage'
+import HostDrawHomePage from './pages/HostDrawHomePage'
+import HostDrawRoomPage from './pages/HostDrawRoomPage'
 import HostLobbyPage from './pages/HostLobbyPage'
 import HostLoginPage from './pages/HostLoginPage'
 import HostPlayPage from './pages/HostPlayPage'
@@ -25,9 +29,13 @@ export default function App() {
             <Routes>
               <Route path="/" element={<HomePage />} />
               <Route path="/join/:pin" element={<JoinByPinPage />} />
+              <Route path="/draw/:code" element={<DrawJoinPage />} />
               <Route path="/host/login" element={<HostLoginPage />} />
               <Route path="/host" element={<HostDashboardPage />} />
               <Route path="/host/create" element={<HostCreatePage />} />
+              <Route path="/host/draw" element={<HostDrawHomePage />} />
+              <Route path="/host/draw/list/:id" element={<HostDrawEditPage />} />
+              <Route path="/host/draw/room/:code" element={<HostDrawRoomPage />} />
               <Route path="/host/lobby" element={<HostLobbyPage />} />
               <Route path="/host/play" element={<HostPlayPage />} />
               <Route path="/play" element={<PlayerPlayPage />} />

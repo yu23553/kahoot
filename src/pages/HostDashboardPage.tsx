@@ -79,12 +79,20 @@ export default function HostDashboardPage() {
             <h1 className="font-display text-3xl font-black text-white">{t('dash.title')}</h1>
             <p className="text-white/70">{t('dash.subtitle')}</p>
           </div>
-          <Link
-            to="/host/create"
-            className="rounded-xl bg-kahoot-magenta px-4 py-3 font-black text-white hover:brightness-110"
-          >
-            {t('dash.create')}
-          </Link>
+          <div className="flex flex-wrap gap-2">
+            <Link
+              to="/host/draw"
+              className="rounded-xl bg-white/15 px-4 py-3 font-black text-white hover:bg-white/25"
+            >
+              {t('dash.draw')}
+            </Link>
+            <Link
+              to="/host/create"
+              className="rounded-xl bg-kahoot-magenta px-4 py-3 font-black text-white hover:brightness-110"
+            >
+              {t('dash.create')}
+            </Link>
+          </div>
         </div>
 
         {error && <p className="font-bold text-red-200">{error}</p>}
