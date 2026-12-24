@@ -59,3 +59,36 @@ export function isDrawCode(value: string) {
   const code = value.trim().toUpperCase()
   return /^[A-Z0-9]{6}$/.test(code) && /[A-Z]/.test(code)
 }
+
+export const NEW_DRAW_LIST_ID = 'new'
+
+type PendingDrawListCreate = {
+  promise: Promise<RemoteDrawList>
+  result?: RemoteDrawList
+}
+
+let pendingDrawListCreate: PendingDrawListCreate | null = null
+
+/** 进入新建编辑页后后台创建名单；StrictMode 重挂载时复用同一次请求。 */
+export function beginCreateDrawList(
+  create: () => Promise<RemoteDrawList>,
+): Promise<RemoteDrawList> {
+  if (!pendingDrawListCreate) {
+    const slot: PendingDrawListCreate = {
+      promise: create().then((item) => {
+        if (pendingDrawListCreate === slot) slot.result = item
+        return item
+      }),
+    }
+    pendingDrawListCreate = slot
+  }
+  return pendingDrawListCreate.promise
+}
+
+export function peekCreatedDrawList() {
+  return pendingDrawListCreate?.result ?? null
+}
+
+export function releasePendingDrawListCreate() {
+  pendingDrawListCreate = null
+}

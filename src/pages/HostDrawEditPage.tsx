@@ -1,11 +1,17 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { SaveResultDialog } from '../components/SaveResultDialog'
 import { Logo } from '../components/ui'
 import { useAuth } from '../context/AuthContext'
 import { useUiLanguage } from '../context/UiLanguageContext'
 import { api } from '../lib/api'
-import type { RemoteDrawList } from '../lib/draw'
+import {
+  beginCreateDrawList,
+  NEW_DRAW_LIST_ID,
+  peekCreatedDrawList,
+  releasePendingDrawListCreate,
+  type RemoteDrawList,
+} from '../lib/draw'
 
 function parseNames(text: string) {
   return text
@@ -15,18 +21,34 @@ function parseNames(text: string) {
     .map((name) => name.slice(0, 40))
 }
 
+function emptyDraftList(ownerId: string, title: string): RemoteDrawList {
+  const now = Date.now()
+  return {
+    id: NEW_DRAW_LIST_ID,
+    ownerId,
+    title,
+    names: [],
+    createdAt: now,
+    updatedAt: now,
+  }
+}
+
 export default function HostDrawEditPage() {
   const { id } = useParams()
   const navigate = useNavigate()
   const { user, loading: authLoading } = useAuth()
   const { t } = useUiLanguage()
-  const [list, setList] = useState<RemoteDrawList | null>(null)
-  const [title, setTitle] = useState('')
+  const [list, setList] = useState<RemoteDrawList | null>(() =>
+    id === NEW_DRAW_LIST_ID ? emptyDraftList('', t('draw.defaultListTitle')) : null,
+  )
+  const [title, setTitle] = useState(() => (id === NEW_DRAW_LIST_ID ? t('draw.defaultListTitle') : ''))
   const [names, setNames] = useState<string[]>([])
   const [draft, setDraft] = useState('')
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
   const [saveResult, setSaveResult] = useState<'success' | 'failure' | null>(null)
+  const createdIdRef = useRef<string | null>(null)
+  const createPromiseRef = useRef<Promise<RemoteDrawList> | null>(null)
 
   useEffect(() => {
     if (authLoading) return
@@ -35,6 +57,50 @@ export default function HostDrawEditPage() {
       return
     }
     if (!id) return
+
+    if (id === NEW_DRAW_LIST_ID) {
+      const already = peekCreatedDrawList()
+      if (already) {
+        createdIdRef.current = already.id
+        setList(already)
+        navigate(`/host/draw/list/${already.id}`, { replace: true })
+        return
+      }
+      setError('')
+      const pending = beginCreateDrawList(() =>
+        api.createDrawList(user.token, {
+          title: t('draw.defaultListTitle'),
+          names: [],
+        }),
+      )
+      createPromiseRef.current = pending
+      let alive = true
+      void pending
+        .then((item) => {
+          if (!alive) return
+          createdIdRef.current = item.id
+          setList(item)
+          navigate(`/host/draw/list/${item.id}`, { replace: true })
+        })
+        .catch((e) => {
+          if (!alive) return
+          createPromiseRef.current = null
+          releasePendingDrawListCreate()
+          setError(e instanceof Error ? e.message : t('common.saveFailed'))
+        })
+      return () => {
+        alive = false
+      }
+    }
+
+    const created = peekCreatedDrawList()
+    if (createdIdRef.current === id || created?.id === id) {
+      createdIdRef.current = id
+      if (created) setList(created)
+      releasePendingDrawListCreate()
+      return
+    }
+
     api
       .getDrawList(user.token, id)
       .then((item) => {
@@ -68,7 +134,25 @@ export default function HostDrawEditPage() {
     setError('')
     setSaveResult(null)
     try {
-      const saved = await api.updateDrawList(user.token, id, { title, names })
+      let targetId = createdIdRef.current || (id === NEW_DRAW_LIST_ID ? '' : id)
+      if (!targetId) {
+        const pending =
+          createPromiseRef.current ||
+          beginCreateDrawList(() =>
+            api.createDrawList(user.token, {
+              title: t('draw.defaultListTitle'),
+              names: [],
+            }),
+          )
+        createPromiseRef.current = pending
+        const created = await pending
+        createdIdRef.current = created.id
+        targetId = created.id
+        setList(created)
+        navigate(`/host/draw/list/${created.id}`, { replace: true })
+        releasePendingDrawListCreate()
+      }
+      const saved = await api.updateDrawList(user.token, targetId, { title, names })
       setList(saved)
       setNames(saved.names)
       setTitle(saved.title)
@@ -81,10 +165,18 @@ export default function HostDrawEditPage() {
     }
   }
 
-  if (authLoading || !user || !list) {
+  if (authLoading || !user || (!list && !error)) {
     return (
       <div className="bg-kahoot-gradient flex min-h-dvh items-center justify-center text-white">
         {error || t('common.loading')}
+      </div>
+    )
+  }
+
+  if (!list) {
+    return (
+      <div className="bg-kahoot-gradient flex min-h-dvh items-center justify-center text-white">
+        {error || t('common.loadFailed')}
       </div>
     )
   }
