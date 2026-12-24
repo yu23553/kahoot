@@ -32,12 +32,15 @@ export function QuestionIntro({
   index,
   total,
   progress,
+  questionText,
 }: {
   type: QuestionType
   index: number
   total: number
   /** 0–1 remaining */
   progress: number
+  /** 玩家导读屏展示当前题干；主持人端保持原布局 */
+  questionText?: string
 }) {
   const { t, questionTypeLabel, questionTypeHint } = useUiLanguage()
   const visual = TYPE_VISUAL[type] || TYPE_VISUAL.choice
@@ -68,6 +71,11 @@ export function QuestionIntro({
         <p className="mx-auto max-w-sm text-base font-bold text-white/75 sm:text-lg">
           {questionTypeHint(type)}
         </p>
+        {questionText ? (
+          <p className="mx-auto max-w-md px-2 pt-2 font-display text-lg font-black leading-snug text-white sm:text-xl">
+            {questionText}
+          </p>
+        ) : null}
       </div>
 
       <div className="w-full max-w-md space-y-2">

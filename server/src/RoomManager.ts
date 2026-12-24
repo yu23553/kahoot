@@ -10,6 +10,7 @@ import {
   resolveLocale,
   sanitizeAnswerPayload,
   shuffle,
+  toIntroQuestion,
   toPublicQuestion,
 } from './questionUtils.js'
 import type {
@@ -475,17 +476,14 @@ export class RoomManager {
     const q = room.quiz.questions[index]
     room.introEndsAt = Date.now() + INTRO_DURATION_MS
 
-    this.io.to(`room:${room.pin}`).emit('question:intro', {
+    this.emitLocalized(room, 'question:intro', (language) => ({
       index,
       total: room.quiz.questions.length,
       type: q.type || 'choice',
       introEndsAt: room.introEndsAt,
       durationMs: INTRO_DURATION_MS,
-      players: toPublicPlayers(room),
-      phase: room.phase,
-      currentQuestionIndex: index,
-    })
-    this.emitRoomAdvance(room)
+      question: toIntroQuestion(room, language),
+    }))
 
     room.introTimer = setTimeout(() => this.beginQuestion(room, index), INTRO_DURATION_MS)
   }
@@ -693,6 +691,7 @@ export class RoomManager {
         type: q.type || 'choice',
         introEndsAt: room.introEndsAt,
         durationMs: INTRO_DURATION_MS,
+        question: toIntroQuestion(room, language),
       }
     }
 
