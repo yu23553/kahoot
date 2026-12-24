@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { DrawWinnerReveal } from '../components/DrawWinnerReveal'
 import { FullscreenToggle } from '../components/FullscreenToggle'
@@ -20,10 +20,23 @@ export default function DrawJoinPage() {
   const { t } = useUiLanguage()
   const [name, setName] = useState('')
   const [joinedName, setJoinedName] = useState('')
+  const [participantId, setParticipantId] = useState('')
   const [snapshot, setSnapshot] = useState<DrawSnapshot | null>(null)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
   const [closed, setClosed] = useState(false)
+  const [kicked, setKicked] = useState(false)
+  const joinedNameRef = useRef('')
+  const participantIdRef = useRef('')
+  joinedNameRef.current = joinedName
+  participantIdRef.current = participantId
+
+  const leaveDraw = () => {
+    saveDrawJoin(null)
+    setJoinedName('')
+    setParticipantId('')
+    setSnapshot(null)
+  }
 
   useEffect(() => {
     if (!isDrawCode(code)) {
@@ -41,9 +54,12 @@ export default function DrawJoinPage() {
         if (!alive) return
         if (res.ok && res.snapshot && res.participant) {
           setJoinedName(res.participant.name)
+          setParticipantId(res.participant.id)
           setSnapshot(res.snapshot)
+          setKicked(false)
           return
         }
+        saveDrawJoin(null)
       }
       const preview = await emitAck<DrawAck & { title?: string; locked?: boolean; phase?: string }>(
         'draw:preview',
@@ -67,23 +83,44 @@ export default function DrawJoinPage() {
   useEffect(() => {
     const socket = getSocket()
     const onUpdate = (next: DrawSnapshot) => {
-      if (next.code === code) {
-        setSnapshot(next)
-        setClosed(false)
+      if (next.code !== code) return
+      const currentId = participantIdRef.current
+      if (currentId && joinedNameRef.current && !next.names.some((item) => item.id === currentId)) {
+        saveDrawJoin(null)
+        setJoinedName('')
+        setParticipantId('')
+        setSnapshot(null)
+        setKicked(true)
+        setError('')
+        return
       }
+      setSnapshot(next)
+      setClosed(false)
     }
     const onClosed = (payload: { code?: string }) => {
       if (!payload?.code || payload.code === code) {
         setClosed(true)
+        setKicked(false)
         setSnapshot(null)
         saveDrawJoin(null)
       }
     }
+    const onKicked = (payload: { code?: string }) => {
+      if (payload?.code && payload.code !== code) return
+      saveDrawJoin(null)
+      setJoinedName('')
+      setParticipantId('')
+      setSnapshot(null)
+      setKicked(true)
+      setError('')
+    }
     socket.on('draw:update', onUpdate)
     socket.on('draw:closed', onClosed)
+    socket.on('draw:kicked', onKicked)
     return () => {
       socket.off('draw:update', onUpdate)
       socket.off('draw:closed', onClosed)
+      socket.off('draw:kicked', onKicked)
     }
   }, [code])
 
@@ -102,7 +139,9 @@ export default function DrawJoinPage() {
         name: res.participant.name,
       })
       setJoinedName(res.participant.name)
+      setParticipantId(res.participant.id)
       setSnapshot(res.snapshot)
+      setKicked(false)
     } catch (err) {
       setError(err instanceof Error ? err.message : t('draw.joinFailed'))
     } finally {
@@ -118,14 +157,34 @@ export default function DrawJoinPage() {
 
   const winner = snapshot?.winner
   const isWinner = Boolean(winner && joinedName && winner.name === joinedName)
-  const showFullscreen = Boolean(joinedName && snapshot && !closed)
+  const showFullscreen = Boolean(joinedName && snapshot && !closed && !kicked)
 
   return (
     <div className="bg-kahoot-gradient min-h-dvh px-4 py-10">
       {showFullscreen && <FullscreenToggle />}
       <div className="mx-auto flex w-full max-w-md flex-col items-center gap-6">
         <Logo />
-        {closed ? (
+        {kicked ? (
+          <div className="w-full rounded-2xl bg-white p-6 text-center text-kahoot-purple shadow-xl">
+            <p className="text-xl font-black">{t('draw.kicked')}</p>
+            <p className="mt-2 text-sm font-bold text-kahoot-purple/70">{t('draw.kickedHint')}</p>
+            <button
+              type="button"
+              onClick={() => {
+                leaveDraw()
+                setKicked(false)
+                setName('')
+                setError('')
+              }}
+              className="mt-4 w-full rounded-xl bg-[#07c160] py-3 font-black text-white"
+            >
+              {t('draw.joinAgain')}
+            </button>
+            <Link to="/" className="mt-4 inline-block text-sm font-bold text-kahoot-purple/70">
+              {t('common.backHome')}
+            </Link>
+          </div>
+        ) : closed ? (
           <div className="w-full rounded-2xl bg-white p-6 text-center text-kahoot-purple shadow-xl">
             <p className="text-xl font-black">{t('draw.roomClosed')}</p>
             <Link to="/" className="mt-4 inline-block text-sm font-bold text-kahoot-purple/70">
@@ -186,7 +245,7 @@ export default function DrawJoinPage() {
             </form>
           </div>
         )}
-        {!joinedName && (
+        {!joinedName && !kicked && (
           <p className="text-center text-xs font-bold text-white/70">{t('draw.noAccount')}</p>
         )}
       </div>

@@ -32,7 +32,9 @@ export default function HostDrawRoomPage() {
   )
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [busyId, setBusyId] = useState<string | null>(null)
   const [rollIndex, setRollIndex] = useState(0)
+  const canKick = Boolean(snapshot && !snapshot.locked && snapshot.phase === 'idle')
 
   useEffect(() => {
     return () => {
@@ -106,6 +108,29 @@ export default function HostDrawRoomPage() {
       setError(e instanceof Error ? e.message : t('common.error'))
     } finally {
       setBusy(false)
+    }
+  }
+
+  const onKick = async (participantId: string) => {
+    if (!user) return
+    setBusyId(participantId)
+    setError('')
+    try {
+      const res = await emitAck<DrawAck>('draw:kick', {
+        token: user.token,
+        code,
+        participantId,
+      })
+      if (!res.ok) {
+        throw new Error(
+          res.code === 'DRAW_LOCKED' ? t('draw.kickLocked') : res.message || t('draw.kickFailed'),
+        )
+      }
+      if (res.snapshot) setSnapshot(res.snapshot)
+    } catch (e) {
+      setError(e instanceof Error ? e.message : t('draw.kickFailed'))
+    } finally {
+      setBusyId(null)
     }
   }
 
@@ -186,13 +211,23 @@ export default function HostDrawRoomPage() {
               {snapshot.names.map((item) => (
                 <li
                   key={item.id}
-                  className={`rounded-xl px-3 py-3 font-bold ${
+                  className={`flex items-center gap-2 rounded-xl px-3 py-3 font-bold ${
                     snapshot.winner?.id === item.id
                       ? 'bg-white text-kahoot-purple'
                       : 'bg-white/15 text-white'
                   }`}
                 >
-                  {item.name}
+                  <span className="min-w-0 flex-1 truncate">{item.name}</span>
+                  {canKick && (
+                    <button
+                      type="button"
+                      onClick={() => void onKick(item.id)}
+                      disabled={busyId === item.id}
+                      className="shrink-0 rounded-lg bg-answer-red/90 px-2 py-1 text-xs font-bold text-white hover:brightness-110 disabled:opacity-50"
+                    >
+                      {busyId === item.id ? '…' : t('draw.kick')}
+                    </button>
+                  )}
                 </li>
               ))}
             </ul>
