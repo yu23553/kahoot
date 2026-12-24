@@ -115,6 +115,7 @@ export default function PlayerPlayPage() {
         index={currentQuestionIndex}
         total={questionCount}
         progress={introProgress}
+        questionText={currentQuestion?.text}
       />
     )
   }

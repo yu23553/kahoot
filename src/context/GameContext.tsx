@@ -103,6 +103,48 @@ function calcTimeLeft(endsAt?: number) {
   return Math.max(0, Math.ceil((endsAt - Date.now()) / 1000))
 }
 
+const PHASE_RANK: Record<string, number> = {
+  idle: 0,
+  lobby: 1,
+  intro: 2,
+  question: 3,
+  stats: 4,
+  finished: 5,
+}
+
+/** 对局进度：题号优先，同题内 intro < question < stats */
+function progressKey(phase: string, index: number) {
+  if (phase === 'finished') return 1_000_000
+  if (phase === 'idle' || phase === 'lobby') return 0
+  return index * 10 + (PHASE_RANK[phase] ?? 0)
+}
+
+/** 远端阶段落后于本地：过期 intro/show/sync 不得把界面拨回去 */
+function isBehindLocal(
+  localPhase: string,
+  localIndex: number,
+  remotePhase: string,
+  remoteIndex: number,
+) {
+  if (remotePhase === 'lobby' || remotePhase === 'idle' || remotePhase === 'finished') {
+    return false
+  }
+  if (localPhase === 'idle' || localPhase === 'lobby' || localPhase === 'finished') {
+    return false
+  }
+  return progressKey(remotePhase, remoteIndex) < progressKey(localPhase, localIndex)
+}
+
+function snapshotIndex(snapshot: Record<string, unknown>) {
+  if (typeof snapshot.currentQuestionIndex === 'number') return snapshot.currentQuestionIndex
+  const question = snapshot.question
+  if (question && typeof question === 'object' && typeof (question as PublicQuestion).index === 'number') {
+    return (question as PublicQuestion).index
+  }
+  if (typeof snapshot.questionIndex === 'number') return snapshot.questionIndex
+  return 0
+}
+
 function parseMyAnswer(raw: unknown): MyAnswer {
   if (!raw || typeof raw !== 'object') return null
   const obj = raw as Record<string, unknown>
@@ -231,6 +273,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const questionIndexRef = useRef(currentQuestionIndex)
   const myAnswerRef = useRef(myAnswer)
   const syncInFlightRef = useRef(false)
+  const syncQueuedRef = useRef(false)
   roleRef.current = role
   pinRef.current = pin
   playerIdRef.current = currentPlayerId
@@ -249,21 +292,33 @@ export function GameProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const applySnapshot = useCallback((snapshot: Record<string, unknown>) => {
+    const snapPhase = typeof snapshot.phase === 'string' ? snapshot.phase : ''
+    const snapIndex = snapshotIndex(snapshot)
+    if (
+      snapPhase &&
+      isBehindLocal(phaseRef.current, questionIndexRef.current, snapPhase, snapIndex)
+    ) {
+      return
+    }
+
     if (typeof snapshot.pin === 'string') setPin(snapshot.pin)
     if (typeof snapshot.title === 'string') setQuizTitle(snapshot.title)
     if (typeof snapshot.questionCount === 'number') setQuestionCount(snapshot.questionCount)
-    if (typeof snapshot.phase === 'string') setPhase(snapshot.phase as GamePhase)
+    if (typeof snapshot.phase === 'string') {
+      setPhase(snapshot.phase as GamePhase)
+      phaseRef.current = snapshot.phase as GamePhase
+    }
     if (Array.isArray(snapshot.players)) setPlayers(snapshot.players as Player[])
     if (typeof snapshot.locked === 'boolean') setLocked(snapshot.locked)
     if (typeof snapshot.currentQuestionIndex === 'number') {
       setCurrentQuestionIndex(snapshot.currentQuestionIndex)
+      questionIndexRef.current = snapshot.currentQuestionIndex
     }
 
     if (snapshot.phase === 'intro') {
       setIntroType((snapshot.type as QuestionType) || 'choice')
       if (typeof snapshot.introEndsAt === 'number') setIntroEndsAt(snapshot.introEndsAt)
       if (typeof snapshot.durationMs === 'number') setIntroDurationMs(snapshot.durationMs)
-      setQuestionMeta(null)
       setRoundStats(null)
     }
 
@@ -271,9 +326,14 @@ export function GameProvider({ children }: { children: ReactNode }) {
       const q = snapshot.question as PublicQuestion
       setQuestionMeta(q)
       setCurrentQuestionIndex(q.index)
-      setEndsAt(q.endsAt)
-      setTimeLeft(calcTimeLeft(q.endsAt))
+      questionIndexRef.current = q.index
+      if (snapshot.phase !== 'intro') {
+        setEndsAt(q.endsAt)
+        setTimeLeft(calcTimeLeft(q.endsAt))
+      }
       setIntroType(q.type)
+    } else if (snapshot.phase === 'intro') {
+      setQuestionMeta(null)
     }
     setMyAnswer(parseMyAnswer(snapshot.myAnswer))
     if (typeof snapshot.correctIndex === 'number') setCorrectIndex(snapshot.correctIndex)
@@ -303,7 +363,11 @@ export function GameProvider({ children }: { children: ReactNode }) {
 
   const requestSync = useCallback(async () => {
     const livePin = pinRef.current
-    if (!livePin || syncInFlightRef.current) return
+    if (!livePin) return
+    if (syncInFlightRef.current) {
+      syncQueuedRef.current = true
+      return
+    }
     syncInFlightRef.current = true
     try {
       const res = await emitAck<{
@@ -315,6 +379,10 @@ export function GameProvider({ children }: { children: ReactNode }) {
       // 网络抖动时忽略，后续 advance / 定时再试
     } finally {
       syncInFlightRef.current = false
+      if (syncQueuedRef.current) {
+        syncQueuedRef.current = false
+        void requestSync()
+      }
     }
   }, [applySnapshot])
 
@@ -325,7 +393,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     const livePlayerId = playerIdRef.current || session?.playerId
     if (!liveRole || liveRole === 'none' || !livePin) return
 
-    setReconnecting(true)
+    if (!getSocket().connected) setReconnecting(true)
     try {
       if (liveRole === 'host') {
         const token = tokenRef.current
@@ -401,23 +469,27 @@ export function GameProvider({ children }: { children: ReactNode }) {
       if (Array.isArray(payload.languages)) setRoomLanguages(payload.languages)
     }
 
-    const onIntro = (payload: {
-      index: number
-      total: number
-      type: QuestionType
-      introEndsAt: number
-      durationMs: number
-      players: Player[]
-    }) => {
+    const preferredLang = () =>
+      roleRef.current === 'host' ? null : myLanguageRef.current
+
+    const onIntro = (payload: Record<string, unknown> & { players?: Player[] }) => {
+      const resolved = resolveLocalizedPayload(payload, preferredLang())
+      const index = Number(resolved.index ?? payload.index ?? 0)
+      if (isBehindLocal(phaseRef.current, questionIndexRef.current, 'intro', index)) return
       setPhase('intro')
-      setPlayers(payload.players)
-      setCurrentQuestionIndex(payload.index)
-      setQuestionCount(payload.total)
-      setIntroType(payload.type)
-      setIntroEndsAt(payload.introEndsAt)
-      setIntroDurationMs(payload.durationMs)
+      phaseRef.current = 'intro'
+      if (Array.isArray(resolved.players)) setPlayers(resolved.players as Player[])
+      else if (Array.isArray(payload.players)) setPlayers(payload.players)
+      setCurrentQuestionIndex(index)
+      questionIndexRef.current = index
+      setQuestionCount(Number(resolved.total ?? payload.total ?? 0))
+      setIntroType(((resolved.type ?? payload.type) as QuestionType) || 'choice')
+      setIntroEndsAt(Number(resolved.introEndsAt ?? payload.introEndsAt ?? 0))
+      setIntroDurationMs(Number(resolved.durationMs ?? payload.durationMs ?? 5000))
       setIntroProgress(1)
-      setQuestionMeta(null)
+      const preview = resolved.question as PublicQuestion | undefined
+      if (preview && typeof preview === 'object') setQuestionMeta(preview)
+      else setQuestionMeta(null)
       setMyAnswer(null)
       setCorrectIndex(null)
       setCorrectAnswers(null)
@@ -427,20 +499,25 @@ export function GameProvider({ children }: { children: ReactNode }) {
       setLastRoundScores({})
       setRoundStats(null)
       setAnsweredCount(0)
+      if (Number(resolved.introEndsAt ?? payload.introEndsAt ?? 0) <= Date.now()) {
+        void requestSync()
+      }
     }
-
-    const preferredLang = () =>
-      roleRef.current === 'host' ? null : myLanguageRef.current
 
     const onQuestionShow = (payload: Record<string, unknown> & { players?: Player[] }) => {
       const resolved = resolveLocalizedPayload(payload, preferredLang())
       const question = resolved.question as PublicQuestion | undefined
       if (!question || typeof question !== 'object') return
+      if (isBehindLocal(phaseRef.current, questionIndexRef.current, 'question', question.index)) {
+        return
+      }
       setPhase('question')
+      phaseRef.current = 'question'
       if (Array.isArray(resolved.players)) setPlayers(resolved.players as Player[])
       else if (Array.isArray(payload.players)) setPlayers(payload.players)
       setQuestionMeta(question)
       setCurrentQuestionIndex(question.index)
+      questionIndexRef.current = question.index
       setEndsAt(question.endsAt)
       setTimeLeft(calcTimeLeft(question.endsAt))
       setIntroType(question.type)
@@ -457,10 +534,14 @@ export function GameProvider({ children }: { children: ReactNode }) {
 
     const onStats = (payload: Record<string, unknown> & { players?: Player[] }) => {
       const resolved = resolveLocalizedPayload(payload, preferredLang())
+      const stats = parseRoundStats(resolved)
+      if (isBehindLocal(phaseRef.current, questionIndexRef.current, 'stats', stats.questionIndex)) {
+        return
+      }
       setPhase('stats')
+      phaseRef.current = 'stats'
       if (Array.isArray(resolved.players)) setPlayers(resolved.players as Player[])
       else if (Array.isArray(payload.players)) setPlayers(payload.players)
-      const stats = parseRoundStats(resolved)
       setRoundStats(stats)
       setCorrectIndex(stats.correctIndex)
       setCorrectAnswers(stats.correctAnswers)
@@ -469,6 +550,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
       setCorrectCount(stats.correctCount)
       setLastRoundScores(stats.roundScores)
       setCurrentQuestionIndex(stats.questionIndex)
+      questionIndexRef.current = stats.questionIndex
     }
 
     const onProgress = (payload: { answeredCount: number }) => {
@@ -498,7 +580,12 @@ export function GameProvider({ children }: { children: ReactNode }) {
         localPhase === 'question' &&
         Boolean(remotePhase) &&
         remotePhase !== 'question'
-      if (drifted || stuckAfterAnswer) void requestSync()
+      // 导读倒计时已结束但本地仍停在 intro，房间可能已进入答题
+      const introExpired =
+        localPhase === 'intro' &&
+        Boolean(remotePhase) &&
+        remotePhase !== 'intro'
+      if (drifted || stuckAfterAnswer || introExpired) void requestSync()
     }
 
     const onAccepted = (payload: unknown) => {
@@ -507,12 +594,15 @@ export function GameProvider({ children }: { children: ReactNode }) {
 
     const onEnd = (payload: { players: Player[] }) => {
       setPhase('finished')
+      phaseRef.current = 'finished'
       setPlayers(payload.players)
       setRoundStats(null)
     }
 
     const onReset = () => {
       setPhase('lobby')
+      phaseRef.current = 'lobby'
+      questionIndexRef.current = 0
       setMyAnswer(null)
       setCorrectIndex(null)
       setCorrectAnswers(null)
@@ -642,6 +732,24 @@ export function GameProvider({ children }: { children: ReactNode }) {
     return () => window.clearInterval(timer)
   }, [phase, myAnswer, pin, requestSync])
 
+  // 导读阶段兜底：漏收 question:show 时主持人/玩家都能跟上答题
+  useEffect(() => {
+    if (phase !== 'intro' || !pin) return
+    const timer = window.setInterval(() => {
+      void requestSync()
+    }, 2000)
+    return () => window.clearInterval(timer)
+  }, [phase, pin, requestSync])
+
+  // 答题中主持人不提交答案，漏收 stats 时也要能跟上结果页
+  useEffect(() => {
+    if (phase !== 'question' || !pin || role !== 'host') return
+    const timer = window.setInterval(() => {
+      void requestSync()
+    }, 4000)
+    return () => window.clearInterval(timer)
+  }, [phase, pin, role, requestSync])
+
   // 统计页周期性兜底：漏收 question:intro / game:end 时也能跟上结束或下一题
   useEffect(() => {
     if (phase !== 'stats' || !pin) return
@@ -672,14 +780,25 @@ export function GameProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (phase !== 'intro' || !introEndsAt) return
+    let syncedAfterIntro = false
     const tick = () => {
       const left = Math.max(0, introEndsAt - Date.now())
-      setIntroProgress(Math.min(1, left / introDurationMs))
+      setIntroProgress(Math.min(1, left / Math.max(1, introDurationMs)))
+      if (left <= 0 && !syncedAfterIntro && phaseRef.current === 'intro') {
+        syncedAfterIntro = true
+        void requestSync()
+      }
     }
     tick()
     const timer = window.setInterval(tick, 50)
-    return () => window.clearInterval(timer)
-  }, [phase, introEndsAt, introDurationMs])
+    const expireTimer = window.setTimeout(() => {
+      if (phaseRef.current === 'intro') void requestSync()
+    }, Math.max(0, introEndsAt - Date.now()) + 250)
+    return () => {
+      window.clearInterval(timer)
+      window.clearTimeout(expireTimer)
+    }
+  }, [phase, introEndsAt, introDurationMs, requestSync])
 
   const createRoom = useCallback(
     async (quizId: string) => {
@@ -794,7 +913,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
       if (snap.question && typeof snap.question === 'object') {
         const q = snap.question as PublicQuestion
         setQuestionMeta(q)
-        if (typeof q.endsAt === 'number') {
+        if (typeof q.endsAt === 'number' && snap.phase !== 'intro') {
           setEndsAt(q.endsAt)
           setTimeLeft(calcTimeLeft(q.endsAt))
         }

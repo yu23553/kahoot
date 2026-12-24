@@ -360,6 +360,22 @@ export function questionPoints(q: { points?: number }) {
   return Math.min(MAX_QUESTION_POINTS, Math.max(MIN_QUESTION_POINTS, Math.round(n)))
 }
 
+/** 导读阶段只下发题干，不带选项/排序条目，避免提前暴露作答内容 */
+export function toIntroQuestion(room: Room, language: string): PublicQuestion {
+  const q = room.quiz.questions[room.currentQuestionIndex]
+  const fallback = quizDefaultLanguage(room.quiz)
+  const loc = resolveLocale(q, language, fallback)
+  return {
+    index: room.currentQuestionIndex,
+    total: room.quiz.questions.length,
+    type: q.type || 'choice',
+    text: loc.text,
+    timeLimit: q.timeLimit,
+    endsAt: room.introEndsAt,
+    language: loc.language,
+  }
+}
+
 export function toPublicQuestion(room: Room, language: string): PublicQuestion {
   const q = room.quiz.questions[room.currentQuestionIndex]
   const fallback = quizDefaultLanguage(room.quiz)
