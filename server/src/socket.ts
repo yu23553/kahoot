@@ -46,7 +46,8 @@ export function registerSocketHandlers(io: Server, rooms: RoomManager) {
       }
       const room = rooms.attachHost(pin, user.id, socket.id)
       if (!room) {
-        ack?.({ ok: false, message: '房间不存在或无权限' })
+        const closed = rooms.closedRoomAck(pin)
+        ack?.(closed ?? { ok: false, message: '房间不存在或无权限' })
         return
       }
       void socket.join(`room:${pin}`)
@@ -101,13 +102,7 @@ export function registerSocketHandlers(io: Server, rooms: RoomManager) {
         ack?.({ ok: false, message: '请先登录' })
         return
       }
-      const room = rooms.getRoom(pin)
-      if (!room || room.hostId !== user.id) {
-        ack?.({ ok: false, message: '无权限' })
-        return
-      }
-      rooms.destroyRoom(pin)
-      ack?.({ ok: true })
+      ack?.(rooms.closeRoomByHost(pin, user.id))
     })
 
     socket.on('host:kickPlayer', (payload, ack) => {
@@ -147,6 +142,10 @@ export function registerSocketHandlers(io: Server, rooms: RoomManager) {
       const preview = rooms.previewRoom(pin)
       if (!preview) {
         ack?.({ ok: false, message: '房间不存在' })
+        return
+      }
+      if ('closedAck' in preview && preview.closedAck) {
+        ack?.(preview.closedAck)
         return
       }
       if ('closed' in preview && preview.closed) {
@@ -234,7 +233,7 @@ export function registerSocketHandlers(io: Server, rooms: RoomManager) {
       const pin = String(payload?.pin ?? '')
       const room = rooms.getRoom(pin)
       if (!room) {
-        ack?.({ ok: false, message: '房间不存在' })
+        ack?.(rooms.closedRoomAck(pin) ?? { ok: false, message: '房间不存在' })
         return
       }
       ack?.({

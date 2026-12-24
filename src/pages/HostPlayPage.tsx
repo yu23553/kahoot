@@ -1,5 +1,6 @@
-import { useEffect } from 'react'
+import { useEffect, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { HostCloseControl } from '../components/HostCloseControl'
 import { QuestionIntro } from '../components/QuestionIntro'
 import { RoundStatsPanel } from '../components/RoundStatsPanel'
 import { AnswerShape, CountdownRing, Logo } from '../components/ui'
@@ -29,28 +30,36 @@ export default function HostPlayPage() {
   const { t, questionTypeLabel } = useUiLanguage()
 
   useEffect(() => {
-    if (role !== 'host' || !pin) navigate('/', { replace: true })
+    if (role !== 'host' || !pin) navigate('/host', { replace: true })
   }, [pin, role, navigate])
 
   useEffect(() => {
+    if (role !== 'host' || !pin) return
     if (phase === 'finished') navigate('/game-over')
-    if (phase === 'lobby' || phase === 'idle') navigate('/host/lobby')
-  }, [phase, navigate])
+    if (phase === 'lobby') navigate('/host/lobby')
+  }, [phase, pin, role, navigate])
+
+  const withExit = (node: ReactNode) => (
+    <>
+      <HostCloseControl />
+      {node}
+    </>
+  )
 
   if (phase === 'intro' && introType) {
-    return (
+    return withExit(
       <QuestionIntro
         type={introType}
         index={currentQuestionIndex}
         total={questionCount}
         progress={introProgress}
         questionText={currentQuestion?.text}
-      />
+      />,
     )
   }
 
   if (phase === 'stats' && roundStats) {
-    return (
+    return withExit(
       <div className="bg-kahoot-gradient min-h-dvh px-4 py-6">
         <div className="mx-auto mb-4 flex max-w-4xl items-center justify-between pr-28">
           <Logo size="sm" />
@@ -65,21 +74,21 @@ export default function HostPlayPage() {
           options={roundStats.options ?? currentQuestion?.options}
           onNext={() => void nextQuestion().catch(() => undefined)}
         />
-      </div>
+      </div>,
     )
   }
 
   if (!currentQuestion) {
-    return (
+    return withExit(
       <div className="bg-kahoot-gradient flex min-h-dvh flex-col items-center justify-center gap-3 text-white">
         <p>{reconnecting || !connected ? t('common.reconnect') : t('host.waitingQuestion')}</p>
-      </div>
+      </div>,
     )
   }
 
   const type = currentQuestion.type || 'choice'
 
-  return (
+  return withExit(
     <div className="bg-kahoot-gradient min-h-dvh px-4 py-4 sm:py-6">
       <div className="mx-auto flex w-full max-w-5xl flex-col gap-4">
         <header className="flex flex-wrap items-center justify-between gap-3 pr-28">
@@ -162,6 +171,6 @@ export default function HostPlayPage() {
           </>
         )}
       </div>
-    </div>
+    </div>,
   )
 }

@@ -1,4 +1,6 @@
+import { useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { RoomClosedNotice } from '../components/RoomClosedNotice'
 import { LeaderboardList, Logo } from '../components/ui'
 import { Podium, PODIUM_RANKING_MS } from '../components/Podium'
 import { useGame } from '../context/GameContext'
@@ -6,8 +8,18 @@ import { useUiLanguage } from '../context/UiLanguageContext'
 
 export default function GameOverPage() {
   const navigate = useNavigate()
-  const { sortedPlayers, quizTitle, currentPlayerId, goHome, backToLobby, role } = useGame()
+  const { sortedPlayers, quizTitle, currentPlayerId, goHome, backToLobby, role, roomClosed, pin } =
+    useGame()
   const { t } = useUiLanguage()
+
+  useEffect(() => {
+    if (roomClosed) return
+    if (role === 'none' || !pin) navigate(role === 'host' ? '/host' : '/', { replace: true })
+  }, [navigate, pin, role, roomClosed])
+
+  if (roomClosed) {
+    return <RoomClosedNotice destination={role === 'host' ? 'host' : 'home'} />
+  }
 
   return (
     <div className="bg-kahoot-gradient min-h-dvh px-4 py-8 sm:py-12">

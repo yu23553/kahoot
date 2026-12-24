@@ -11,7 +11,7 @@ export default function HomePage() {
   const navigate = useNavigate()
   const [params] = useSearchParams()
   const { user } = useAuth()
-  const { joinGame, previewRoom, connected, error: gameError } = useGame()
+  const { joinGame, previewRoom, connected, error: gameError, roomClosed } = useGame()
   const { t } = useUiLanguage()
   const [pin, setPin] = useState(() => (params.get('pin') || '').replace(/\D/g, '').slice(0, 6))
   const [nickname, setNickname] = useState('')
@@ -22,6 +22,12 @@ export default function HomePage() {
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
   const [previewing, setPreviewing] = useState(false)
+
+  const closedMessage =
+    roomClosed || gameError === '主持人已关闭房间' || error === '主持人已关闭房间'
+      ? t('room.hostClosed')
+      : ''
+  const shownError = closedMessage || error || gameError
 
   const lanHint = (() => {
     const host = window.location.hostname
@@ -103,6 +109,13 @@ export default function HomePage() {
           </p>
         )}
 
+        {closedMessage && (
+          <div className="w-full rounded-2xl bg-white px-5 py-4 text-center text-kahoot-purple shadow-xl">
+            <p className="text-xl font-black">{t('room.hostClosed')}</p>
+            <p className="mt-1 text-sm font-bold text-kahoot-purple/70">{t('room.hostClosedHint')}</p>
+          </div>
+        )}
+
         <form
           onSubmit={onJoin}
           className="animate-pop-in w-full space-y-3 rounded-2xl bg-white p-5 text-kahoot-purple shadow-xl"
@@ -148,9 +161,9 @@ export default function HomePage() {
               </div>
             </div>
           )}
-          {(error || gameError) && (
+          {shownError && !closedMessage && (
             <p className="text-center text-sm font-bold text-answer-red">
-              {error || gameError}
+              {shownError}
             </p>
           )}
           <button

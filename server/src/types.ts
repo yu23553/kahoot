@@ -156,6 +156,10 @@ export const INTRO_DURATION_MS = 5000
 export const LOBBY_IDLE_MS = 45 * 60 * 1000
 export const FINISHED_IDLE_MS = 20 * 60 * 1000
 export const IN_GAME_IDLE_MS = 3 * 60 * 60 * 1000
+/** 主持人关房后保留 PIN 记录，便于重连客户端看到关房提示；到期后 PIN 可再分配 */
+export const CLOSED_ROOM_TTL_MS = 2 * 60 * 60 * 1000
+export const HOST_CLOSED_CODE = 'ROOM_CLOSED'
+export const HOST_CLOSED_REASON = 'host_closed'
 export const DEFAULT_QUESTION_POINTS = 1000
 export const MIN_QUESTION_POINTS = 100
 export const MAX_QUESTION_POINTS = 5000
