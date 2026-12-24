@@ -35,9 +35,8 @@ export function HostLibraryShell({
     }`
 
   return (
-    <div className="bg-kahoot-gradient min-h-dvh">
-      <div className="mx-auto flex min-h-dvh w-full max-w-6xl flex-col md:flex-row">
-        <aside className="flex shrink-0 flex-col border-b border-white/10 bg-black/15 px-3 py-4 md:w-52 md:border-b-0 md:border-r md:px-4 md:py-6">
+    <div className="bg-kahoot-gradient min-h-dvh md:flex">
+      <aside className="flex shrink-0 flex-col border-b border-white/10 bg-black/15 px-3 py-4 md:sticky md:top-0 md:h-dvh md:w-52 md:border-b-0 md:border-r md:px-4 md:py-6">
           <div className="mb-4 flex items-center justify-between gap-2 pr-24 md:mb-8 md:pr-0">
             <Logo size="sm" />
           </div>
@@ -106,7 +105,6 @@ export function HostLibraryShell({
             {t('dash.backHome')}
           </Link>
         </div>
-      </div>
     </div>
   )
 }
