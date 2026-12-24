@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { DrawInvite } from '../components/DrawInvite'
 import { DrawWinnerReveal } from '../components/DrawWinnerReveal'
 import { FullscreenToggle } from '../components/FullscreenToggle'
@@ -10,13 +10,26 @@ import type { DrawAck, DrawSnapshot } from '../lib/draw'
 import { exitPlayFullscreen } from '../lib/fullscreen'
 import { emitAck, getSocket } from '../lib/socket'
 
+type DrawRoomLocationState = {
+  snapshot?: DrawSnapshot
+}
+
+function snapshotFromState(state: unknown, code: string): DrawSnapshot | null {
+  const snapshot = (state as DrawRoomLocationState | null)?.snapshot
+  if (!snapshot || snapshot.code !== code) return null
+  return snapshot
+}
+
 export default function HostDrawRoomPage() {
   const { code: codeParam } = useParams()
   const code = (codeParam || '').toUpperCase()
   const navigate = useNavigate()
+  const location = useLocation()
   const { user, loading: authLoading } = useAuth()
   const { t } = useUiLanguage()
-  const [snapshot, setSnapshot] = useState<DrawSnapshot | null>(null)
+  const [snapshot, setSnapshot] = useState<DrawSnapshot | null>(() =>
+    snapshotFromState(location.state, code),
+  )
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const [rollIndex, setRollIndex] = useState(0)
