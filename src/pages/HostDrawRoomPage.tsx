@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { DrawInvite } from '../components/DrawInvite'
+import { FullscreenToggle } from '../components/FullscreenToggle'
 import { Logo } from '../components/ui'
 import { useAuth } from '../context/AuthContext'
 import { useUiLanguage } from '../context/UiLanguageContext'
 import type { DrawAck, DrawSnapshot } from '../lib/draw'
+import { exitPlayFullscreen } from '../lib/fullscreen'
 import { emitAck, getSocket } from '../lib/socket'
 
 export default function HostDrawRoomPage() {
@@ -17,6 +19,12 @@ export default function HostDrawRoomPage() {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const [rollIndex, setRollIndex] = useState(0)
+
+  useEffect(() => {
+    return () => {
+      void exitPlayFullscreen()
+    }
+  }, [])
 
   useEffect(() => {
     if (authLoading) return
@@ -107,6 +115,7 @@ export default function HostDrawRoomPage() {
 
   return (
     <div className="bg-kahoot-gradient min-h-dvh px-4 py-6 sm:py-10">
+      <FullscreenToggle />
       <div className="mx-auto flex w-full max-w-4xl flex-col gap-6">
         <div className="flex flex-wrap items-center justify-between gap-3 pr-28">
           <Logo size="sm" />

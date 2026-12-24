@@ -1,5 +1,6 @@
 import { useEffect, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { FullscreenToggle } from '../components/FullscreenToggle'
 import { HostCloseControl } from '../components/HostCloseControl'
 import { QuestionIntro } from '../components/QuestionIntro'
 import { RoundStatsPanel } from '../components/RoundStatsPanel'
@@ -7,6 +8,7 @@ import { AnswerShape, CountdownRing, Logo } from '../components/ui'
 import { useGame } from '../context/GameContext'
 import { useUiLanguage } from '../context/UiLanguageContext'
 import { ANSWER_COLORS } from '../data/mock'
+import { exitPlayFullscreen } from '../lib/fullscreen'
 
 export default function HostPlayPage() {
   const navigate = useNavigate()
@@ -34,6 +36,12 @@ export default function HostPlayPage() {
   }, [pin, role, navigate])
 
   useEffect(() => {
+    return () => {
+      void exitPlayFullscreen()
+    }
+  }, [])
+
+  useEffect(() => {
     if (role !== 'host' || !pin) return
     if (phase === 'finished') navigate('/game-over')
     if (phase === 'lobby') navigate('/host/lobby')
@@ -42,6 +50,7 @@ export default function HostPlayPage() {
   const withExit = (node: ReactNode) => (
     <>
       <HostCloseControl />
+      <FullscreenToggle />
       {node}
     </>
   )

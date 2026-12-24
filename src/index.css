@@ -25,6 +25,16 @@ body,
   margin: 0;
 }
 
+html:fullscreen,
+html:-webkit-full-screen,
+html:fullscreen body,
+html:-webkit-full-screen body,
+html:fullscreen #root,
+html:-webkit-full-screen #root {
+  min-height: 100%;
+  background: var(--color-kahoot-bg);
+}
+
 body {
   font-family: var(--font-body);
   background: var(--color-kahoot-bg);

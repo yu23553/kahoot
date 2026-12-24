@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import { FullscreenToggle } from '../components/FullscreenToggle'
 import { Logo } from '../components/ui'
 import { useUiLanguage } from '../context/UiLanguageContext'
 import {
@@ -9,6 +10,7 @@ import {
   type DrawAck,
   type DrawSnapshot,
 } from '../lib/draw'
+import { exitPlayFullscreen } from '../lib/fullscreen'
 import { emitAck, getSocket } from '../lib/socket'
 
 export default function DrawJoinPage() {
@@ -107,11 +109,19 @@ export default function DrawJoinPage() {
     }
   }
 
+  useEffect(() => {
+    return () => {
+      void exitPlayFullscreen()
+    }
+  }, [])
+
   const winner = snapshot?.winner
   const isWinner = Boolean(winner && joinedName && winner.name === joinedName)
+  const showFullscreen = Boolean(joinedName && snapshot && !closed)
 
   return (
     <div className="bg-kahoot-gradient min-h-dvh px-4 py-10">
+      {showFullscreen && <FullscreenToggle />}
       <div className="mx-auto flex w-full max-w-md flex-col items-center gap-6">
         <Logo />
         {closed ? (
