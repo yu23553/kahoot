@@ -75,13 +75,23 @@ export default function HostDrawRoomPage() {
       setError(t('draw.roomClosed'))
       setSnapshot(null)
     }
+    const onConnect = () => {
+      if (!user) return
+      void emitAck<DrawAck>('draw:hostRejoin', { token: user.token, code })
+        .then((res) => {
+          if (res.ok && res.snapshot) setSnapshot(res.snapshot)
+        })
+        .catch(() => undefined)
+    }
     socket.on('draw:update', onUpdate)
     socket.on('draw:closed', onClosed)
+    socket.on('connect', onConnect)
     return () => {
       socket.off('draw:update', onUpdate)
       socket.off('draw:closed', onClosed)
+      socket.off('connect', onConnect)
     }
-  }, [code, t])
+  }, [code, t, user])
 
   useEffect(() => {
     if (snapshot?.phase !== 'rolling' || snapshot.names.length === 0) return
