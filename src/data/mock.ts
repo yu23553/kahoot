@@ -17,6 +17,7 @@ export function emptyLocale(type: QuestionType, languageCode = 'zh'): QuestionLo
     if (languageCode === 'id') return { text: '', options: ['Benar', 'Salah'] }
     if (languageCode === 'en') return { text: '', options: ['True', 'False'] }
     if (languageCode === 'uz') return { text: '', options: ["To'g'ri", "Noto'g'ri"] }
+    if (languageCode === 'lo') return { text: '', options: ['ຖືກ', 'ຜິດ'] }
     return { text: '', options: ['正确', '错误'] }
   }
   if (type === 'fill') return { text: '', acceptAnswers: [''] }

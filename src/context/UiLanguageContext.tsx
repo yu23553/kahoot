@@ -38,6 +38,7 @@ function readStoredLang(): UiLang {
   if (nav.startsWith('th')) return 'th'
   if (nav.startsWith('id')) return 'id'
   if (nav.startsWith('uz')) return 'uz'
+  if (nav.startsWith('lo')) return 'lo'
   if (nav.startsWith('en')) return 'en'
   return 'zh'
 }

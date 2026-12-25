@@ -1,8 +1,8 @@
 @import 'tailwindcss';
 
 @theme {
-  --font-display: 'Montserrat', 'Segoe UI', system-ui, sans-serif;
-  --font-body: 'Nunito', 'Segoe UI', system-ui, sans-serif;
+  --font-display: 'Montserrat', 'Noto Sans Lao', 'Noto Sans Thai', 'Segoe UI', system-ui, sans-serif;
+  --font-body: 'Nunito', 'Noto Sans Lao', 'Noto Sans Thai', 'Segoe UI', system-ui, sans-serif;
   --color-kahoot-purple: #46178f;
   --color-kahoot-purple-light: #6c2bd9;
   --color-kahoot-purple-dark: #2d0b5a;
