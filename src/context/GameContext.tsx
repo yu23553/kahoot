@@ -11,6 +11,12 @@ import {
 import { useAuth } from './AuthContext'
 import { emitAck, getSocket } from '../lib/socket'
 import { HOST_CLOSED_REASON, isHostClosedPayload, isRoomClosedPayload } from '../lib/roomClosed'
+import {
+  HostRoomError,
+  isNeedLoginAck,
+  isNoPermissionAck,
+  isRoomGoneAck,
+} from '../lib/hostSession'
 import type {
   FillAnswerStat,
   GamePhase,
@@ -97,6 +103,7 @@ type GameContextValue = {
   setRoomLocked: (locked: boolean) => Promise<void>
   backToLobby: () => Promise<void>
   closeRoom: () => Promise<void>
+  leaveHostRoom: () => void
   goHome: () => void
 }
 
@@ -492,8 +499,17 @@ export function GameProvider({ children }: { children: ReactNode }) {
           snapshot?: Record<string, unknown>
         }>('host:rejoin', { token, pin: livePin })
         if (!res.ok || !res.snapshot) {
-          if (isRoomClosedPayload(res)) {
+          if (isNeedLoginAck(res)) {
+            if (res.message) setError(res.message)
+            return
+          }
+          if (isRoomClosedPayload(res) || isRoomGoneAck(res)) {
             markRoomClosed({ ...res, hostClosed: true, reason: HOST_CLOSED_REASON })
+            return
+          }
+          if (isNoPermissionAck(res)) {
+            resetLocalGame()
+            setError('')
             return
           }
           if (res.message) setError(res.message)
@@ -537,7 +553,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     } finally {
       setReconnecting(false)
     }
-  }, [applySnapshot, markRoomClosed, persist])
+  }, [applySnapshot, markRoomClosed, persist, resetLocalGame])
 
   useEffect(() => {
     const socket = getSocket()
@@ -805,6 +821,12 @@ export function GameProvider({ children }: { children: ReactNode }) {
       socket.off('player:language', onLanguage)
     }
   }, [markRoomClosed, requestSync, tryReconnect])
+
+  useEffect(() => {
+    if (!user?.token) return
+    if (!getSocket().connected) return
+    void tryReconnect()
+  }, [tryReconnect, user?.token])
 
   // 已提交却仍停在 question：倒计时结束或全员答完后主动 sync，避免漏收 stats
   useEffect(() => {
@@ -1098,34 +1120,50 @@ export function GameProvider({ children }: { children: ReactNode }) {
     persist('host', pin)
   }, [persist, pin, user])
 
+  const leaveHostRoom = useCallback(() => {
+    resetLocalGame()
+    setRoomClosed(false)
+    setClosedByHost(false)
+    saveClosedNotice(null)
+    setError('')
+  }, [resetLocalGame])
+
   const closeRoom = useCallback(async () => {
-    if (!user?.token || !pin) throw new Error('无法关闭房间')
-    const res = await emitAck<{ ok: boolean; message?: string }>('host:closeRoom', {
+    if (!pin) throw new HostRoomError('NO_ROOM', '无法关闭房间')
+    if (!user?.token) throw new HostRoomError('NEED_LOGIN', '登录已过期')
+    const res = await emitAck<{
+      ok: boolean
+      message?: string
+      code?: string
+      alreadyClosed?: boolean
+    }>('host:closeRoom', {
       token: user.token,
       pin,
     })
-    if (!res.ok) throw new Error(res.message || '关闭房间失败')
-    resetLocalGame()
-    setRoomClosed(false)
-    setClosedByHost(false)
-    saveClosedNotice(null)
-    setError('')
-  }, [pin, resetLocalGame, user])
+    if (!res.ok) {
+      if (isNeedLoginAck(res)) throw new HostRoomError('NEED_LOGIN', res.message || '登录已过期')
+      if (isRoomGoneAck(res)) {
+        leaveHostRoom()
+        return
+      }
+      throw new HostRoomError(res.code || 'CLOSE_FAILED', res.message || '关闭房间失败')
+    }
+    leaveHostRoom()
+  }, [leaveHostRoom, pin, user])
 
   const goHome = useCallback(() => {
-    if (role === 'host' && user?.token && pin) {
+    if (role === 'host' && pin) {
+      if (!user?.token) {
+        leaveHostRoom()
+        return
+      }
       void closeRoom().catch(() => {
-        resetLocalGame()
-        setError('')
+        leaveHostRoom()
       })
       return
     }
-    resetLocalGame()
-    setRoomClosed(false)
-    setClosedByHost(false)
-    saveClosedNotice(null)
-    setError('')
-  }, [closeRoom, pin, resetLocalGame, role, user])
+    leaveHostRoom()
+  }, [closeRoom, leaveHostRoom, pin, role, user])
 
   const currentQuestion = questionMeta
     ? {
@@ -1195,6 +1233,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     setRoomLocked,
     backToLobby,
     closeRoom,
+    leaveHostRoom,
     goHome,
   }
 

@@ -2,6 +2,7 @@ import { useEffect, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { FullscreenToggle } from '../components/FullscreenToggle'
 import { HostCloseControl } from '../components/HostCloseControl'
+import { HostRoomAuthGate } from '../components/HostRoomAuthGate'
 import { QuestionIntro } from '../components/QuestionIntro'
 import { RoundStatsPanel } from '../components/RoundStatsPanel'
 import { AnswerShape, CountdownRing, Logo } from '../components/ui'
@@ -48,11 +49,11 @@ export default function HostPlayPage() {
   }, [phase, pin, role, navigate])
 
   const withExit = (node: ReactNode) => (
-    <>
+    <HostRoomAuthGate>
       <HostCloseControl />
       <FullscreenToggle />
       {node}
-    </>
+    </HostRoomAuthGate>
   )
 
   if (phase === 'intro' && introType) {

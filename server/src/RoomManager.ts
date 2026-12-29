@@ -193,8 +193,12 @@ export class RoomManager {
 
   closeRoomByHost(pin: string, hostId: string) {
     const room = this.rooms.get(pin)
-    if (!room || room.hostId !== hostId) {
-      return { ok: false as const, message: '无权限' }
+    // 房间已被空闲清理、服务重启或此前关闭时，原主持人应能离开，而不是卡在无权限
+    if (!room) {
+      return { ok: true as const, alreadyClosed: true as const }
+    }
+    if (room.hostId !== hostId) {
+      return { ok: false as const, code: 'NO_PERMISSION', message: '无权限' }
     }
     this.destroyRoom(pin, HOST_CLOSED_REASON)
     return { ok: true as const }

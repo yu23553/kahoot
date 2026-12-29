@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { HostRoomAuthGate } from '../components/HostRoomAuthGate'
 import { RoomClosedNotice } from '../components/RoomClosedNotice'
 import { LeaderboardList, Logo } from '../components/ui'
 import { Podium, PODIUM_RANKING_MS } from '../components/Podium'
@@ -21,7 +22,7 @@ export default function GameOverPage() {
     return <RoomClosedNotice destination={role === 'host' ? 'host' : 'home'} />
   }
 
-  return (
+  const body = (
     <div className="bg-kahoot-gradient min-h-dvh px-4 py-8 sm:py-12">
       <div className="mx-auto flex w-full max-w-lg flex-col items-center gap-6 text-center">
         <Logo />
@@ -64,4 +65,7 @@ export default function GameOverPage() {
       </div>
     </div>
   )
+
+  if (role === 'host') return <HostRoomAuthGate>{body}</HostRoomAuthGate>
+  return body
 }

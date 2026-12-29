@@ -123,7 +123,9 @@ export class DrawRoomManager {
 
   closeRoomByHost(code: string, hostId: string) {
     const room = this.rooms.get(code)
-    if (!room || room.hostId !== hostId) return fail('NO_PERMISSION', '无权限')
+    // 房间已不存在时允许原操作者离开页面；仍在的房间必须由房主关闭
+    if (!room) return { ok: true as const, alreadyClosed: true as const }
+    if (room.hostId !== hostId) return fail('NO_PERMISSION', '无权限')
     this.destroyRoom(code)
     return { ok: true as const }
   }

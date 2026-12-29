@@ -6,6 +6,7 @@ import { FullscreenToggle } from '../components/FullscreenToggle'
 import { Logo } from '../components/ui'
 import { useAuth } from '../context/AuthContext'
 import { useUiLanguage } from '../context/UiLanguageContext'
+import { hostLoginPath, isNeedLoginAck, isNoPermissionAck, isRoomGoneAck } from '../lib/hostSession'
 import type { DrawAck, DrawSnapshot } from '../lib/draw'
 import { exitPlayFullscreen } from '../lib/fullscreen'
 import { getSocket } from '../lib/socket'
@@ -33,7 +34,7 @@ export default function HostDrawRoomPage() {
   const code = (codeParam || '').toUpperCase()
   const navigate = useNavigate()
   const location = useLocation()
-  const { user, loading: authLoading } = useAuth()
+  const { user, loading: authLoading, logout } = useAuth()
   const { t } = useUiLanguage()
   const { connected, reconnecting } = useDrawSocketStatus()
   const [snapshot, setSnapshot] = useState<DrawSnapshot | null>(() =>
@@ -71,6 +72,15 @@ export default function HostDrawRoomPage() {
       const res = await emitDrawAck<DrawAck>('draw:hostRejoin', { token: user.token, code })
       if (!res.ok || !res.snapshot) {
         joinedRoomRef.current = false
+        if (isNeedLoginAck(res)) {
+          logout()
+          navigate(hostLoginPath(`/host/draw/room/${code}`), { replace: true })
+          return
+        }
+        if (isRoomGoneAck(res) || isNoPermissionAck(res)) {
+          navigate('/host/draw', { replace: true })
+          return
+        }
         if (!snapshotRef.current) setError(res.message || t('draw.roomMissing'))
         return
       }
@@ -81,7 +91,7 @@ export default function HostDrawRoomPage() {
         setError(isDrawSocketError(e) ? t('draw.needConnect') : t('draw.roomMissing'))
       }
     }
-  }, [applySnapshot, code, t, user])
+  }, [applySnapshot, code, logout, navigate, t, user])
 
   const syncRoom = useCallback(async () => {
     if (!user || !getSocket().connected) return
@@ -219,7 +229,12 @@ export default function HostDrawRoomPage() {
   }
 
   const closeRoom = async () => {
-    if (!user || busyRef.current) return
+    if (busyRef.current) return
+    if (!user) {
+      logout()
+      navigate(hostLoginPath(`/host/draw/room/${code}`), { replace: true })
+      return
+    }
     if (!getSocket().connected) {
       setError(t('draw.needConnect'))
       return
@@ -230,7 +245,18 @@ export default function HostDrawRoomPage() {
     setError('')
     try {
       const res = await emitDrawAck<DrawAck>('draw:close', { token: user.token, code })
-      if (!res.ok) throw new Error(res.message || t('common.error'))
+      if (!res.ok) {
+        if (isNeedLoginAck(res)) {
+          logout()
+          navigate(hostLoginPath(`/host/draw/room/${code}`), { replace: true })
+          return
+        }
+        if (isRoomGoneAck(res)) {
+          navigate('/host/draw', { replace: true })
+          return
+        }
+        throw new Error(res.message || t('common.error'))
+      }
       navigate('/host/draw')
     } catch (e) {
       setError(describeError(e, t('common.error')))
@@ -347,7 +373,18 @@ export default function HostDrawRoomPage() {
           )}
         </section>
 
-        {error && <p className="text-center font-bold text-red-200">{error}</p>}
+        {error && (
+          <div className="space-y-3 text-center">
+            <p className="font-bold text-red-200">{error}</p>
+            <button
+              type="button"
+              onClick={() => navigate('/host/draw')}
+              className="rounded-lg bg-white/10 px-4 py-2 text-sm font-bold text-white hover:bg-white/20"
+            >
+              {t('draw.leaveRoom')}
+            </button>
+          </div>
+        )}
 
         <div className="mx-auto flex w-full max-w-md flex-col gap-3">
           {snapshot?.phase === 'idle' && (

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { HostCloseControl } from '../components/HostCloseControl'
+import { HostRoomAuthGate } from '../components/HostRoomAuthGate'
 import { JoinInvite } from '../components/JoinInvite'
 import { Logo } from '../components/ui'
 import { useGame } from '../context/GameContext'
@@ -73,6 +74,7 @@ export default function HostLobbyPage() {
   }
 
   return (
+    <HostRoomAuthGate>
     <div className="bg-kahoot-gradient min-h-dvh px-4 py-6 sm:py-10">
       <div className="mx-auto flex w-full max-w-4xl flex-col gap-8">
         <div className="flex flex-wrap items-center justify-between gap-3 pr-28">
@@ -153,5 +155,6 @@ export default function HostLobbyPage() {
         </button>
       </div>
     </div>
+    </HostRoomAuthGate>
   )
 }
