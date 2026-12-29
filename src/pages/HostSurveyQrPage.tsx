@@ -55,8 +55,6 @@ export default function HostSurveyQrPage() {
         </div>
         <div>
           <h1 className="font-display text-3xl font-black text-white">{t('survey.qrTitle')}</h1>
-          <p className="mt-1 text-sm text-white/70">{survey.title}</p>
-          <p className="text-sm text-white/70">{t('survey.qrHint')}</p>
         </div>
         <SurveyQrInvite surveyId={survey.id} title={survey.title} />
         <div className="flex flex-wrap gap-2">
