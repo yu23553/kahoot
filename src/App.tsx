@@ -17,8 +17,11 @@ import HostPlayPage from './pages/HostPlayPage'
 import HostSurveyEditPage from './pages/HostSurveyEditPage'
 import HostSurveyHomePage from './pages/HostSurveyHomePage'
 import HostSurveyPreviewPage from './pages/HostSurveyPreviewPage'
+import HostSurveyQrPage from './pages/HostSurveyQrPage'
+import HostSurveyResultsPage from './pages/HostSurveyResultsPage'
 import JoinByPinPage from './pages/JoinByPinPage'
 import PlayerPlayPage from './pages/PlayerPlayPage'
+import SurveyFillPage from './pages/SurveyFillPage'
 
 export default function App() {
   return (
@@ -33,6 +36,7 @@ export default function App() {
               <Route path="/" element={<HomePage />} />
               <Route path="/join/:pin" element={<JoinByPinPage />} />
               <Route path="/draw/:code" element={<DrawJoinPage />} />
+              <Route path="/survey/:id" element={<SurveyFillPage />} />
               <Route path="/host/login" element={<HostLoginPage />} />
               <Route path="/host" element={<HostDashboardPage />} />
               <Route path="/host/create" element={<HostCreatePage />} />
@@ -41,6 +45,8 @@ export default function App() {
               <Route path="/host/draw/room/:code" element={<HostDrawRoomPage />} />
               <Route path="/host/survey" element={<HostSurveyHomePage />} />
               <Route path="/host/survey/:id/preview" element={<HostSurveyPreviewPage />} />
+              <Route path="/host/survey/:id/qr" element={<HostSurveyQrPage />} />
+              <Route path="/host/survey/:id/results" element={<HostSurveyResultsPage />} />
               <Route path="/host/survey/:id" element={<HostSurveyEditPage />} />
               <Route path="/host/lobby" element={<HostLobbyPage />} />
               <Route path="/host/play" element={<HostPlayPage />} />
