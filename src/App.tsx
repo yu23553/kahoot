@@ -16,6 +16,7 @@ import HostLoginPage from './pages/HostLoginPage'
 import HostPlayPage from './pages/HostPlayPage'
 import HostSurveyEditPage from './pages/HostSurveyEditPage'
 import HostSurveyHomePage from './pages/HostSurveyHomePage'
+import HostSurveyPreviewPage from './pages/HostSurveyPreviewPage'
 import JoinByPinPage from './pages/JoinByPinPage'
 import PlayerPlayPage from './pages/PlayerPlayPage'
 
@@ -39,6 +40,7 @@ export default function App() {
               <Route path="/host/draw/list/:id" element={<HostDrawEditPage />} />
               <Route path="/host/draw/room/:code" element={<HostDrawRoomPage />} />
               <Route path="/host/survey" element={<HostSurveyHomePage />} />
+              <Route path="/host/survey/:id/preview" element={<HostSurveyPreviewPage />} />
               <Route path="/host/survey/:id" element={<HostSurveyEditPage />} />
               <Route path="/host/lobby" element={<HostLobbyPage />} />
               <Route path="/host/play" element={<HostPlayPage />} />

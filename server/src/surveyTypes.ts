@@ -1,11 +1,34 @@
-export type SurveyQuestionType = 'choice' | 'fill'
+export type SurveyQuestionType = 'choice' | 'fill' | 'multi' | 'order' | 'scale'
+
+export type SurveyShowIf = {
+  questionId: string
+  optionIndex: number
+}
+
+export type SurveyJumpIf = {
+  optionIndex: number
+  targetQuestionId: string
+}
+
+export type SurveyLinkedFrom = {
+  questionId: string
+  /** 前一题选项下标 -> 本题显示的选项 */
+  optionSets: Record<string, string[]>
+}
 
 export type SurveyQuestion = {
   id: string
   type: SurveyQuestionType
   text: string
-  /** 单选题选项；填空题不保存选项 */
+  /** 单选、多选、排序、量表的选项；填空题不保存选项 */
   options?: string[]
+  /** 多选题最多可选几项，只能是 2 或 3 */
+  maxSelect?: 2 | 3
+  /** 缺省视为必答 */
+  required?: boolean
+  showIf?: SurveyShowIf
+  jumpIf?: SurveyJumpIf
+  linkedFrom?: SurveyLinkedFrom
 }
 
 export type Survey = {
@@ -23,3 +46,4 @@ export const SURVEY_TEXT_MAX = 500
 export const SURVEY_OPTION_MAX = 200
 export const SURVEY_OPTION_MIN = 2
 export const SURVEY_OPTION_CAP = 8
+export const SURVEY_TYPES: SurveyQuestionType[] = ['choice', 'fill', 'multi', 'order', 'scale']

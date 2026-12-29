@@ -8,14 +8,21 @@ import { api } from '../lib/api'
 import {
   beginCreateSurvey,
   emptyChoiceQuestion,
-  emptyFillQuestion,
+  emptyQuestion,
+  hydrateQuestions,
   NEW_SURVEY_ID,
   peekCreatedSurvey,
+  questionNeedsOptions,
   releasePendingSurveyCreate,
+  SURVEY_TYPES,
   type RemoteSurvey,
   type SurveyQuestion,
   type SurveyQuestionType,
 } from '../lib/survey'
+
+function scaleLabels(t: (key: string) => string) {
+  return [t('survey.scale1'), t('survey.scale2'), t('survey.scale3'), t('survey.scale4'), t('survey.scale5')]
+}
 
 function starterQuestions(): SurveyQuestion[] {
   return [emptyChoiceQuestion()]
@@ -33,15 +40,16 @@ function emptyDraft(ownerId: string, title: string): RemoteSurvey {
   }
 }
 
-function hydrateQuestions(questions: SurveyQuestion[]): SurveyQuestion[] {
-  if (!questions.length) return starterQuestions()
-  return questions.map((q) => {
-    if (q.type === 'fill') {
-      return { id: q.id, type: 'fill', text: q.text || '' }
-    }
-    const options = q.options && q.options.length >= 2 ? [...q.options] : ['', '']
-    return { id: q.id, type: 'choice', text: q.text || '', options }
-  })
+function typeLabelKey(type: SurveyQuestionType) {
+  if (type === 'fill') return 'survey.typeFill'
+  if (type === 'multi') return 'survey.typeMulti'
+  if (type === 'order') return 'survey.typeOrder'
+  if (type === 'scale') return 'survey.typeScale'
+  return 'survey.typeChoice'
+}
+
+function canDriveLogic(type: SurveyQuestionType) {
+  return type === 'choice' || type === 'multi' || type === 'scale'
 }
 
 export default function HostSurveyEditPage() {
@@ -49,6 +57,7 @@ export default function HostSurveyEditPage() {
   const navigate = useNavigate()
   const { user, loading: authLoading } = useAuth()
   const { t } = useUiLanguage()
+  const labels = scaleLabels(t)
   const [survey, setSurvey] = useState<RemoteSurvey | null>(() =>
     id === NEW_SURVEY_ID ? emptyDraft('', t('survey.defaultTitle')) : null,
   )
@@ -111,7 +120,7 @@ export default function HostSurveyEditPage() {
       if (created) {
         setSurvey(created)
         setTitle(created.title)
-        setQuestions(hydrateQuestions(created.questions))
+        setQuestions(hydrateQuestions(created.questions, labels))
       }
       releasePendingSurveyCreate()
       return
@@ -122,7 +131,7 @@ export default function HostSurveyEditPage() {
       .then((item) => {
         setSurvey(item)
         setTitle(item.title)
-        setQuestions(hydrateQuestions(item.questions))
+        setQuestions(hydrateQuestions(item.questions, labels))
       })
       .catch((e) => setError(e instanceof Error ? e.message : t('common.loadFailed')))
   }, [user, authLoading, navigate, id, t])
@@ -135,12 +144,23 @@ export default function HostSurveyEditPage() {
     setQuestions((prev) =>
       prev.map((q, i) => {
         if (i !== index) return q
-        if (type === 'fill') return { id: q.id, type: 'fill', text: q.text }
+        const next = emptyQuestion(type, labels)
         return {
+          ...next,
           id: q.id,
-          type: 'choice',
           text: q.text,
-          options: q.options && q.options.length >= 2 ? q.options : ['', ''],
+          required: q.required !== false,
+          showIf: q.showIf,
+          options:
+            type === 'fill'
+              ? undefined
+              : type === 'scale'
+                ? labels
+                : q.options && q.options.length >= 2
+                  ? q.options
+                  : next.options,
+          jumpIf: canDriveLogic(type) ? q.jumpIf : undefined,
+          linkedFrom: questionNeedsOptions(type) ? q.linkedFrom : undefined,
         }
       }),
     )
@@ -178,11 +198,18 @@ export default function HostSurveyEditPage() {
       }
       const saved = await api.updateSurvey(user.token, targetId, {
         title: title.trim(),
-        questions,
+        questions: questions.map((question) => {
+          if (!question.linkedFrom) return question
+          const optionSets: Record<string, string[]> = {}
+          for (const [key, value] of Object.entries(question.linkedFrom.optionSets)) {
+            optionSets[key] = value.map((item) => item.trim()).filter(Boolean)
+          }
+          return { ...question, linkedFrom: { ...question.linkedFrom, optionSets } }
+        }),
       })
       setSurvey(saved)
       setTitle(saved.title)
-      setQuestions(hydrateQuestions(saved.questions))
+      setQuestions(hydrateQuestions(saved.questions, labels))
       setSaveResult('success')
     } catch (err) {
       setError(err instanceof Error ? err.message : t('common.saveFailed'))
@@ -208,14 +235,26 @@ export default function HostSurveyEditPage() {
     )
   }
 
+  const previewId = createdIdRef.current || (id !== NEW_SURVEY_ID ? id : '')
+
   return (
     <div className="bg-kahoot-gradient min-h-dvh px-4 py-6 sm:py-10">
       <div className="mx-auto w-full max-w-3xl space-y-6">
-        <div className="flex items-center justify-between pr-28">
+        <div className="flex flex-wrap items-center justify-between gap-2 pr-28">
           <Logo size="sm" />
-          <Link to="/host/survey" className="text-sm font-bold text-white/80 hover:text-white">
-            {t('survey.backHome')}
-          </Link>
+          <div className="flex flex-wrap gap-3">
+            {previewId && (
+              <Link
+                to={`/host/survey/${previewId}/preview`}
+                className="text-sm font-bold text-white/80 hover:text-white"
+              >
+                {t('survey.preview')}
+              </Link>
+            )}
+            <Link to="/host/survey" className="text-sm font-bold text-white/80 hover:text-white">
+              {t('survey.backHome')}
+            </Link>
+          </div>
         </div>
 
         <form onSubmit={(e) => void save(e)} className="space-y-4">
@@ -230,104 +269,303 @@ export default function HostSurveyEditPage() {
             className="w-full rounded-xl bg-white px-4 py-3 font-black text-kahoot-purple outline-none"
           />
 
-          {questions.map((q, qi) => (
-            <article key={q.id} className="space-y-3 rounded-2xl bg-white p-4 text-kahoot-purple shadow-lg sm:p-5">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="font-black">{t('survey.questionN', { n: qi + 1 })}</h2>
-                <div className="flex flex-wrap items-center gap-2">
-                  <select
-                    value={q.type}
-                    onChange={(e) => changeType(qi, e.target.value as SurveyQuestionType)}
-                    className="rounded-lg border-2 border-kahoot-purple/15 px-2 py-1.5 text-sm font-bold outline-none"
-                  >
-                    <option value="choice">{t('survey.typeChoice')}</option>
-                    <option value="fill">{t('survey.typeFill')}</option>
-                  </select>
-                  <button
-                    type="button"
-                    disabled={questions.length <= 1}
-                    onClick={() => setQuestions((prev) => prev.filter((_, i) => i !== qi))}
-                    className="rounded-lg bg-answer-red/10 px-3 py-1.5 text-sm font-bold text-answer-red disabled:opacity-40"
-                  >
-                    {t('survey.deleteQuestion')}
-                  </button>
-                </div>
-              </div>
-
-              <textarea
-                value={q.text}
-                onChange={(e) => updateQuestion(qi, { text: e.target.value })}
-                placeholder={t('survey.questionText')}
-                rows={2}
-                className="w-full resize-y rounded-xl border-2 border-kahoot-purple/15 px-3 py-2 font-bold outline-none focus:border-kahoot-purple"
-              />
-
-              {q.type === 'choice' && (
-                <div className="space-y-2">
-                  {(q.options ?? ['', '']).map((opt, oi) => (
-                    <div key={oi} className="flex gap-2">
+          {questions.map((q, qi) => {
+            const earlier = questions.slice(0, qi)
+            const later = questions.slice(qi + 1)
+            const logicSources = earlier.filter((item) => canDriveLogic(item.type))
+            const showSource = logicSources.find((item) => item.id === q.showIf?.questionId)
+            const linkSource = logicSources.find((item) => item.id === q.linkedFrom?.questionId)
+            return (
+              <article key={q.id} className="space-y-3 rounded-2xl bg-white p-4 text-kahoot-purple shadow-lg sm:p-5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h2 className="font-black">{t('survey.questionN', { n: qi + 1 })}</h2>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <select
+                      value={q.type}
+                      onChange={(e) => changeType(qi, e.target.value as SurveyQuestionType)}
+                      className="rounded-lg border-2 border-kahoot-purple/15 px-2 py-1.5 text-sm font-bold outline-none"
+                    >
+                      {SURVEY_TYPES.map((type) => (
+                        <option key={type} value={type}>
+                          {t(typeLabelKey(type))}
+                        </option>
+                      ))}
+                    </select>
+                    <label className="flex items-center gap-1 text-sm font-bold">
                       <input
-                        value={opt}
-                        onChange={(e) => {
-                          const options = [...(q.options ?? ['', ''])]
-                          options[oi] = e.target.value
-                          updateQuestion(qi, { options })
-                        }}
-                        placeholder={t('survey.optionN', { n: oi + 1 })}
-                        className="min-w-0 flex-1 rounded-lg border-2 border-kahoot-purple/15 px-3 py-2 text-sm font-semibold outline-none focus:border-kahoot-purple"
+                        type="checkbox"
+                        checked={q.required !== false}
+                        onChange={(e) => updateQuestion(qi, { required: e.target.checked })}
                       />
-                      <button
-                        type="button"
-                        disabled={(q.options?.length ?? 0) <= 2}
-                        onClick={() =>
+                      {t('survey.required')}
+                    </label>
+                    <button
+                      type="button"
+                      disabled={questions.length <= 1}
+                      onClick={() => setQuestions((prev) => prev.filter((_, i) => i !== qi))}
+                      className="rounded-lg bg-answer-red/10 px-3 py-1.5 text-sm font-bold text-answer-red disabled:opacity-40"
+                    >
+                      {t('survey.deleteQuestion')}
+                    </button>
+                  </div>
+                </div>
+
+                <textarea
+                  value={q.text}
+                  onChange={(e) => updateQuestion(qi, { text: e.target.value })}
+                  placeholder={t('survey.questionText')}
+                  rows={2}
+                  className="w-full resize-y rounded-xl border-2 border-kahoot-purple/15 px-3 py-2 font-bold outline-none focus:border-kahoot-purple"
+                />
+
+                {questionNeedsOptions(q.type) && (
+                  <div className="space-y-2">
+                    {(q.options ?? ['', '']).map((opt, oi) => (
+                      <div key={oi} className="flex gap-2">
+                        <input
+                          value={opt}
+                          onChange={(e) => {
+                            const options = [...(q.options ?? ['', ''])]
+                            options[oi] = e.target.value
+                            updateQuestion(qi, { options })
+                          }}
+                          placeholder={t('survey.optionN', { n: oi + 1 })}
+                          className="min-w-0 flex-1 rounded-lg border-2 border-kahoot-purple/15 px-3 py-2 text-sm font-semibold outline-none focus:border-kahoot-purple"
+                        />
+                        <button
+                          type="button"
+                          disabled={(q.options?.length ?? 0) <= 2}
+                          onClick={() =>
+                            updateQuestion(qi, {
+                              options: (q.options ?? []).filter((_, i) => i !== oi),
+                            })
+                          }
+                          className="rounded-lg bg-answer-red/10 px-3 text-sm font-bold text-answer-red disabled:opacity-40"
+                        >
+                          {t('survey.remove')}
+                        </button>
+                      </div>
+                    ))}
+                    <button
+                      type="button"
+                      disabled={(q.options?.length ?? 0) >= 8}
+                      onClick={() => updateQuestion(qi, { options: [...(q.options ?? []), ''] })}
+                      className="text-sm font-bold text-kahoot-purple disabled:opacity-40"
+                    >
+                      {t('survey.addOption')}
+                    </button>
+                  </div>
+                )}
+
+                {q.type === 'multi' && (
+                  <label className="flex flex-wrap items-center gap-2 text-sm font-bold">
+                    {t('survey.maxSelect')}
+                    <select
+                      value={q.maxSelect === 3 ? 3 : 2}
+                      onChange={(e) => updateQuestion(qi, { maxSelect: Number(e.target.value) === 3 ? 3 : 2 })}
+                      className="rounded-lg border-2 border-kahoot-purple/15 px-2 py-1.5 outline-none"
+                    >
+                      <option value={2}>{t('survey.maxSelectN', { n: 2 })}</option>
+                      <option value={3}>{t('survey.maxSelectN', { n: 3 })}</option>
+                    </select>
+                  </label>
+                )}
+
+                {q.type === 'fill' && (
+                  <p className="text-xs font-bold text-kahoot-purple/60">{t('survey.fillHint')}</p>
+                )}
+                {q.type === 'order' && (
+                  <p className="text-xs font-bold text-kahoot-purple/60">{t('survey.orderHint')}</p>
+                )}
+                {q.type === 'scale' && (
+                  <p className="text-xs font-bold text-kahoot-purple/60">{t('survey.scaleHint')}</p>
+                )}
+
+                {qi > 0 && (
+                  <div className="space-y-2 rounded-xl bg-kahoot-purple/5 p-3">
+                    <p className="text-xs font-black">{t('survey.logicTitle')}</p>
+                    <label className="block space-y-1 text-sm font-bold">
+                      {t('survey.showIf')}
+                      <select
+                        value={q.showIf?.questionId || ''}
+                        onChange={(e) => {
+                          const questionId = e.target.value
                           updateQuestion(qi, {
-                            options: (q.options ?? []).filter((_, i) => i !== oi),
+                            showIf: questionId ? { questionId, optionIndex: 0 } : undefined,
+                          })
+                        }}
+                        className="w-full rounded-lg border-2 border-kahoot-purple/15 px-2 py-1.5 outline-none"
+                      >
+                        <option value="">{t('survey.showIfNone')}</option>
+                        {logicSources.map((item) => (
+                          <option key={item.id} value={item.id}>
+                            {item.text || item.id}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    {showSource && (
+                      <select
+                        value={q.showIf?.optionIndex ?? 0}
+                        onChange={(e) =>
+                          updateQuestion(qi, {
+                            showIf: {
+                              questionId: showSource.id,
+                              optionIndex: Number(e.target.value),
+                            },
                           })
                         }
-                        className="rounded-lg bg-answer-red/10 px-3 text-sm font-bold text-answer-red disabled:opacity-40"
+                        className="w-full rounded-lg border-2 border-kahoot-purple/15 px-2 py-1.5 text-sm font-bold outline-none"
                       >
-                        {t('survey.remove')}
-                      </button>
-                    </div>
-                  ))}
-                  <button
-                    type="button"
-                    disabled={(q.options?.length ?? 0) >= 8}
-                    onClick={() => updateQuestion(qi, { options: [...(q.options ?? []), ''] })}
-                    className="text-sm font-bold text-kahoot-purple disabled:opacity-40"
-                  >
-                    {t('survey.addOption')}
-                  </button>
-                </div>
-              )}
+                        {(showSource.options ?? []).map((opt, oi) => (
+                          <option key={oi} value={oi}>
+                            {t('survey.showIfOption', { label: opt || t('survey.optionN', { n: oi + 1 }) })}
+                          </option>
+                        ))}
+                      </select>
+                    )}
 
-              {q.type === 'fill' && (
-                <p className="text-xs font-bold text-kahoot-purple/60">{t('survey.fillHint')}</p>
-              )}
-            </article>
-          ))}
+                    {questionNeedsOptions(q.type) && (
+                      <>
+                        <label className="block space-y-1 text-sm font-bold">
+                          {t('survey.linkedFrom')}
+                          <select
+                            value={q.linkedFrom?.questionId || ''}
+                            onChange={(e) => {
+                              const questionId = e.target.value
+                              if (!questionId) {
+                                updateQuestion(qi, { linkedFrom: undefined })
+                                return
+                              }
+                              const source = logicSources.find((item) => item.id === questionId)
+                              const optionSets: Record<string, string[]> = {}
+                              ;(source?.options ?? []).forEach((_, oi) => {
+                                optionSets[String(oi)] = [...(q.options ?? ['', ''])]
+                              })
+                              updateQuestion(qi, { linkedFrom: { questionId, optionSets } })
+                            }}
+                            className="w-full rounded-lg border-2 border-kahoot-purple/15 px-2 py-1.5 outline-none"
+                          >
+                            <option value="">{t('survey.linkedNone')}</option>
+                            {logicSources.map((item) => (
+                              <option key={item.id} value={item.id}>
+                                {item.text || item.id}
+                              </option>
+                            ))}
+                          </select>
+                        </label>
+                        {linkSource && (
+                          <div className="space-y-2">
+                            <p className="text-xs font-bold text-kahoot-purple/60">{t('survey.linkedHint')}</p>
+                            {(linkSource.options ?? []).map((opt, oi) => (
+                              <label key={oi} className="block space-y-1 text-xs font-bold">
+                                {t('survey.linkedOptionsFor', {
+                                  label: opt || t('survey.optionN', { n: oi + 1 }),
+                                })}
+                                <textarea
+                                  value={(q.linkedFrom?.optionSets[String(oi)] ?? []).join('\n')}
+                                  onChange={(e) => {
+                                    const optionSets = { ...(q.linkedFrom?.optionSets ?? {}) }
+                                    optionSets[String(oi)] = e.target.value.split('\n')
+                                    updateQuestion(qi, {
+                                      linkedFrom: { questionId: linkSource.id, optionSets },
+                                    })
+                                  }}
+                                  rows={3}
+                                  className="w-full rounded-lg border-2 border-kahoot-purple/15 px-2 py-1.5 text-sm font-semibold outline-none"
+                                />
+                              </label>
+                            ))}
+                          </div>
+                        )}
+                      </>
+                    )}
+                  </div>
+                )}
+
+                {canDriveLogic(q.type) && later.length > 0 && (
+                  <div className="space-y-2 rounded-xl bg-kahoot-purple/5 p-3">
+                    <label className="block space-y-1 text-sm font-bold">
+                      {t('survey.jumpIf')}
+                      <select
+                        value={q.jumpIf ? String(q.jumpIf.optionIndex) : ''}
+                        onChange={(e) => {
+                          if (e.target.value === '') {
+                            updateQuestion(qi, { jumpIf: undefined })
+                            return
+                          }
+                          updateQuestion(qi, {
+                            jumpIf: {
+                              optionIndex: Number(e.target.value),
+                              targetQuestionId: q.jumpIf?.targetQuestionId || later[0].id,
+                            },
+                          })
+                        }}
+                        className="w-full rounded-lg border-2 border-kahoot-purple/15 px-2 py-1.5 outline-none"
+                      >
+                        <option value="">{t('survey.jumpIfNone')}</option>
+                        {(q.options ?? []).map((opt, oi) => (
+                          <option key={oi} value={oi}>
+                            {opt || t('survey.optionN', { n: oi + 1 })}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    {q.jumpIf && (
+                      <select
+                        value={q.jumpIf.targetQuestionId}
+                        onChange={(e) =>
+                          updateQuestion(qi, {
+                            jumpIf: { optionIndex: q.jumpIf!.optionIndex, targetQuestionId: e.target.value },
+                          })
+                        }
+                        className="w-full rounded-lg border-2 border-kahoot-purple/15 px-2 py-1.5 text-sm font-bold outline-none"
+                      >
+                        {later.map((item, li) => (
+                          <option key={item.id} value={item.id}>
+                            {t('survey.jumpTarget', {
+                              n: qi + li + 2,
+                              label: item.text || t('survey.questionN', { n: qi + li + 2 }),
+                            })}
+                          </option>
+                        ))}
+                      </select>
+                    )}
+                  </div>
+                )}
+              </article>
+            )
+          })}
 
           {error && <p className="font-bold text-red-200">{error}</p>}
 
-          <div className="sticky bottom-4 flex flex-col gap-2 sm:flex-row">
-            <button
-              type="button"
-              onClick={() => setQuestions((prev) => [...prev, emptyFillQuestion()])}
-              className="flex-1 rounded-xl border-2 border-white/40 bg-white/10 py-3 font-black text-white hover:bg-white/20"
-            >
-              {t('survey.addFill')}
-            </button>
-            <button
-              type="button"
-              onClick={() => setQuestions((prev) => [...prev, emptyChoiceQuestion()])}
-              className="flex-1 rounded-xl border-2 border-white/40 bg-white/10 py-3 font-black text-white hover:bg-white/20"
-            >
-              {t('survey.addChoice')}
-            </button>
+          <div className="sticky bottom-4 flex flex-col gap-2">
+            <div className="flex flex-col gap-2 sm:flex-row">
+              {SURVEY_TYPES.map((type) => (
+                <button
+                  key={type}
+                  type="button"
+                  onClick={() => setQuestions((prev) => [...prev, emptyQuestion(type, labels)])}
+                  className="flex-1 rounded-xl border-2 border-white/40 bg-white/10 py-3 font-black text-white hover:bg-white/20"
+                >
+                  {t(
+                    type === 'choice'
+                      ? 'survey.addChoice'
+                      : type === 'fill'
+                        ? 'survey.addFill'
+                        : type === 'multi'
+                          ? 'survey.addMulti'
+                          : type === 'order'
+                            ? 'survey.addOrder'
+                            : 'survey.addScale',
+                  )}
+                </button>
+              ))}
+            </div>
             <button
               type="submit"
               disabled={saving}
-              className="flex-1 rounded-xl bg-kahoot-magenta py-3 font-black text-white shadow-lg hover:brightness-110 disabled:opacity-60"
+              className="rounded-xl bg-kahoot-magenta py-3 font-black text-white shadow-lg hover:brightness-110 disabled:opacity-60"
             >
               {saving ? t('create.saving') : t('survey.save')}
             </button>

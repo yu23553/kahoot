@@ -9,9 +9,13 @@ import {
   SURVEY_QUESTION_MAX,
   SURVEY_TEXT_MAX,
   SURVEY_TITLE_MAX,
+  SURVEY_TYPES,
   type Survey,
+  type SurveyJumpIf,
+  type SurveyLinkedFrom,
   type SurveyQuestion,
   type SurveyQuestionType,
+  type SurveyShowIf,
 } from './surveyTypes.js'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
@@ -47,18 +51,59 @@ function normalizeTitle(title: string) {
 }
 
 function asType(value: unknown): SurveyQuestionType {
-  return value === 'fill' ? 'fill' : 'choice'
+  return SURVEY_TYPES.includes(value as SurveyQuestionType) ? (value as SurveyQuestionType) : 'choice'
 }
 
 function clip(value: unknown, max: number) {
   return String(value ?? '').trim().slice(0, max)
 }
 
-function normalizeOptions(raw: unknown): string[] {
+function asIndex(value: unknown) {
+  const n = Number(value)
+  return Number.isInteger(n) && n >= 0 ? n : -1
+}
+
+function normalizeOptions(raw: unknown, min = SURVEY_OPTION_MIN): string[] {
   const items = Array.isArray(raw) ? raw : []
   const options = items.map((item) => clip(item, SURVEY_OPTION_MAX)).slice(0, SURVEY_OPTION_CAP)
-  while (options.length < SURVEY_OPTION_MIN) options.push('')
+  while (options.length < min) options.push('')
   return options
+}
+
+function needsOptions(type: SurveyQuestionType) {
+  return type !== 'fill'
+}
+
+function normalizeShowIf(raw: unknown): SurveyShowIf | undefined {
+  if (!raw || typeof raw !== 'object') return undefined
+  const row = raw as Record<string, unknown>
+  const questionId = clip(row.questionId, 80)
+  const optionIndex = asIndex(row.optionIndex)
+  if (!questionId || optionIndex < 0) return undefined
+  return { questionId, optionIndex }
+}
+
+function normalizeJumpIf(raw: unknown): SurveyJumpIf | undefined {
+  if (!raw || typeof raw !== 'object') return undefined
+  const row = raw as Record<string, unknown>
+  const targetQuestionId = clip(row.targetQuestionId, 80)
+  const optionIndex = asIndex(row.optionIndex)
+  if (!targetQuestionId || optionIndex < 0) return undefined
+  return { optionIndex, targetQuestionId }
+}
+
+function normalizeLinkedFrom(raw: unknown): SurveyLinkedFrom | undefined {
+  if (!raw || typeof raw !== 'object') return undefined
+  const row = raw as Record<string, unknown>
+  const questionId = clip(row.questionId, 80)
+  if (!questionId) return undefined
+  const optionSets: Record<string, string[]> = {}
+  const source = row.optionSets && typeof row.optionSets === 'object' ? (row.optionSets as Record<string, unknown>) : {}
+  for (const [key, value] of Object.entries(source)) {
+    if (!/^\d+$/.test(key)) continue
+    optionSets[key] = normalizeOptions(value)
+  }
+  return { questionId, optionSets }
 }
 
 /** 调查题目不计分、不保存正确答案；丢弃测验里的计分字段。 */
@@ -72,19 +117,64 @@ export function normalizeSurveyQuestions(raw: unknown): SurveyQuestion[] {
       id,
       type,
       text: clip(row.text, SURVEY_TEXT_MAX),
+      required: row.required !== false,
     }
-    if (type === 'choice') question.options = normalizeOptions(row.options)
+    if (needsOptions(type)) question.options = normalizeOptions(row.options)
+    if (type === 'multi') question.maxSelect = row.maxSelect === 3 ? 3 : 2
+    const showIf = normalizeShowIf(row.showIf)
+    const jumpIf = normalizeJumpIf(row.jumpIf)
+    const linkedFrom = normalizeLinkedFrom(row.linkedFrom)
+    if (showIf) question.showIf = showIf
+    if (jumpIf) question.jumpIf = jumpIf
+    if (linkedFrom) question.linkedFrom = linkedFrom
     return question
   })
 }
 
+function questionIndexById(questions: SurveyQuestion[], id: string) {
+  return questions.findIndex((item) => item.id === id)
+}
+
 export function validateSurveyQuestions(questions: SurveyQuestion[]) {
-  for (const question of questions) {
+  for (const [index, question] of questions.entries()) {
     if (!question.text) throw new Error('请填写每一道题目')
-    if (question.type === 'choice') {
+    if (needsOptions(question.type)) {
       const options = question.options ?? []
       if (options.length < SURVEY_OPTION_MIN || options.some((opt) => !opt)) {
-        throw new Error('单选题至少需要两个选项')
+        throw new Error('请为选择题、排序题和量表题填写至少两个选项')
+      }
+    }
+    if (question.type === 'multi' && question.maxSelect !== 2 && question.maxSelect !== 3) {
+      throw new Error('多选题最多只能选 2 项或 3 项')
+    }
+    if (question.showIf) {
+      const sourceIndex = questionIndexById(questions, question.showIf.questionId)
+      if (sourceIndex < 0 || sourceIndex >= index) throw new Error('显示条件必须引用前面的题目')
+      const source = questions[sourceIndex]
+      if (source.type === 'fill' || source.type === 'order') {
+        throw new Error('显示条件只能根据单选、多选或量表题')
+      }
+      if (question.showIf.optionIndex >= (source.options?.length ?? 0)) {
+        throw new Error('显示条件的选项无效')
+      }
+    }
+    if (question.jumpIf) {
+      if (question.type === 'fill' || question.type === 'order') {
+        throw new Error('跳题只能设在单选、多选或量表题上')
+      }
+      if (question.jumpIf.optionIndex >= (question.options?.length ?? 0)) {
+        throw new Error('跳题选项无效')
+      }
+      const targetIndex = questionIndexById(questions, question.jumpIf.targetQuestionId)
+      if (targetIndex <= index) throw new Error('跳题目标必须是后面的题目')
+    }
+    if (question.linkedFrom) {
+      if (!needsOptions(question.type)) throw new Error('关联选项只能用在带选项的题目上')
+      const sourceIndex = questionIndexById(questions, question.linkedFrom.questionId)
+      if (sourceIndex < 0 || sourceIndex >= index) throw new Error('关联题必须引用前面的题目')
+      const source = questions[sourceIndex]
+      if (source.type === 'fill' || source.type === 'order') {
+        throw new Error('关联题只能根据单选、多选或量表题')
       }
     }
   }

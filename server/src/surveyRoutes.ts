@@ -1,6 +1,6 @@
 import { Router } from 'express'
 import { authMiddleware, type AuthUser } from './auth.js'
-import { surveyDb, validateSurveyQuestions } from './surveyDb.js'
+import { normalizeSurveyQuestions, surveyDb, validateSurveyQuestions } from './surveyDb.js'
 
 type AuthedRequest = Parameters<typeof authMiddleware>[0] & { user?: AuthUser }
 
@@ -40,20 +40,8 @@ surveyRouter.put('/:id', (req, res) => {
     const user = (req as AuthedRequest).user!
     const title = String(req.body?.title ?? '').trim()
     if (!title) throw new Error('请填写调查文件标题')
-    const questions = req.body?.questions ?? []
-    validateSurveyQuestions(
-      Array.isArray(questions)
-        ? questions.map((item) => {
-            const row = item && typeof item === 'object' ? (item as Record<string, unknown>) : {}
-            return {
-              id: typeof row.id === 'string' ? row.id : '',
-              type: row.type === 'fill' ? 'fill' : 'choice',
-              text: String(row.text ?? '').trim(),
-              options: Array.isArray(row.options) ? row.options.map((opt) => String(opt ?? '').trim()) : undefined,
-            }
-          })
-        : [],
-    )
+    const questions = normalizeSurveyQuestions(req.body?.questions ?? [])
+    validateSurveyQuestions(questions)
     const survey = surveyDb.updateSurvey(req.params.id, user.id, title, questions)
     if (!survey) {
       res.status(404).json({ error: '调查文件不存在' })
