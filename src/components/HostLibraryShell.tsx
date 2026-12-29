@@ -4,7 +4,7 @@ import { useAuth } from '../context/AuthContext'
 import { useUiLanguage } from '../context/UiLanguageContext'
 import { Logo } from './ui'
 
-type Library = 'quiz' | 'draw'
+type Library = 'quiz' | 'draw' | 'survey'
 
 type Props = {
   library: Library
@@ -96,7 +96,7 @@ export function HostLibraryShell({
             className={collapsed ? 'md:mx-auto' : 'ml-auto'}
           />
         </div>
-        <nav className="flex gap-2 md:flex-col" aria-label={t('dash.libraryNav')}>
+        <nav className="flex flex-wrap gap-2 md:flex-col" aria-label={t('dash.libraryNav')}>
           <Link
             to="/host"
             className={itemClass(library === 'quiz')}
@@ -114,6 +114,15 @@ export function HostLibraryShell({
           >
             <span aria-hidden>🎲</span>
             <span className={collapsed ? 'md:hidden' : ''}>{t('dash.drawLib')}</span>
+          </Link>
+          <Link
+            to="/host/survey"
+            className={itemClass(library === 'survey')}
+            aria-current={library === 'survey' ? 'page' : undefined}
+            title={collapsed ? t('dash.surveyLib') : undefined}
+          >
+            <span aria-hidden>📋</span>
+            <span className={collapsed ? 'md:hidden' : ''}>{t('dash.surveyLib')}</span>
           </Link>
         </nav>
         <div className={`mt-4 hidden md:mt-auto ${collapsed ? 'md:hidden' : 'md:block'}`}>
