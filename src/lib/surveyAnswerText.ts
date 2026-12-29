@@ -6,6 +6,7 @@ export function formatSurveyAnswer(
   answer: SurveyAnswer | undefined,
   answers: Record<string, SurveyAnswer>,
   emptyLabel: string,
+  joiners: { multi: string; order: string } = { multi: '、', order: '；' },
 ) {
   if (!answer) return emptyLabel
   const options = optionsForQuestion(question, answers)
@@ -13,11 +14,11 @@ export function formatSurveyAnswer(
   if (answer.kind === 'index') return options[answer.value] || emptyLabel
   if (answer.kind === 'indexes') {
     const labels = answer.value.map((idx) => options[idx]).filter(Boolean)
-    return labels.length ? labels.join('、') : emptyLabel
+    return labels.length ? labels.join(joiners.multi) : emptyLabel
   }
   if (answer.kind === 'order') {
     const labels = answer.value.map((idx) => options[idx]).filter(Boolean)
-    return labels.length ? labels.map((label, i) => `${i + 1}. ${label}`).join('；') : emptyLabel
+    return labels.length ? labels.map((label, i) => `${i + 1}. ${label}`).join(joiners.order) : emptyLabel
   }
   return emptyLabel
 }

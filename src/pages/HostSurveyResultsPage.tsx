@@ -1,22 +1,27 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { Logo } from '../components/ui'
 import { useAuth } from '../context/AuthContext'
 import { useUiLanguage } from '../context/UiLanguageContext'
 import { api } from '../lib/api'
 import { formatSurveyAnswer } from '../lib/surveyAnswerText'
+import { useSurveyMessage } from '../lib/surveyErrors'
 import { hydrateQuestions, type RemoteSurvey, type SurveyResponseRecord } from '../lib/survey'
+import { surveyAnswerJoiners, uiLocale } from '../lib/uiLocale'
 
 export default function HostSurveyResultsPage() {
   const { id } = useParams()
   const navigate = useNavigate()
   const { user, loading: authLoading } = useAuth()
-  const { t } = useUiLanguage()
+  const { t, lang } = useUiLanguage()
+  const tRef = useRef(t)
   const [survey, setSurvey] = useState<RemoteSurvey | null>(null)
   const [responses, setResponses] = useState<SurveyResponseRecord[]>([])
-  const [error, setError] = useState('')
+  const { text: error, setFromError } = useSurveyMessage()
 
-  const scaleLabels = [t('survey.scale1'), t('survey.scale2'), t('survey.scale3'), t('survey.scale4'), t('survey.scale5')]
+  useEffect(() => {
+    tRef.current = t
+  }, [t])
 
   useEffect(() => {
     if (authLoading) return
@@ -27,11 +32,20 @@ export default function HostSurveyResultsPage() {
     if (!id) return
     Promise.all([api.getSurvey(user.token, id), api.listSurveyResponses(user.token, id)])
       .then(([item, rows]) => {
-        setSurvey({ ...item, questions: hydrateQuestions(item.questions, scaleLabels) })
+        setSurvey({
+          ...item,
+          questions: hydrateQuestions(item.questions, [
+            tRef.current('survey.scale1'),
+            tRef.current('survey.scale2'),
+            tRef.current('survey.scale3'),
+            tRef.current('survey.scale4'),
+            tRef.current('survey.scale5'),
+          ]),
+        })
         setResponses(rows)
       })
-      .catch((e) => setError(e instanceof Error ? e.message : t('common.loadFailed')))
-  }, [user, authLoading, navigate, id, t])
+      .catch((e) => setFromError(e, 'common.loadFailed'))
+  }, [user, authLoading, navigate, id, setFromError])
 
   if (authLoading || !user || (!survey && !error)) {
     return (
@@ -66,7 +80,11 @@ export default function HostSurveyResultsPage() {
         <div>
           <h1 className="font-display text-3xl font-black text-white">{t('survey.resultsTitle')}</h1>
           <p className="mt-1 text-sm text-white/70">{survey.title}</p>
-          <p className="text-sm text-white/70">{t('survey.resultsCount', { n: responses.length })}</p>
+          <p className="text-sm text-white/70">
+            {responses.length === 1
+              ? t('survey.resultsCountOne')
+              : t('survey.resultsCount', { n: responses.length })}
+          </p>
         </div>
 
         {responses.length === 0 ? (
@@ -78,7 +96,7 @@ export default function HostSurveyResultsPage() {
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h2 className="font-black">{t('survey.responseN', { n: responses.length - index })}</h2>
                   <span className="text-xs font-bold text-kahoot-purple/60">
-                    {new Date(row.submittedAt).toLocaleString()}
+                    {new Date(row.submittedAt).toLocaleString(uiLocale(lang))}
                   </span>
                 </div>
                 <dl className="space-y-2">
@@ -93,6 +111,7 @@ export default function HostSurveyResultsPage() {
                           row.answers[question.id],
                           row.answers,
                           t('survey.unanswered'),
+                          surveyAnswerJoiners(lang),
                         )}
                       </dd>
                     </div>
