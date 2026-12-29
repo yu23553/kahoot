@@ -6,14 +6,11 @@ import { useAuth } from '../context/AuthContext'
 import { useUiLanguage } from '../context/UiLanguageContext'
 import { api } from '../lib/api'
 import {
-  beginCreateSurvey,
   emptyChoiceQuestion,
   emptyQuestion,
   hydrateQuestions,
   NEW_SURVEY_ID,
-  peekCreatedSurvey,
   questionNeedsOptions,
-  releasePendingSurveyCreate,
   SURVEY_TYPES,
   type RemoteSurvey,
   type SurveyQuestion,
@@ -69,7 +66,6 @@ export default function HostSurveyEditPage() {
   const [saving, setSaving] = useState(false)
   const [saveResult, setSaveResult] = useState<'success' | 'failure' | null>(null)
   const createdIdRef = useRef<string | null>(null)
-  const createPromiseRef = useRef<Promise<RemoteSurvey> | null>(null)
 
   useEffect(() => {
     if (authLoading) return
@@ -80,51 +76,19 @@ export default function HostSurveyEditPage() {
     if (!id) return
 
     if (id === NEW_SURVEY_ID) {
-      const already = peekCreatedSurvey()
-      if (already) {
-        createdIdRef.current = already.id
-        setSurvey(already)
-        navigate(`/host/survey/${already.id}`, { replace: true })
+      if (createdIdRef.current) {
+        navigate(`/host/survey/${createdIdRef.current}`, { replace: true })
         return
       }
+      const draft = emptyDraft(user.id, t('survey.defaultTitle'))
+      setSurvey(draft)
+      setTitle(draft.title)
+      setQuestions(draft.questions)
       setError('')
-      const pending = beginCreateSurvey(() =>
-        api.createSurvey(user.token, {
-          title: t('survey.defaultTitle'),
-          questions: starterQuestions(),
-        }),
-      )
-      createPromiseRef.current = pending
-      let alive = true
-      void pending
-        .then((item) => {
-          if (!alive) return
-          createdIdRef.current = item.id
-          setSurvey(item)
-          navigate(`/host/survey/${item.id}`, { replace: true })
-        })
-        .catch((e) => {
-          if (!alive) return
-          createPromiseRef.current = null
-          releasePendingSurveyCreate()
-          setError(e instanceof Error ? e.message : t('survey.createFailed'))
-        })
-      return () => {
-        alive = false
-      }
-    }
-
-    const created = peekCreatedSurvey()
-    if (createdIdRef.current === id || created?.id === id) {
-      createdIdRef.current = id
-      if (created) {
-        setSurvey(created)
-        setTitle(created.title)
-        setQuestions(hydrateQuestions(created.questions, labels))
-      }
-      releasePendingSurveyCreate()
       return
     }
+
+    if (createdIdRef.current === id) return
 
     api
       .getSurvey(user.token, id)
@@ -178,25 +142,7 @@ export default function HostSurveyEditPage() {
     setError('')
     setSaveResult(null)
     try {
-      let targetId = createdIdRef.current || (id === NEW_SURVEY_ID ? '' : id)
-      if (!targetId) {
-        const pending =
-          createPromiseRef.current ||
-          beginCreateSurvey(() =>
-            api.createSurvey(user.token, {
-              title: t('survey.defaultTitle'),
-              questions: starterQuestions(),
-            }),
-          )
-        createPromiseRef.current = pending
-        const created = await pending
-        createdIdRef.current = created.id
-        targetId = created.id
-        setSurvey(created)
-        navigate(`/host/survey/${created.id}`, { replace: true })
-        releasePendingSurveyCreate()
-      }
-      const saved = await api.updateSurvey(user.token, targetId, {
+      const payload = {
         title: title.trim(),
         questions: questions.map((question) => {
           if (!question.linkedFrom) return question
@@ -206,7 +152,15 @@ export default function HostSurveyEditPage() {
           }
           return { ...question, linkedFrom: { ...question.linkedFrom, optionSets } }
         }),
-      })
+      }
+      const targetId = createdIdRef.current || (id === NEW_SURVEY_ID ? '' : id)
+      const saved = targetId
+        ? await api.updateSurvey(user.token, targetId, payload)
+        : await api.createSurvey(user.token, payload)
+      if (!targetId) {
+        createdIdRef.current = saved.id
+        navigate(`/host/survey/${saved.id}`, { replace: true })
+      }
       setSurvey(saved)
       setTitle(saved.title)
       setQuestions(hydrateQuestions(saved.questions, labels))

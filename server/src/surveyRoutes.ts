@@ -28,7 +28,9 @@ surveyRouter.post('/', (req, res) => {
     const user = (req as AuthedRequest).user!
     const title = String(req.body?.title ?? '').trim()
     if (!title) throw new Error('请填写调查文件标题')
-    const survey = surveyDb.createSurvey(user.id, title, req.body?.questions ?? [])
+    const questions = normalizeSurveyQuestions(req.body?.questions ?? [])
+    validateSurveyQuestions(questions)
+    const survey = surveyDb.createSurvey(user.id, title, questions)
     res.status(201).json(survey)
   } catch (e) {
     res.status(400).json({ error: e instanceof Error ? e.message : '保存失败' })

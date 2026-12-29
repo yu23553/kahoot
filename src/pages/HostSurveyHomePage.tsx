@@ -4,11 +4,7 @@ import { HostLibraryShell } from '../components/HostLibraryShell'
 import { useAuth } from '../context/AuthContext'
 import { useUiLanguage } from '../context/UiLanguageContext'
 import { api } from '../lib/api'
-import {
-  NEW_SURVEY_ID,
-  releasePendingSurveyCreate,
-  type RemoteSurvey,
-} from '../lib/survey'
+import { NEW_SURVEY_ID, type RemoteSurvey } from '../lib/survey'
 
 export default function HostSurveyHomePage() {
   const navigate = useNavigate()
@@ -30,7 +26,6 @@ export default function HostSurveyHomePage() {
   }, [user, authLoading, navigate, t])
 
   const createSurvey = () => {
-    releasePendingSurveyCreate()
     navigate(`/host/survey/${NEW_SURVEY_ID}`)
   }
 

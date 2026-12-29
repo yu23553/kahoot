@@ -45,34 +45,6 @@ export type SurveyAnswer =
 export const NEW_SURVEY_ID = 'new'
 export const SURVEY_TYPES: SurveyQuestionType[] = ['choice', 'multi', 'fill', 'order', 'scale']
 
-type PendingSurveyCreate = {
-  promise: Promise<RemoteSurvey>
-  result?: RemoteSurvey
-}
-
-let pendingSurveyCreate: PendingSurveyCreate | null = null
-
-export function beginCreateSurvey(create: () => Promise<RemoteSurvey>): Promise<RemoteSurvey> {
-  if (!pendingSurveyCreate) {
-    const slot: PendingSurveyCreate = {
-      promise: create().then((item) => {
-        if (pendingSurveyCreate === slot) slot.result = item
-        return item
-      }),
-    }
-    pendingSurveyCreate = slot
-  }
-  return pendingSurveyCreate.promise
-}
-
-export function peekCreatedSurvey() {
-  return pendingSurveyCreate?.result ?? null
-}
-
-export function releasePendingSurveyCreate() {
-  pendingSurveyCreate = null
-}
-
 export function questionNeedsOptions(type: SurveyQuestionType) {
   return type !== 'fill'
 }
