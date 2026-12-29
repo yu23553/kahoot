@@ -86,7 +86,7 @@ export function HostLibraryShell({
           collapsed ? 'md:w-16 md:px-2' : 'md:w-60 md:px-4'
         }`}
       >
-        <div className="mb-4 flex items-center justify-between gap-2 pr-24 md:mb-8 md:pr-0">
+        <div className="mb-4 flex items-center justify-between gap-2 pr-32 sm:pr-36 md:mb-8 md:pr-0">
           <div className={`shrink-0 ${collapsed ? 'md:hidden' : ''}`}>
             <Logo size="sm" />
           </div>
@@ -141,16 +141,16 @@ export function HostLibraryShell({
       </aside>
 
       <div className="min-w-0 flex-1 px-4 py-5 sm:py-8">
-        <div className="mb-6 flex flex-wrap items-start justify-between gap-3 pr-24 sm:pr-28">
-          <div className="min-w-0">
+        <div className="mb-6 space-y-4">
+          <div className="min-w-0 pr-32 sm:pr-36">
             <h1 className="font-display text-3xl font-black text-white">{title}</h1>
-            <p className="text-white/70">{subtitle}</p>
+            <p className="max-w-3xl text-white/70">{subtitle}</p>
           </div>
           <button
             type="button"
             disabled={createDisabled}
             onClick={onCreate}
-            className="rounded-xl bg-kahoot-magenta px-4 py-3 font-black text-white hover:brightness-110 disabled:opacity-60"
+            className="w-full max-w-md rounded-xl bg-kahoot-magenta px-4 py-3 font-black text-white hover:brightness-110 disabled:opacity-60 sm:w-auto"
           >
             {createLabel}
           </button>
