@@ -122,9 +122,8 @@ export function Logo({ size = 'md' }: { size?: 'sm' | 'md' | 'lg' }) {
   const text = size === 'lg' ? 'text-5xl sm:text-6xl' : size === 'sm' ? 'text-2xl' : 'text-3xl'
   return (
     <div className={`font-display font-black tracking-tight ${text}`}>
-      <span className="text-white">Kaho</span>
-      <span className="text-kahoot-magenta">ot</span>
-      <span className="ml-1 text-sm font-bold text-white/60">Mock</span>
+      <span className="text-white">Nu</span>
+      <span className="text-kahoot-magenta">vio</span>
     </div>
   )
 }
