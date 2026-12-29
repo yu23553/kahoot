@@ -111,6 +111,9 @@ const zh: Dict = {
   'lobby.lockBusy': '处理中…',
   'lobby.lockFailed': '改锁定失败',
   'lobby.lockedBadge': '已锁定 · 新玩家无法加入',
+  'roster.expand': '展开全部（{n}）',
+  'roster.collapse': '收起名单',
+  'roster.previewHint': '已显示 {shown} / {total} 人',
 
   'invite.cloudHint': '任意网络（WiFi 或流量）扫同一二维码，或输入 PIN 即可加入',
   'invite.lanOnlyHint': '同一 WiFi 扫码或输入 PIN；公网访问请先运行 npm run tunnel',
@@ -475,6 +478,9 @@ const en: Dict = {
   'lobby.lockBusy': 'Working…',
   'lobby.lockFailed': 'Failed to change lock',
   'lobby.lockedBadge': 'Locked · new players cannot join',
+  'roster.expand': 'Show all ({n})',
+  'roster.collapse': 'Collapse list',
+  'roster.previewHint': 'Showing {shown} of {total}',
 
   'invite.cloudHint': 'Join from any network (Wi‑Fi or cellular) with the same QR or PIN',
   'invite.lanOnlyHint': 'Same Wi‑Fi: scan or enter PIN. For public access run npm run tunnel first',
@@ -839,6 +845,9 @@ const th: Dict = {
   'lobby.lockBusy': 'กำลังดำเนินการ…',
   'lobby.lockFailed': 'เปลี่ยนสถานะล็อกไม่สำเร็จ',
   'lobby.lockedBadge': 'ล็อกแล้ว · ผู้เล่นใหม่เข้าไม่ได้',
+  'roster.expand': 'แสดงทั้งหมด ({n})',
+  'roster.collapse': 'ย่อรายชื่อ',
+  'roster.previewHint': 'แสดง {shown} จาก {total} คน',
 
   'invite.cloudHint': 'เข้าร่วมได้จากทุกเครือข่าย (Wi‑Fi หรือเน็ตมือถือ) ด้วย QR หรือ PIN เดียวกัน',
   'invite.lanOnlyHint': 'Wi‑Fi เดียวกัน: สแกนหรือใส่ PIN หากต้องการเข้าจากเน็ตสาธารณะ ให้รัน npm run tunnel ก่อน',
@@ -1203,6 +1212,9 @@ const id: Dict = {
   'lobby.lockBusy': 'Memproses…',
   'lobby.lockFailed': 'Gagal mengubah kunci',
   'lobby.lockedBadge': 'Terkunci · pemain baru tidak bisa masuk',
+  'roster.expand': 'Tampilkan semua ({n})',
+  'roster.collapse': 'Ciutkan daftar',
+  'roster.previewHint': 'Menampilkan {shown} dari {total}',
 
   'invite.cloudHint': 'Gabung dari jaringan apa pun (Wi‑Fi atau seluler) dengan QR atau PIN yang sama',
   'invite.lanOnlyHint': 'Wi‑Fi sama: pindai atau masukkan PIN. Untuk akses publik jalankan npm run tunnel dulu',
@@ -1568,6 +1580,9 @@ const uz: Dict = {
   "lobby.lockBusy": "Bajarilmoqda…",
   "lobby.lockFailed": "Qulf holatini o'zgartirib bo'lmadi",
   "lobby.lockedBadge": "Qulflangan · yangi o'yinchilar kira olmaydi",
+  "roster.expand": "Hammasini ko'rsatish ({n})",
+  "roster.collapse": "Ro'yxatni yig'ish",
+  "roster.previewHint": "{total} tadan {shown} tasi ko'rsatilmoqda",
 
   "invite.cloudHint": "Istalgan tarmoqdan (Wi‑Fi yoki mobil internet) bir xil QR yoki PIN bilan qo'shiling",
   "invite.lanOnlyHint": "Bir xil Wi‑Fi: skanerlang yoki PIN kiriting. Ommaviy kirish uchun avval npm run tunnel ni ishga tushiring",
@@ -1932,6 +1947,9 @@ const lo: Dict = {
   'lobby.lockBusy': 'ກຳລັງດຳເນີນການ…',
   'lobby.lockFailed': 'ປ່ຽນສະຖານະລັອກບໍ່ສຳເລັດ',
   'lobby.lockedBadge': 'ລັອກແລ້ວ · ຜູ້ຫຼິ້ນໃໝ່ເຂົ້າບໍ່ໄດ້',
+  'roster.expand': 'ສະແດງທັງໝົດ ({n})',
+  'roster.collapse': 'ຫຍໍ້ລາຍຊື່',
+  'roster.previewHint': 'ສະແດງ {shown} ຈາກ {total} ຄົນ',
 
   'invite.cloudHint': 'ເຂົ້າຮ່ວມໄດ້ຈາກທຸກເຄືອຂ່າຍ (Wi‑Fi ຫຼື ເນັດມືຖື) ດ້ວຍ QR ຫຼື PIN ດຽວກັນ',
   'invite.lanOnlyHint': 'Wi‑Fi ດຽວກັນ: ສະແກນ ຫຼື ໃສ່ PIN. ຖ້າຕ້ອງການເຂົ້າຈາກເນັດສາທາລະນະ ໃຫ້ຮັນ npm run tunnel ກ່ອນ',

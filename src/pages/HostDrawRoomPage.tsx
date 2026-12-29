@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
+import { CollapsibleRoster } from '../components/CollapsibleRoster'
 import { DrawInvite } from '../components/DrawInvite'
 import { DrawWinnerReveal } from '../components/DrawWinnerReveal'
 import { FullscreenToggle } from '../components/FullscreenToggle'
@@ -313,40 +314,6 @@ export default function HostDrawRoomPage() {
           <DrawWinnerReveal name={snapshot.winner.name} />
         )}
 
-        <section className="rounded-2xl bg-white/10 p-4 backdrop-blur sm:p-6">
-          <h2 className="mb-4 text-lg font-black text-white">
-            {t('draw.joinedNames', { n: snapshot?.names.length ?? 0 })}
-          </h2>
-          {!snapshot || snapshot.names.length === 0 ? (
-            <p className="py-8 text-center text-white/60">{t('draw.waitingJoin')}</p>
-          ) : (
-            <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
-              {snapshot.names.map((item) => (
-                <li
-                  key={item.id}
-                  className={`flex items-center gap-2 rounded-xl px-3 py-3 font-bold ${
-                    snapshot.winner?.id === item.id
-                      ? 'bg-white text-kahoot-purple'
-                      : 'bg-white/15 text-white'
-                  }`}
-                >
-                  <span className="min-w-0 flex-1 truncate">{item.name}</span>
-                  {canKick && (
-                    <button
-                      type="button"
-                      onClick={() => void onKick(item.id)}
-                      disabled={busyId === item.id || actionsDisabled}
-                      className="shrink-0 rounded-lg bg-answer-red/90 px-2 py-1 text-xs font-bold text-white hover:brightness-110 disabled:opacity-50"
-                    >
-                      {busyId === item.id ? '…' : t('draw.kick')}
-                    </button>
-                  )}
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-
         {error && <p className="text-center font-bold text-red-200">{error}</p>}
 
         <div className="mx-auto flex w-full max-w-md flex-col gap-3">
@@ -401,6 +368,39 @@ export default function HostDrawRoomPage() {
             </button>
           )}
         </div>
+
+        <section className="rounded-2xl bg-white/10 p-4 backdrop-blur sm:p-6">
+          <h2 className="mb-4 text-lg font-black text-white">
+            {t('draw.joinedNames', { n: snapshot?.names.length ?? 0 })}
+          </h2>
+          <CollapsibleRoster
+            items={snapshot?.names ?? []}
+            empty={<p className="py-8 text-center text-white/60">{t('draw.waitingJoin')}</p>}
+            listClassName="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4"
+            renderItem={(item) => (
+              <li
+                key={item.id}
+                className={`flex items-center gap-2 rounded-xl px-3 py-3 font-bold ${
+                  snapshot?.winner?.id === item.id
+                    ? 'bg-white text-kahoot-purple'
+                    : 'bg-white/15 text-white'
+                }`}
+              >
+                <span className="min-w-0 flex-1 truncate">{item.name}</span>
+                {canKick && (
+                  <button
+                    type="button"
+                    onClick={() => void onKick(item.id)}
+                    disabled={busyId === item.id || actionsDisabled}
+                    className="shrink-0 rounded-lg bg-answer-red/90 px-2 py-1 text-xs font-bold text-white hover:brightness-110 disabled:opacity-50"
+                  >
+                    {busyId === item.id ? '…' : t('draw.kick')}
+                  </button>
+                )}
+              </li>
+            )}
+          />
+        </section>
       </div>
     </div>
   )
