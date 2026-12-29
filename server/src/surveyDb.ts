@@ -11,12 +11,15 @@ import {
   SURVEY_TITLE_MAX,
   SURVEY_TYPES,
   type Survey,
+  type SurveyAnswer,
   type SurveyJumpIf,
   type SurveyLinkedFrom,
   type SurveyQuestion,
   type SurveyQuestionType,
+  type SurveyResponse,
   type SurveyShowIf,
 } from './surveyTypes.js'
+import { normalizeSurveyAnswers } from './surveyLogic.js'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const DATA_DIR = join(__dirname, '..', 'data')
@@ -25,10 +28,11 @@ const SURVEY_FILE = join(DATA_DIR, 'survey.json')
 
 type SurveyDbShape = {
   surveys: Survey[]
+  responses: SurveyResponse[]
 }
 
 function emptySurveyDb(): SurveyDbShape {
-  return { surveys: [] }
+  return { surveys: [], responses: [] }
 }
 
 function ensureSurveyDb(): SurveyDbShape {
@@ -39,7 +43,10 @@ function ensureSurveyDb(): SurveyDbShape {
     return db
   }
   const parsed = JSON.parse(readFileSync(SURVEY_FILE, 'utf-8')) as Partial<SurveyDbShape>
-  return { surveys: Array.isArray(parsed.surveys) ? parsed.surveys : [] }
+  return {
+    surveys: Array.isArray(parsed.surveys) ? parsed.surveys : [],
+    responses: Array.isArray(parsed.responses) ? parsed.responses : [],
+  }
 }
 
 function save(db: SurveyDbShape) {
@@ -221,7 +228,47 @@ export const surveyDb = {
     const data = ensureSurveyDb()
     const before = data.surveys.length
     data.surveys = data.surveys.filter((item) => !(item.id === id && item.ownerId === ownerId))
+    if (data.surveys.length === before) return false
+    data.responses = data.responses.filter((item) => !(item.surveyId === id && item.ownerId === ownerId))
     save(data)
-    return data.surveys.length < before
+    return true
+  },
+  getPublicSurvey(id: string) {
+    const survey = ensureSurveyDb().surveys.find((item) => item.id === id)
+    if (!survey) return null
+    return {
+      id: survey.id,
+      title: survey.title,
+      questions: survey.questions,
+    }
+  },
+  submitResponse(surveyId: string, rawAnswers: unknown): SurveyResponse {
+    const data = ensureSurveyDb()
+    const survey = data.surveys.find((item) => item.id === surveyId)
+    if (!survey) throw new Error('调查文件不存在')
+    const answers: Record<string, SurveyAnswer> = normalizeSurveyAnswers(survey.questions, rawAnswers)
+    const response: SurveyResponse = {
+      id: uuid(),
+      surveyId: survey.id,
+      ownerId: survey.ownerId,
+      answers,
+      submittedAt: Date.now(),
+    }
+    data.responses.push(response)
+    save(data)
+    return response
+  },
+  listResponses(surveyId: string, ownerId: string) {
+    const survey = ensureSurveyDb().surveys.find((item) => item.id === surveyId)
+    if (!survey || survey.ownerId !== ownerId) return null
+    return ensureSurveyDb()
+      .responses.filter((item) => item.surveyId === surveyId && item.ownerId === ownerId)
+      .sort((a, b) => b.submittedAt - a.submittedAt)
+      .map((item) => ({
+        id: item.id,
+        surveyId: item.surveyId,
+        answers: item.answers,
+        submittedAt: item.submittedAt,
+      }))
   },
 }

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { CollapsibleRoster } from '../components/CollapsibleRoster'
 import { HostCloseControl } from '../components/HostCloseControl'
 import { HostRoomAuthGate } from '../components/HostRoomAuthGate'
 import { JoinInvite } from '../components/JoinInvite'
@@ -109,40 +110,6 @@ export default function HostLobbyPage() {
           <JoinInvite pin={pin} />
         </section>
 
-        <section className="rounded-2xl bg-white/10 p-4 backdrop-blur sm:p-6">
-          <h2 className="mb-4 text-lg font-black text-white">
-            {t('lobby.players', { n: players.length })}
-          </h2>
-          {players.length === 0 ? (
-            <p className="py-10 text-center text-white/60">{t('lobby.empty')}</p>
-          ) : (
-            <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
-              {players.map((p) => (
-                <li
-                  key={p.id}
-                  className="animate-pop-in flex items-center gap-2 rounded-xl bg-white/15 px-3 py-3"
-                >
-                  <span
-                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-black text-white"
-                    style={{ background: p.avatarColor }}
-                  >
-                    {p.nickname.slice(0, 1)}
-                  </span>
-                  <div className="min-w-0 flex-1 truncate font-bold text-white">{p.nickname}</div>
-                  <button
-                    type="button"
-                    onClick={() => void onKick(p.id)}
-                    disabled={busyId === p.id}
-                    className="shrink-0 rounded-lg bg-answer-red/90 px-2 py-1 text-xs font-bold text-white hover:brightness-110 disabled:opacity-50"
-                  >
-                    {busyId === p.id ? '…' : t('lobby.kick')}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-
         {error && <p className="text-center font-bold text-red-200">{error}</p>}
 
         <button
@@ -153,6 +120,39 @@ export default function HostLobbyPage() {
         >
           {starting ? t('lobby.starting') : t('lobby.start')}
         </button>
+
+        <section className="rounded-2xl bg-white/10 p-4 backdrop-blur sm:p-6">
+          <h2 className="mb-4 text-lg font-black text-white">
+            {t('lobby.players', { n: players.length })}
+          </h2>
+          <CollapsibleRoster
+            items={players}
+            empty={<p className="py-10 text-center text-white/60">{t('lobby.empty')}</p>}
+            listClassName="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4"
+            renderItem={(p) => (
+              <li
+                key={p.id}
+                className="animate-pop-in flex items-center gap-2 rounded-xl bg-white/15 px-3 py-3"
+              >
+                <span
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-black text-white"
+                  style={{ background: p.avatarColor }}
+                >
+                  {p.nickname.slice(0, 1)}
+                </span>
+                <div className="min-w-0 flex-1 truncate font-bold text-white">{p.nickname}</div>
+                <button
+                  type="button"
+                  onClick={() => void onKick(p.id)}
+                  disabled={busyId === p.id}
+                  className="shrink-0 rounded-lg bg-answer-red/90 px-2 py-1 text-xs font-bold text-white hover:brightness-110 disabled:opacity-50"
+                >
+                  {busyId === p.id ? '…' : t('lobby.kick')}
+                </button>
+              </li>
+            )}
+          />
+        </section>
       </div>
     </div>
     </HostRoomAuthGate>

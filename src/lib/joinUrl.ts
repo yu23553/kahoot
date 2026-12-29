@@ -29,6 +29,11 @@ export function buildDrawJoinUrl(origin: string, code: string) {
   return `${base}/draw/${code}`
 }
 
+export function buildSurveyFillUrl(origin: string, surveyId: string) {
+  const base = origin.replace(/\/$/, '')
+  return `${base}/survey/${surveyId}`
+}
+
 /**
  * 自动模式：优先局域网（同一 WiFi 最稳）；
  * 公网隧道需手动选「公网隧道」，避免隧道挂掉后二维码仍指向失效地址。
