@@ -1,6 +1,7 @@
 import type { Question, QuizLanguage } from '../types'
 import { getApiBase } from './config'
 import type { RemoteDrawList } from './draw'
+import type { RemoteSurvey, SurveyQuestion } from './survey'
 
 export type AuthSession = {
   id: string
@@ -118,5 +119,28 @@ export const api = {
   },
   deleteDrawList(token: string, id: string) {
     return request<{ ok: boolean }>(`/draw-lists/${id}`, { method: 'DELETE' }, token)
+  },
+  listSurveys(token: string) {
+    return request<RemoteSurvey[]>('/surveys', {}, token)
+  },
+  getSurvey(token: string, id: string) {
+    return request<RemoteSurvey>(`/surveys/${id}`, {}, token)
+  },
+  createSurvey(token: string, payload: { title: string; questions?: SurveyQuestion[] }) {
+    return request<RemoteSurvey>(
+      '/surveys',
+      { method: 'POST', body: JSON.stringify(payload) },
+      token,
+    )
+  },
+  updateSurvey(token: string, id: string, payload: { title: string; questions: SurveyQuestion[] }) {
+    return request<RemoteSurvey>(
+      `/surveys/${id}`,
+      { method: 'PUT', body: JSON.stringify(payload) },
+      token,
+    )
+  },
+  deleteSurvey(token: string, id: string) {
+    return request<{ ok: boolean }>(`/surveys/${id}`, { method: 'DELETE' }, token)
   },
 }

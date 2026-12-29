@@ -1,0 +1,105 @@
+import { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { HostLibraryShell } from '../components/HostLibraryShell'
+import { useAuth } from '../context/AuthContext'
+import { useUiLanguage } from '../context/UiLanguageContext'
+import { api } from '../lib/api'
+import {
+  NEW_SURVEY_ID,
+  releasePendingSurveyCreate,
+  type RemoteSurvey,
+} from '../lib/survey'
+
+export default function HostSurveyHomePage() {
+  const navigate = useNavigate()
+  const { user, loading: authLoading } = useAuth()
+  const { t } = useUiLanguage()
+  const [surveys, setSurveys] = useState<RemoteSurvey[]>([])
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    if (authLoading) return
+    if (!user) {
+      navigate('/host/login', { replace: true })
+      return
+    }
+    api
+      .listSurveys(user.token)
+      .then(setSurveys)
+      .catch((e) => setError(e instanceof Error ? e.message : t('common.loadFailed')))
+  }, [user, authLoading, navigate, t])
+
+  const createSurvey = () => {
+    releasePendingSurveyCreate()
+    navigate(`/host/survey/${NEW_SURVEY_ID}`)
+  }
+
+  const removeSurvey = async (id: string) => {
+    if (!user || !confirm(t('survey.confirmDelete'))) return
+    await api.deleteSurvey(user.token, id)
+    setSurveys((prev) => prev.filter((item) => item.id !== id))
+  }
+
+  if (authLoading || !user) {
+    return (
+      <div className="bg-kahoot-gradient flex min-h-dvh items-center justify-center text-white">
+        {t('common.loading')}
+      </div>
+    )
+  }
+
+  return (
+    <HostLibraryShell
+      library="survey"
+      title={t('survey.homeTitle')}
+      subtitle={t('survey.homeSubtitle')}
+      createLabel={t('dash.createSurvey')}
+      onCreate={createSurvey}
+    >
+      {error && <p className="mb-4 font-bold text-red-200">{error}</p>}
+
+      {surveys.length === 0 ? (
+        <div className="rounded-2xl bg-white/10 p-10 text-center text-white/70">{t('survey.empty')}</div>
+      ) : (
+        <ul className="space-y-3">
+          {surveys.map((survey) => (
+            <li
+              key={survey.id}
+              className="flex flex-col gap-3 rounded-2xl bg-white p-4 text-kahoot-purple sm:flex-row sm:items-center sm:justify-between"
+            >
+              <div>
+                <div className="text-lg font-black">{survey.title}</div>
+                <div className="text-sm text-kahoot-purple/60">
+                  {t('survey.questionCount', { n: survey.questions.length })}
+                </div>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => navigate(`/host/survey/${survey.id}`)}
+                  className="rounded-lg bg-kahoot-purple/10 px-3 py-2 text-sm font-bold"
+                >
+                  {t('dash.edit')}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => navigate(`/host/survey/${survey.id}/preview`)}
+                  className="rounded-lg bg-kahoot-purple/10 px-3 py-2 text-sm font-bold"
+                >
+                  {t('survey.preview')}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void removeSurvey(survey.id)}
+                  className="rounded-lg bg-answer-red/10 px-3 py-2 text-sm font-bold text-answer-red"
+                >
+                  {t('dash.delete')}
+                </button>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </HostLibraryShell>
+  )
+}

@@ -5,9 +5,24 @@ type Props = {
   onBackMenu: () => void
   onContinue: () => void
   onCloseFailure: () => void
+  successTitle?: string
+  failureTitle?: string
+  backMenuLabel?: string
+  continueLabel?: string
+  closeLabel?: string
 }
 
-export function SaveResultDialog({ kind, onBackMenu, onContinue, onCloseFailure }: Props) {
+export function SaveResultDialog({
+  kind,
+  onBackMenu,
+  onContinue,
+  onCloseFailure,
+  successTitle,
+  failureTitle,
+  backMenuLabel,
+  continueLabel,
+  closeLabel,
+}: Props) {
   const { t } = useUiLanguage()
   const success = kind === 'success'
 
@@ -20,7 +35,7 @@ export function SaveResultDialog({ kind, onBackMenu, onContinue, onCloseFailure 
         className="w-full max-w-sm rounded-2xl bg-white p-6 text-center text-kahoot-purple shadow-xl"
       >
         <h2 id="save-result-title" className="text-2xl font-black">
-          {success ? t('draw.saveSuccess') : t('draw.saveFailed')}
+          {success ? successTitle || t('draw.saveSuccess') : failureTitle || t('draw.saveFailed')}
         </h2>
         {success ? (
           <div className="mt-5 grid grid-cols-2 gap-2">
@@ -29,14 +44,14 @@ export function SaveResultDialog({ kind, onBackMenu, onContinue, onCloseFailure 
               onClick={onBackMenu}
               className="rounded-xl bg-kahoot-purple px-3 py-3 text-sm font-black text-white"
             >
-              {t('draw.backMenu')}
+              {backMenuLabel || t('draw.backMenu')}
             </button>
             <button
               type="button"
               onClick={onContinue}
               className="rounded-xl bg-kahoot-magenta px-3 py-3 text-sm font-black text-white"
             >
-              {t('draw.continueAdd')}
+              {continueLabel || t('draw.continueAdd')}
             </button>
           </div>
         ) : (
@@ -45,7 +60,7 @@ export function SaveResultDialog({ kind, onBackMenu, onContinue, onCloseFailure 
             onClick={onCloseFailure}
             className="mt-5 w-full rounded-xl bg-kahoot-purple px-3 py-3 text-sm font-black text-white"
           >
-            {t('draw.closePopup')}
+            {closeLabel || t('draw.closePopup')}
           </button>
         )}
       </div>
