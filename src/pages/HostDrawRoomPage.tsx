@@ -6,7 +6,13 @@ import { FullscreenToggle } from '../components/FullscreenToggle'
 import { Logo } from '../components/ui'
 import { useAuth } from '../context/AuthContext'
 import { useUiLanguage } from '../context/UiLanguageContext'
-import { hostLoginPath, isNeedLoginAck, isNoPermissionAck, isRoomGoneAck } from '../lib/hostSession'
+import {
+  hostLoginPath,
+  isDrawRoomGoneAck,
+  isNeedLoginAck,
+  isNoPermissionAck,
+  isRoomGoneAck,
+} from '../lib/hostSession'
 import type { DrawAck, DrawSnapshot } from '../lib/draw'
 import { exitPlayFullscreen } from '../lib/fullscreen'
 import { getSocket } from '../lib/socket'
@@ -172,6 +178,19 @@ export default function HostDrawRoomPage() {
     return e instanceof Error ? e.message : fallback
   }
 
+  const leaveIfSessionLost = (res: DrawAck) => {
+    if (isNeedLoginAck(res)) {
+      logout()
+      navigate(hostLoginPath(`/host/draw/room/${code}`), { replace: true })
+      return true
+    }
+    if (isDrawRoomGoneAck(res)) {
+      navigate('/host/draw', { replace: true })
+      return true
+    }
+    return false
+  }
+
   const run = async (event: string, nextAction: HostAction, extra: Record<string, unknown> = {}) => {
     if (!user || busyRef.current) return
     if (!getSocket().connected) {
@@ -184,7 +203,10 @@ export default function HostDrawRoomPage() {
     setError('')
     try {
       const res = await emitDrawAck<DrawAck>(event, { token: user.token, code, ...extra })
-      if (!res.ok) throw new Error(res.message || t('common.error'))
+      if (!res.ok) {
+        if (leaveIfSessionLost(res)) return
+        throw new Error(res.message || t('common.error'))
+      }
       if (res.snapshot) applySnapshot(res.snapshot)
       else await syncRoom()
     } catch (e) {
@@ -214,6 +236,7 @@ export default function HostDrawRoomPage() {
         participantId,
       })
       if (!res.ok) {
+        if (leaveIfSessionLost(res)) return
         throw new Error(
           res.code === 'DRAW_LOCKED' ? t('draw.kickLocked') : res.message || t('draw.kickFailed'),
         )
@@ -246,15 +269,7 @@ export default function HostDrawRoomPage() {
     try {
       const res = await emitDrawAck<DrawAck>('draw:close', { token: user.token, code })
       if (!res.ok) {
-        if (isNeedLoginAck(res)) {
-          logout()
-          navigate(hostLoginPath(`/host/draw/room/${code}`), { replace: true })
-          return
-        }
-        if (isRoomGoneAck(res)) {
-          navigate('/host/draw', { replace: true })
-          return
-        }
+        if (leaveIfSessionLost(res)) return
         throw new Error(res.message || t('common.error'))
       }
       navigate('/host/draw')

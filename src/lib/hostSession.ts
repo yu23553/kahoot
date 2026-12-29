@@ -31,6 +31,16 @@ export function isNoPermissionAck(payload?: HostAck | null) {
   return payload.code === 'NO_PERMISSION' || payload.message === '无权限'
 }
 
+export function isDrawRoomGoneAck(payload?: HostAck | null) {
+  if (!payload) return false
+  if (payload.alreadyClosed) return true
+  return (
+    payload.message === '抽签房间不存在' ||
+    payload.message === '抽签房间不存在或无权限' ||
+    payload.message === '抽签房间已关闭'
+  )
+}
+
 export class HostRoomError extends Error {
   code: string
   constructor(code: string, message: string) {
