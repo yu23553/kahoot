@@ -29,6 +29,7 @@ export type DrawAck = {
   ok: boolean
   code?: string
   message?: string
+  alreadyClosed?: boolean
   snapshot?: DrawSnapshot
   participant?: { id: string; name: string }
 }

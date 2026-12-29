@@ -52,7 +52,12 @@ export function registerDrawSocketHandlers(io: Server, draws: DrawRoomManager) {
       }
       const room = draws.attachHost(code, user.id, socket.id)
       if (!room) {
-        ack?.({ ok: false, code: 'DRAW_NOT_FOUND', message: '抽签房间不存在或无权限' })
+        const exists = Boolean(draws.getRoom(code))
+        ack?.({
+          ok: false,
+          code: exists ? 'NO_PERMISSION' : 'DRAW_NOT_FOUND',
+          message: exists ? '无权限' : '抽签房间不存在',
+        })
         return
       }
       void socket.join(`draw:${code}`)
@@ -179,7 +184,7 @@ export function registerDrawSocketHandlers(io: Server, draws: DrawRoomManager) {
       const code = normalizeDrawCode(String(payload?.code ?? ''))
       const user = verifyToken(token)
       if (!user) {
-        ack?.({ ok: false, code: 'NEED_LOGIN', message: '请先登录' })
+        ack?.({ ok: false, code: 'NEED_LOGIN', message: '登录已过期' })
         return
       }
       ack?.(draws.closeRoomByHost(code, user.id))

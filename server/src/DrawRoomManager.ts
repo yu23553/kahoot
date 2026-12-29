@@ -123,7 +123,9 @@ export class DrawRoomManager {
 
   closeRoomByHost(code: string, hostId: string) {
     const room = this.rooms.get(code)
-    if (!room || room.hostId !== hostId) return fail('NO_PERMISSION', '无权限')
+    // 房间已不存在时允许原操作者离开页面；仍在的房间必须由房主关闭
+    if (!room) return { ok: true as const, alreadyClosed: true as const }
+    if (room.hostId !== hostId) return fail('NO_PERMISSION', '无权限')
     this.destroyRoom(code)
     return { ok: true as const }
   }
@@ -192,9 +194,18 @@ export class DrawRoomManager {
     return { ok: true as const, participant, room }
   }
 
-  setLocked(code: string, hostId: string, locked: boolean) {
+  private hostRoomOrFail(code: string, hostId: string) {
     const room = this.rooms.get(code)
-    if (!room || room.hostId !== hostId) return fail('NO_PERMISSION', '无权限')
+    // 房间已被空闲清理或服务重启清掉时，不要回成无权限，方便主持人离开
+    if (!room) return { error: fail('DRAW_NOT_FOUND', '抽签房间不存在') }
+    if (room.hostId !== hostId) return { error: fail('NO_PERMISSION', '无权限') }
+    return { room }
+  }
+
+  setLocked(code: string, hostId: string, locked: boolean) {
+    const owned = this.hostRoomOrFail(code, hostId)
+    if ('error' in owned) return owned.error
+    const room = owned.room
     if (room.phase === 'rolling') return fail('DRAW_BUSY', '正在抽签，无法改锁定')
     if (locked) {
       if (room.participants.size === 0) return fail('DRAW_NEED_NAMES', '还没有人加入')
@@ -212,8 +223,9 @@ export class DrawRoomManager {
   }
 
   startRoll(code: string, hostId: string) {
-    const room = this.rooms.get(code)
-    if (!room || room.hostId !== hostId) return fail('NO_PERMISSION', '无权限')
+    const owned = this.hostRoomOrFail(code, hostId)
+    if ('error' in owned) return owned.error
+    const room = owned.room
     if (!room.locked && room.phase !== 'ready' && room.phase !== 'result') {
       return fail('DRAW_NEED_LOCK', '请先锁定房间')
     }
@@ -232,8 +244,9 @@ export class DrawRoomManager {
 
   /** 服务端在锁定名单中抽取中奖人，主持端不能指定结果 */
   stopRoll(code: string, hostId: string) {
-    const room = this.rooms.get(code)
-    if (!room || room.hostId !== hostId) return fail('NO_PERMISSION', '无权限')
+    const owned = this.hostRoomOrFail(code, hostId)
+    if ('error' in owned) return owned.error
+    const room = owned.room
     if (room.phase !== 'rolling') return fail('DRAW_NOT_ROLLING', '当前没有在滚动')
     const names = [...room.participants.values()]
     if (names.length === 0) return fail('DRAW_NEED_NAMES', '还没有人加入')
@@ -247,8 +260,9 @@ export class DrawRoomManager {
   }
 
   drawAgain(code: string, hostId: string) {
-    const room = this.rooms.get(code)
-    if (!room || room.hostId !== hostId) return fail('NO_PERMISSION', '无权限')
+    const owned = this.hostRoomOrFail(code, hostId)
+    if ('error' in owned) return owned.error
+    const room = owned.room
     if (room.phase !== 'result') return fail('DRAW_BUSY', '请先完成本轮抽签')
     room.winner = null
     room.locked = true
@@ -259,8 +273,9 @@ export class DrawRoomManager {
   }
 
   kickParticipant(code: string, hostId: string, participantId: string) {
-    const room = this.rooms.get(code)
-    if (!room || room.hostId !== hostId) return fail('NO_PERMISSION', '无权限')
+    const owned = this.hostRoomOrFail(code, hostId)
+    if ('error' in owned) return owned.error
+    const room = owned.room
     // 锁定后名单冻结：不能靠踢人改抽签名单，也不能因此解锁或改阶段
     if (room.locked || room.phase !== 'idle') {
       return fail('DRAW_LOCKED', '名单已锁定，无法踢人')

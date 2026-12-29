@@ -41,13 +41,19 @@ export function registerSocketHandlers(io: Server, rooms: RoomManager) {
       const pin = String(payload?.pin ?? '')
       const user = verifyToken(token)
       if (!user) {
-        ack?.({ ok: false, message: '请先登录' })
+        ack?.({ ok: false, code: 'NEED_LOGIN', message: '请先登录' })
         return
       }
       const room = rooms.attachHost(pin, user.id, socket.id)
       if (!room) {
         const closed = rooms.closedRoomAck(pin)
-        ack?.(closed ?? { ok: false, message: '房间不存在或无权限' })
+        ack?.(
+          closed ?? {
+            ok: false,
+            code: rooms.getRoom(pin) ? 'NO_PERMISSION' : 'ROOM_NOT_FOUND',
+            message: rooms.getRoom(pin) ? '无权限' : '房间不存在',
+          },
+        )
         return
       }
       void socket.join(`room:${pin}`)
@@ -99,7 +105,7 @@ export function registerSocketHandlers(io: Server, rooms: RoomManager) {
       const pin = String(payload?.pin ?? '')
       const user = verifyToken(token)
       if (!user) {
-        ack?.({ ok: false, message: '请先登录' })
+        ack?.({ ok: false, code: 'NEED_LOGIN', message: '登录已过期' })
         return
       }
       ack?.(rooms.closeRoomByHost(pin, user.id))

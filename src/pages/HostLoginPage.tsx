@@ -1,11 +1,14 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { Logo } from '../components/ui'
 import { useAuth } from '../context/AuthContext'
 import { useUiLanguage } from '../context/UiLanguageContext'
+import { safeHostNext } from '../lib/hostSession'
 
 export default function HostLoginPage() {
   const navigate = useNavigate()
+  const [params] = useSearchParams()
+  const nextPath = safeHostNext(params.get('next'))
   const { login, register, user, loading: authLoading } = useAuth()
   const { t } = useUiLanguage()
   const [mode, setMode] = useState<'login' | 'register'>('login')
@@ -15,8 +18,8 @@ export default function HostLoginPage() {
   const [loading, setLoading] = useState(false)
 
   useEffect(() => {
-    if (!authLoading && user) navigate('/host', { replace: true })
-  }, [user, authLoading, navigate])
+    if (!authLoading && user) navigate(nextPath, { replace: true })
+  }, [user, authLoading, navigate, nextPath])
 
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault()
@@ -25,7 +28,7 @@ export default function HostLoginPage() {
     try {
       if (mode === 'login') await login(username, password)
       else await register(username, password)
-      navigate('/host')
+      navigate(nextPath)
     } catch (err) {
       setError(err instanceof Error ? err.message : t('common.error'))
     } finally {
