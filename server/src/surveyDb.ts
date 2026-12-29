@@ -202,7 +202,7 @@ export const surveyDb = {
     const survey: Survey = {
       id: uuid(),
       ownerId,
-      title: normalizeTitle(title) || '调查文件',
+      title: normalizeTitle(title) || '调查问卷',
       questions: normalizeSurveyQuestions(questions),
       createdAt: now,
       updatedAt: now,
@@ -245,7 +245,7 @@ export const surveyDb = {
   submitResponse(surveyId: string, rawAnswers: unknown): SurveyResponse {
     const data = ensureSurveyDb()
     const survey = data.surveys.find((item) => item.id === surveyId)
-    if (!survey) throw new Error('调查文件不存在')
+    if (!survey) throw new Error('调查问卷不存在')
     const answers: Record<string, SurveyAnswer> = normalizeSurveyAnswers(survey.questions, rawAnswers)
     const response: SurveyResponse = {
       id: uuid(),
