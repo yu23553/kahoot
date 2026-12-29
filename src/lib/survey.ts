@@ -36,6 +36,19 @@ export type RemoteSurvey = {
   updatedAt: number
 }
 
+export type PublicSurvey = {
+  id: string
+  title: string
+  questions: SurveyQuestion[]
+}
+
+export type SurveyResponseRecord = {
+  id: string
+  surveyId: string
+  answers: Record<string, SurveyAnswer>
+  submittedAt: number
+}
+
 export type SurveyAnswer =
   | { kind: 'index'; value: number }
   | { kind: 'indexes'; value: number[] }

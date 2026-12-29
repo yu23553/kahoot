@@ -4,12 +4,44 @@ import { normalizeSurveyQuestions, surveyDb, validateSurveyQuestions } from './s
 
 type AuthedRequest = Parameters<typeof authMiddleware>[0] & { user?: AuthUser }
 
+/** 扫码填写：不要求主持人登录，也不返回归属账号。 */
+export const surveyPublicRouter = Router()
+
+surveyPublicRouter.get('/public/:id', (req, res) => {
+  const survey = surveyDb.getPublicSurvey(req.params.id)
+  if (!survey) {
+    res.status(404).json({ error: '调查文件不存在' })
+    return
+  }
+  res.json(survey)
+})
+
+surveyPublicRouter.post('/public/:id/responses', (req, res) => {
+  try {
+    const saved = surveyDb.submitResponse(req.params.id, req.body?.answers ?? {})
+    res.status(201).json({ id: saved.id, submittedAt: saved.submittedAt })
+  } catch (e) {
+    const message = e instanceof Error ? e.message : '提交失败'
+    res.status(message === '调查文件不存在' ? 404 : 400).json({ error: message })
+  }
+})
+
 export const surveyRouter = Router()
 surveyRouter.use(authMiddleware)
 
 surveyRouter.get('/', (req, res) => {
   const user = (req as AuthedRequest).user!
   res.json(surveyDb.listSurveys(user.id))
+})
+
+surveyRouter.get('/:id/responses', (req, res) => {
+  const user = (req as AuthedRequest).user!
+  const responses = surveyDb.listResponses(req.params.id, user.id)
+  if (!responses) {
+    res.status(404).json({ error: '调查文件不存在' })
+    return
+  }
+  res.json(responses)
 })
 
 surveyRouter.get('/:id', (req, res) => {

@@ -198,12 +198,26 @@ export default function HostSurveyEditPage() {
           <Logo size="sm" />
           <div className="flex flex-wrap gap-3">
             {previewId && (
-              <Link
-                to={`/host/survey/${previewId}/preview`}
-                className="text-sm font-bold text-white/80 hover:text-white"
-              >
-                {t('survey.preview')}
-              </Link>
+              <>
+                <Link
+                  to={`/host/survey/${previewId}/preview`}
+                  className="text-sm font-bold text-white/80 hover:text-white"
+                >
+                  {t('survey.preview')}
+                </Link>
+                <Link
+                  to={`/host/survey/${previewId}/qr`}
+                  className="text-sm font-bold text-white/80 hover:text-white"
+                >
+                  {t('survey.qr')}
+                </Link>
+                <Link
+                  to={`/host/survey/${previewId}/results`}
+                  className="text-sm font-bold text-white/80 hover:text-white"
+                >
+                  {t('survey.results')}
+                </Link>
+              </>
             )}
             <Link to="/host/survey" className="text-sm font-bold text-white/80 hover:text-white">
               {t('survey.backHome')}

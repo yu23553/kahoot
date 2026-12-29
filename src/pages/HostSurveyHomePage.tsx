@@ -85,6 +85,20 @@ export default function HostSurveyHomePage() {
                 </button>
                 <button
                   type="button"
+                  onClick={() => navigate(`/host/survey/${survey.id}/qr`)}
+                  className="rounded-lg bg-kahoot-purple/10 px-3 py-2 text-sm font-bold"
+                >
+                  {t('survey.qr')}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => navigate(`/host/survey/${survey.id}/results`)}
+                  className="rounded-lg bg-kahoot-purple/10 px-3 py-2 text-sm font-bold"
+                >
+                  {t('survey.results')}
+                </button>
+                <button
+                  type="button"
                   onClick={() => void removeSurvey(survey.id)}
                   className="rounded-lg bg-answer-red/10 px-3 py-2 text-sm font-bold text-answer-red"
                 >

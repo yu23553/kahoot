@@ -13,7 +13,7 @@ import { registerDrawSocketHandlers } from './drawSocket.js'
 import { RoomManager } from './RoomManager.js'
 import { authRouter, quizRouter } from './routes.js'
 import { registerSocketHandlers } from './socket.js'
-import { surveyRouter } from './surveyRoutes.js'
+import { surveyPublicRouter, surveyRouter } from './surveyRoutes.js'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const PORT = Number(process.env.PORT || 3001)
@@ -129,6 +129,7 @@ app.delete('/api/tunnel/public-origin', (_req, res) => {
 app.use('/api/auth', authRouter)
 app.use('/api/quizzes', quizRouter)
 app.use('/api/draw-lists', drawListRouter)
+app.use('/api/surveys', surveyPublicRouter)
 app.use('/api/surveys', surveyRouter)
 
 // 公网隧道走构建后的静态前端（避免 Vite 开发资源在手机流量下白屏）
