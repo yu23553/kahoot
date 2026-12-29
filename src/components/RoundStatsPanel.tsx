@@ -124,6 +124,16 @@ export function RoundStatsPanel({
         </div>
       )}
 
+      {isHost && (
+        <button
+          type="button"
+          onClick={onNext}
+          className="animate-pop-in mx-auto w-full max-w-md rounded-2xl bg-kahoot-magenta py-4 text-xl font-black text-white shadow-xl hover:brightness-110"
+        >
+          {stats.hasNext ? t('stats.next') : t('stats.podium')}
+        </button>
+      )}
+
       <div className="rounded-2xl bg-white/10 p-4">
         <p className="mb-3 text-center text-sm font-bold text-white/70">{t('stats.roundScores')}</p>
         <ul className="mx-auto max-w-md space-y-2">
@@ -150,16 +160,6 @@ export function RoundStatsPanel({
             ))}
         </ul>
       </div>
-
-      {isHost && (
-        <button
-          type="button"
-          onClick={onNext}
-          className="animate-pop-in mx-auto w-full max-w-md rounded-2xl bg-kahoot-magenta py-4 text-xl font-black text-white shadow-xl hover:brightness-110"
-        >
-          {stats.hasNext ? t('stats.next') : t('stats.podium')}
-        </button>
-      )}
 
       {!isHost && (
         <p className="text-center text-sm font-bold text-white/55">{t('stats.waitHost')}</p>
