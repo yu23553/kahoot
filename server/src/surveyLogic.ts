@@ -1,8 +1,22 @@
-import type { SurveyAnswer, SurveyQuestion } from './surveyTypes.js'
+import type { SurveyAnswer, SurveyQuestion, SurveyShowIf } from './surveyTypes.js'
 import { SURVEY_FILL_MAX } from './surveyTypes.js'
 
 function isRequired(question: SurveyQuestion) {
   return question.required !== false
+}
+
+export function multiMaxSelect(question: SurveyQuestion) {
+  const optionCount = question.options?.length ?? 0
+  if (typeof question.maxSelect === 'number' && Number.isInteger(question.maxSelect) && question.maxSelect >= 2) {
+    return optionCount > 0 ? Math.min(question.maxSelect, optionCount) : question.maxSelect
+  }
+  return 2
+}
+
+export function showIfIndexes(showIf: SurveyShowIf | undefined) {
+  if (!showIf) return []
+  if (Array.isArray(showIf.optionIndexes) && showIf.optionIndexes.length > 0) return showIf.optionIndexes
+  return Number.isInteger(showIf.optionIndex) ? [showIf.optionIndex] : []
 }
 
 export function sourceAnswerIndex(answer: SurveyAnswer | undefined): number | undefined {
@@ -35,7 +49,9 @@ export function isQuestionVisible(
   if (!question.showIf?.questionId) return true
   const source = questions.find((item) => item.id === question.showIf?.questionId)
   if (!source) return false
-  return answerMatchesOption(source, answers[source.id], question.showIf.optionIndex)
+  return showIfIndexes(question.showIf).some((optionIndex) =>
+    answerMatchesOption(source, answers[source.id], optionIndex),
+  )
 }
 
 export function optionsForQuestion(question: SurveyQuestion, answers: Record<string, SurveyAnswer>) {
@@ -44,6 +60,13 @@ export function optionsForQuestion(question: SurveyQuestion, answers: Record<str
   if (sourceIndex === undefined) return question.options ?? []
   const linked = question.linkedFrom.optionSets[String(sourceIndex)]
   return linked && linked.length > 0 ? linked : (question.options ?? [])
+}
+
+function exclusiveConflict(question: SurveyQuestion, indexes: number[]) {
+  const exclusive = new Set(question.exclusiveOptionIndexes ?? [])
+  if (!exclusive.size) return false
+  const pickedExclusive = indexes.filter((idx) => exclusive.has(idx))
+  return pickedExclusive.length > 0 && indexes.length > 1
 }
 
 export function isAnswerComplete(
@@ -59,13 +82,28 @@ export function isAnswerComplete(
   }
   if (question.type === 'multi') {
     if (answer?.kind !== 'indexes' || answer.value.length === 0) return false
-    const max = question.maxSelect === 3 ? 3 : 2
-    return answer.value.length <= max && answer.value.every((idx) => idx >= 0 && idx < options.length)
+    const max = multiMaxSelect(question)
+    if (answer.value.length > max) return false
+    if (!answer.value.every((idx) => idx >= 0 && idx < options.length)) return false
+    if (exclusiveConflict(question, answer.value)) return false
+    if (
+      typeof question.otherOptionIndex === 'number' &&
+      answer.value.includes(question.otherOptionIndex) &&
+      !String(answer.otherText ?? '').trim()
+    ) {
+      return false
+    }
+    return true
   }
   if (question.type === 'order') {
     if (answer?.kind !== 'order' || answer.value.length !== options.length) return false
     const seen = new Set(answer.value)
     return seen.size === options.length && answer.value.every((idx) => idx >= 0 && idx < options.length)
+  }
+  if (question.type === 'matrix') {
+    const rows = question.rows ?? []
+    if (answer?.kind !== 'matrix' || answer.value.length !== rows.length || rows.length === 0) return false
+    return answer.value.every((idx) => Number.isInteger(idx) && idx >= 0 && idx < options.length)
   }
   return false
 }
@@ -109,7 +147,11 @@ export function parseSurveyAnswer(raw: unknown): SurveyAnswer | null {
     const value = row.value.map(asIndex)
     if (value.some((idx) => !Number.isInteger(idx) || idx < 0)) return null
     if (new Set(value).size !== value.length) return null
-    return { kind: 'indexes', value }
+    const answer: SurveyAnswer = { kind: 'indexes', value }
+    if (typeof row.otherText === 'string' && row.otherText.trim()) {
+      answer.otherText = row.otherText.trim().slice(0, SURVEY_FILL_MAX)
+    }
+    return answer
   }
   if (row.kind === 'text') {
     return { kind: 'text', value: String(row.value ?? '').slice(0, SURVEY_FILL_MAX) }
@@ -120,6 +162,12 @@ export function parseSurveyAnswer(raw: unknown): SurveyAnswer | null {
     if (value.some((idx) => !Number.isInteger(idx) || idx < 0)) return null
     return { kind: 'order', value }
   }
+  if (row.kind === 'matrix') {
+    if (!Array.isArray(row.value)) return null
+    const value = row.value.map(asIndex)
+    if (value.some((idx) => !Number.isInteger(idx) || idx < 0)) return null
+    return { kind: 'matrix', value }
+  }
   return null
 }
 
@@ -127,6 +175,7 @@ function answersMatchKind(question: SurveyQuestion, answer: SurveyAnswer) {
   if (question.type === 'fill') return answer.kind === 'text'
   if (question.type === 'multi') return answer.kind === 'indexes'
   if (question.type === 'order') return answer.kind === 'order'
+  if (question.type === 'matrix') return answer.kind === 'matrix'
   return answer.kind === 'index'
 }
 
@@ -152,7 +201,7 @@ export function normalizeSurveyAnswers(
     const answer = parsed[question.id]
     if (answer && !answersMatchKind(question, answer)) throw new Error('答卷格式无效')
     if (answer && question.type === 'multi' && answer.kind === 'indexes') {
-      const max = question.maxSelect === 3 ? 3 : 2
+      const max = multiMaxSelect(question)
       if (answer.value.length > max) throw new Error('多选题超过可选上限')
     }
     if (isRequired(question) && !isAnswerComplete(question, answer, options)) {
@@ -160,7 +209,11 @@ export function normalizeSurveyAnswers(
     }
     if (answer && isAnswerComplete(question, answer, options)) {
       if (answer.kind === 'text') kept[question.id] = { kind: 'text', value: answer.value.trim() }
-      else kept[question.id] = answer
+      else if (answer.kind === 'indexes') {
+        const keptAnswer: SurveyAnswer = { kind: 'indexes', value: answer.value }
+        if (answer.otherText) keptAnswer.otherText = answer.otherText
+        kept[question.id] = keptAnswer
+      } else kept[question.id] = answer
     } else if (answer && !isRequired(question) && !isAnswerComplete(question, answer, options)) {
       // 选答题可以空着，不完整的选答丢弃
     } else if (answer) {

@@ -6,12 +6,13 @@ import { useAuth } from '../context/AuthContext'
 import { useUiLanguage } from '../context/UiLanguageContext'
 import { api } from '../lib/api'
 import type { RemoteSurvey } from '../lib/survey'
+import { localizeSurvey } from '../lib/surveyLocale'
 
 export default function HostSurveyQrPage() {
   const { id } = useParams()
   const navigate = useNavigate()
   const { user, loading: authLoading } = useAuth()
-  const { t } = useUiLanguage()
+  const { t, lang } = useUiLanguage()
   const [survey, setSurvey] = useState<RemoteSurvey | null>(null)
   const [error, setError] = useState('')
 
@@ -56,7 +57,7 @@ export default function HostSurveyQrPage() {
         <div>
           <h1 className="font-display text-3xl font-black text-white">{t('survey.qrTitle')}</h1>
         </div>
-        <SurveyQrInvite surveyId={survey.id} title={survey.title} />
+        <SurveyQrInvite surveyId={survey.id} title={localizeSurvey(survey, lang).title} />
         <div className="flex flex-wrap gap-2">
           <Link
             to={`/host/survey/${survey.id}`}

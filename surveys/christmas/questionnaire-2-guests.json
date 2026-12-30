@@ -1,0 +1,837 @@
+{
+  "title": "问卷二｜圣诞节活动体验与反馈",
+  "intro": "对象：受邀朋友及同学｜预计 3–5 分钟\n\n很开心你来参加我们的圣诞节活动！我们想听听你的真实感受，帮助我们把以后的活动办得更好。问卷无需署名，没有标准答案，欢迎自由分享。",
+  "closing": "谢谢你愿意花时间分享，也很开心这次能与你一起度过圣诞节！",
+  "defaultLanguage": "zh",
+  "questions": [
+    {
+      "id": "s2q1",
+      "type": "choice",
+      "text": "这是你第一次参加我们举办的活动吗？",
+      "required": true,
+      "options": [
+        "是",
+        "不是",
+        "不确定"
+      ]
+    },
+    {
+      "id": "s2q2",
+      "type": "choice",
+      "text": "你对这次活动的整体体验如何？",
+      "required": true,
+      "options": [
+        "非常喜欢",
+        "比较喜欢",
+        "一般",
+        "不太喜欢",
+        "很不喜欢"
+      ]
+    },
+    {
+      "id": "s2q3",
+      "type": "multi",
+      "text": "你比较喜欢哪些环节？",
+      "required": true,
+      "options": [
+        "现场布置",
+        "餐食",
+        "开场",
+        "敬拜（一起唱诗歌）",
+        "信息分享",
+        "默剧",
+        "献唱",
+        "问答游戏",
+        "礼物",
+        "抽奖",
+        "聊天拍照",
+        "其他（请说明）",
+        "没有特别喜欢的环节"
+      ],
+      "maxSelect": 13,
+      "exclusiveOptionIndexes": [
+        12
+      ],
+      "otherOptionIndex": 11
+    },
+    {
+      "id": "s2q4",
+      "type": "choice",
+      "text": "在活动中，你感受到欢迎和友善了吗？",
+      "required": true,
+      "options": [
+        "非常明显",
+        "比较明显",
+        "一般",
+        "不太明显",
+        "完全没有"
+      ]
+    },
+    {
+      "id": "s2q5",
+      "type": "choice",
+      "text": "你觉得活动的时长如何？",
+      "required": true,
+      "options": [
+        "太长",
+        "稍长",
+        "刚刚好",
+        "稍短",
+        "太短"
+      ]
+    },
+    {
+      "id": "s2q6",
+      "type": "fill",
+      "text": "有没有让你不自在、难以理解或参与困难的地方？",
+      "required": false
+    },
+    {
+      "id": "s2q7",
+      "type": "choice",
+      "text": "参加活动后，你对圣诞节的意义有新的认识吗？",
+      "required": true,
+      "options": [
+        "有很多新的认识",
+        "有一些新的认识",
+        "没有明显变化",
+        "仍不太理解"
+      ]
+    },
+    {
+      "id": "s2q8",
+      "type": "fill",
+      "text": "有没有什么内容让你印象深刻，或引发了你的思考？",
+      "required": false
+    },
+    {
+      "id": "s2q9",
+      "type": "multi",
+      "text": "关于圣诞节、耶稣或基督信仰，你是否有想进一步了解的内容？",
+      "required": true,
+      "options": [
+        "圣诞节的意义",
+        "耶稣是谁",
+        "基督徒相信什么",
+        "圣经讲些什么",
+        "信仰与日常生活的关系",
+        "有其他想了解的问题（请说明）",
+        "暂时没有"
+      ],
+      "maxSelect": 7,
+      "exclusiveOptionIndexes": [
+        6
+      ],
+      "otherOptionIndex": 5
+    },
+    {
+      "id": "s2q10",
+      "type": "choice",
+      "text": "如果以后还有活动，你愿意参加吗？",
+      "required": true,
+      "options": [
+        "愿意",
+        "看时间和活动内容",
+        "暂时不考虑"
+      ]
+    },
+    {
+      "id": "s2q11",
+      "type": "multi",
+      "text": "你对哪些类型的活动感兴趣？",
+      "required": true,
+      "options": [
+        "聚餐",
+        "户外活动",
+        "桌游或互动游戏",
+        "音乐活动",
+        "节日活动",
+        "信仰交流",
+        "读书分享",
+        "其他（请说明）",
+        "暂时没有"
+      ],
+      "maxSelect": 9,
+      "exclusiveOptionIndexes": [
+        8
+      ],
+      "otherOptionIndex": 7
+    },
+    {
+      "id": "s2q12",
+      "type": "fill",
+      "text": "你还有什么建议，或想对我们说的话？",
+      "required": false
+    },
+    {
+      "id": "s2q13",
+      "type": "choice",
+      "text": "如果你对基督信仰还有好奇或疑问，或者想了解更多，我们很乐意与你继续交流。你愿意我们之后与你联系吗？",
+      "required": false,
+      "options": [
+        "愿意进一步交流信仰",
+        "愿意接收后续活动信息",
+        "两者都愿意",
+        "暂时不需要"
+      ]
+    },
+    {
+      "id": "s2q14",
+      "type": "fill",
+      "text": "如果方便，欢迎留下你的称呼和联系方式。",
+      "required": false,
+      "hint": "称呼：__________    微信或其他联系方式：__________你的联系方式仅用于你所选择的后续交流或活动邀请，不会公开；是否留下完全由你决定。",
+      "showIf": {
+        "questionId": "s2q13",
+        "optionIndex": 0,
+        "optionIndexes": [
+          0,
+          1,
+          2
+        ]
+      }
+    }
+  ],
+  "locales": {
+    "en": {
+      "title": "Questionnaire 2 | Christmas Event Experience and Feedback",
+      "intro": "For invited friends and classmates | About 3–5 minutes\n\nWe are glad you came to our Christmas event. We would like to hear how you really felt, so we can make future events better. You do not need to write your name. There are no right or wrong answers. Please share freely.",
+      "closing": "Thank you for taking the time to share. We are glad we could spend Christmas with you.",
+      "questions": {
+        "s2q1": {
+          "text": "Is this the first time you have joined an event we hosted?",
+          "options": [
+            "Yes",
+            "No",
+            "Not sure"
+          ]
+        },
+        "s2q2": {
+          "text": "How was your overall experience of this event?",
+          "options": [
+            "I loved it",
+            "I liked it",
+            "It was okay",
+            "I did not like it much",
+            "I did not like it at all"
+          ]
+        },
+        "s2q3": {
+          "text": "Which parts did you enjoy?",
+          "options": [
+            "The decorations",
+            "The meal",
+            "The opening",
+            "Worship (singing together)",
+            "The message",
+            "The mime",
+            "Special singing",
+            "The quiz game",
+            "Gifts",
+            "The lucky draw",
+            "Chatting and photos",
+            "Other (please specify)",
+            "Nothing in particular"
+          ]
+        },
+        "s2q4": {
+          "text": "During the event, did you feel welcomed and treated kindly?",
+          "options": [
+            "Very clearly",
+            "Quite clearly",
+            "Somewhat",
+            "Not very clearly",
+            "Not at all"
+          ]
+        },
+        "s2q5": {
+          "text": "How did the length of the event feel?",
+          "options": [
+            "Too long",
+            "A bit long",
+            "Just right",
+            "A bit short",
+            "Too short"
+          ]
+        },
+        "s2q6": {
+          "text": "Was there anything that made you uncomfortable, hard to understand, or hard to join in?"
+        },
+        "s2q7": {
+          "text": "After the event, do you understand the meaning of Christmas in a new way?",
+          "options": [
+            "I understand a lot more",
+            "I understand a bit more",
+            "Not much has changed",
+            "I still do not understand it very well"
+          ]
+        },
+        "s2q8": {
+          "text": "Was there anything that stayed with you, or made you think?"
+        },
+        "s2q9": {
+          "text": "Is there anything about Christmas, Jesus, or the Christian faith you would like to understand better?",
+          "options": [
+            "The meaning of Christmas",
+            "Who Jesus is",
+            "What Christians believe",
+            "What the Bible is about",
+            "How faith relates to daily life",
+            "Another question I have (please specify)",
+            "Nothing for now"
+          ]
+        },
+        "s2q10": {
+          "text": "If there is another event later, would you like to come?",
+          "options": [
+            "Yes",
+            "It depends on the time and the event",
+            "Not for now"
+          ]
+        },
+        "s2q11": {
+          "text": "What kinds of events are you interested in?",
+          "options": [
+            "Sharing a meal",
+            "Outdoor activities",
+            "Board games or interactive games",
+            "Music events",
+            "Festival events",
+            "Conversations about faith",
+            "Book sharing",
+            "Other (please specify)",
+            "Nothing for now"
+          ]
+        },
+        "s2q12": {
+          "text": "Do you have any other suggestions, or anything you would like to say to us?"
+        },
+        "s2q13": {
+          "text": "If you are still curious about the Christian faith, have questions, or would like to know more, we would be glad to keep talking with you. Would you like us to contact you later?",
+          "options": [
+            "I would like to talk more about faith",
+            "I would like to hear about future events",
+            "Both",
+            "Not for now"
+          ]
+        },
+        "s2q14": {
+          "text": "If it is convenient, you are welcome to leave your name and a way to contact you.",
+          "hint": "Name: __________    WeChat or another contact: __________ Your contact details will only be used for the follow-up conversation or event invitation you chose. They will not be made public. Whether you leave them is entirely up to you."
+        }
+      }
+    },
+    "th": {
+      "title": "แบบสอบถามที่ 2 | ประสบการณ์และข้อเสนอแนะต่องานคริสต์มาส",
+      "intro": "สำหรับเพื่อนและเพื่อนร่วมชั้นที่ได้รับเชิญ | ใช้เวลาประมาณ 3–5 นาที\n\nดีใจที่คุณมาร่วมงานคริสต์มาสของเรา เราอยากฟังความรู้สึกจริง ๆ ของคุณ เพื่อจัดงานครั้งต่อไปให้ดีขึ้น แบบสอบถามนี้ไม่ต้องลงชื่อ ไม่มีคำตอบที่ถูกหรือผิด แบ่งปันได้อย่างอิสระ",
+      "closing": "ขอบคุณที่สละเวลาแบ่งปัน และดีใจที่ได้ใช้เวลาคริสต์มาสร่วมกับคุณในครั้งนี้",
+      "questions": {
+        "s2q1": {
+          "text": "นี่เป็นครั้งแรกที่คุณมาร่วมงานที่เราจัดหรือไม่",
+          "options": [
+            "ใช่",
+            "ไม่ใช่",
+            "ไม่แน่ใจ"
+          ]
+        },
+        "s2q2": {
+          "text": "โดยรวมแล้ว คุณรู้สึกอย่างไรกับงานครั้งนี้",
+          "options": [
+            "ชอบมาก",
+            "ค่อนข้างชอบ",
+            "เฉย ๆ",
+            "ไม่ค่อยชอบ",
+            "ไม่ชอบมาก"
+          ]
+        },
+        "s2q3": {
+          "text": "คุณชอบช่วงไหนบ้าง",
+          "options": [
+            "การจัดสถานที่",
+            "อาหาร",
+            "การเปิดงาน",
+            "การนมัสการ (ร้องเพลงด้วยกัน)",
+            "การแบ่งปันข้อคิด",
+            "ละครใบ้",
+            "การร้องเพลงพิเศษ",
+            "เกมถามตอบ",
+            "ของขวัญ",
+            "การจับฉลาก",
+            "พูดคุยและถ่ายรูป",
+            "อื่น ๆ (โปรดระบุ)",
+            "ไม่มีช่วงที่ชอบเป็นพิเศษ"
+          ]
+        },
+        "s2q4": {
+          "text": "ในงาน คุณรู้สึกถึงการต้อนรับและความเป็นมิตรหรือไม่",
+          "options": [
+            "ชัดเจนมาก",
+            "ค่อนข้างชัดเจน",
+            "ปานกลาง",
+            "ไม่ค่อยชัด",
+            "ไม่รู้สึกเลย"
+          ]
+        },
+        "s2q5": {
+          "text": "คุณรู้สึกว่างานยาวแค่ไหน",
+          "options": [
+            "ยาวเกินไป",
+            "ยาวไปหน่อย",
+            "พอดี",
+            "สั้นไปหน่อย",
+            "สั้นเกินไป"
+          ]
+        },
+        "s2q6": {
+          "text": "มีจุดไหนที่ทำให้คุณอึดอัด เข้าใจยาก หรือเข้าร่วมได้ลำบากหรือไม่"
+        },
+        "s2q7": {
+          "text": "หลังร่วมงาน คุณเข้าใจความหมายของคริสต์มาสมากขึ้นหรือไม่",
+          "options": [
+            "เข้าใจมากขึ้นมาก",
+            "เข้าใจมากขึ้นบ้าง",
+            "ไม่ต่างจากเดิมมาก",
+            "ยังไม่ค่อยเข้าใจ"
+          ]
+        },
+        "s2q8": {
+          "text": "มีเนื้อหาใดที่คุณจำได้ หรือทำให้คุณคิดต่อหรือไม่"
+        },
+        "s2q9": {
+          "text": "เรื่องคริสต์มาส พระเยซู หรือความเชื่อคริสเตียน มีอะไรที่คุณอยากรู้เพิ่มหรือไม่",
+          "options": [
+            "ความหมายของคริสต์มาส",
+            "พระเยซูคือใคร",
+            "คริสเตียนเชื่ออะไร",
+            "พระคัมภีร์พูดถึงอะไร",
+            "ความเชื่อเกี่ยวกับชีวิตประจำวันอย่างไร",
+            "มีคำถามอื่นที่อยากรู้ (โปรดระบุ)",
+            "ยังไม่มี"
+          ]
+        },
+        "s2q10": {
+          "text": "ถ้ามีงานอีกในภายหลัง คุณอยากมาร่วมหรือไม่",
+          "options": [
+            "อยากมา",
+            "ขึ้นกับเวลาและเนื้องาน",
+            "ยังไม่คิด"
+          ]
+        },
+        "s2q11": {
+          "text": "คุณสนใจงานแบบไหนบ้าง",
+          "options": [
+            "กินข้าวด้วยกัน",
+            "กิจกรรมกลางแจ้ง",
+            "บอร์ดเกมหรือเกมที่เล่นด้วยกัน",
+            "กิจกรรมดนตรี",
+            "งานเทศกาล",
+            "พูดคุยเรื่องความเชื่อ",
+            "แบ่งปันหนังสือ",
+            "อื่น ๆ (โปรดระบุ)",
+            "ยังไม่มี"
+          ]
+        },
+        "s2q12": {
+          "text": "คุณมีข้อเสนอแนะ หรืออยากบอกอะไรกับเราอีกหรือไม่"
+        },
+        "s2q13": {
+          "text": "ถ้าคุณยังสงสัยหรือมีคำถามเกี่ยวกับความเชื่อคริสเตียน หรืออยากรู้เพิ่ม เรายินดีคุยต่อ คุณอยากให้เราติดต่อภายหลังหรือไม่",
+          "options": [
+            "อยากคุยเรื่องความเชื่อเพิ่ม",
+            "อยากรับข่าวงานครั้งต่อไป",
+            "ทั้งสองอย่าง",
+            "ยังไม่ต้องการ"
+          ]
+        },
+        "s2q14": {
+          "text": "ถ้าสะดวก ยินดีให้คุณทิ้งชื่อและช่องทางติดต่อไว้",
+          "hint": "ชื่อที่ใช้เรียก: __________    วีแชทหรือช่องทางอื่น: __________ ข้อมูลติดต่อจะใช้เฉพาะการคุยต่อหรือการเชิญงานตามที่คุณเลือก จะไม่เปิดเผย และจะทิ้งหรือไม่ก็ขึ้นกับคุณทั้งหมด"
+        }
+      }
+    },
+    "id": {
+      "title": "Kuesioner 2 | Pengalaman dan masukan acara Natal",
+      "intro": "Untuk teman dan teman sekelas yang diundang | Sekitar 3–5 menit\n\nKami senang Anda datang ke acara Natal kami. Kami ingin mendengar perasaan Anda yang sebenarnya, supaya acara berikutnya bisa lebih baik. Kuesioner ini tidak perlu nama. Tidak ada jawaban benar atau salah. Silakan berbagi dengan bebas.",
+      "closing": "Terima kasih sudah meluangkan waktu untuk berbagi. Kami senang bisa merayakan Natal bersama Anda kali ini.",
+      "questions": {
+        "s2q1": {
+          "text": "Apakah ini pertama kalinya Anda ikut acara yang kami adakan?",
+          "options": [
+            "Ya",
+            "Tidak",
+            "Tidak yakin"
+          ]
+        },
+        "s2q2": {
+          "text": "Bagaimana pengalaman Anda secara keseluruhan dalam acara ini?",
+          "options": [
+            "Sangat suka",
+            "Cukup suka",
+            "Biasa saja",
+            "Kurang suka",
+            "Sangat tidak suka"
+          ]
+        },
+        "s2q3": {
+          "text": "Bagian mana yang Anda sukai?",
+          "options": [
+            "Dekorasi tempat",
+            "Hidangan",
+            "Pembukaan",
+            "Pujian (menyanyi bersama)",
+            "Pesan yang dibagikan",
+            "Pantomim",
+            "Persembahan pujian",
+            "Permainan tanya jawab",
+            "Hadiah",
+            "Undian",
+            "Mengobrol dan berfoto",
+            "Lainnya (mohon jelaskan)",
+            "Tidak ada bagian yang khususnya saya sukai"
+          ]
+        },
+        "s2q4": {
+          "text": "Selama acara, apakah Anda merasa disambut dan diperlakukan dengan ramah?",
+          "options": [
+            "Sangat terasa",
+            "Cukup terasa",
+            "Biasa saja",
+            "Kurang terasa",
+            "Sama sekali tidak"
+          ]
+        },
+        "s2q5": {
+          "text": "Bagaimana menurut Anda durasi acara ini?",
+          "options": [
+            "Terlalu lama",
+            "Agak lama",
+            "Pas",
+            "Agak singkat",
+            "Terlalu singkat"
+          ]
+        },
+        "s2q6": {
+          "text": "Apakah ada bagian yang membuat Anda tidak nyaman, sulit dipahami, atau sulit diikuti?"
+        },
+        "s2q7": {
+          "text": "Setelah ikut acara, apakah Anda memahami makna Natal dengan cara yang baru?",
+          "options": [
+            "Saya memahami jauh lebih banyak",
+            "Saya memahami sedikit lebih banyak",
+            "Tidak banyak berubah",
+            "Masih kurang memahami"
+          ]
+        },
+        "s2q8": {
+          "text": "Apakah ada isi yang membekas, atau membuat Anda berpikir?"
+        },
+        "s2q9": {
+          "text": "Apakah ada hal tentang Natal, Yesus, atau iman Kristen yang ingin Anda pahami lebih lanjut?",
+          "options": [
+            "Makna Natal",
+            "Siapa Yesus",
+            "Apa yang dipercayai orang Kristen",
+            "Apa isi Alkitab",
+            "Hubungan iman dengan hidup sehari-hari",
+            "Ada pertanyaan lain yang ingin saya tanyakan (mohon jelaskan)",
+            "Belum ada"
+          ]
+        },
+        "s2q10": {
+          "text": "Jika nanti ada acara lagi, apakah Anda bersedia datang?",
+          "options": [
+            "Bersedia",
+            "Tergantung waktu dan isi acaranya",
+            "Belum mempertimbangkan"
+          ]
+        },
+        "s2q11": {
+          "text": "Jenis acara apa yang Anda minati?",
+          "options": [
+            "Makan bersama",
+            "Kegiatan di luar ruangan",
+            "Permainan papan atau permainan interaktif",
+            "Kegiatan musik",
+            "Acara hari raya",
+            "Percakapan tentang iman",
+            "Berbagi buku",
+            "Lainnya (mohon jelaskan)",
+            "Belum ada"
+          ]
+        },
+        "s2q12": {
+          "text": "Apakah Anda punya saran lain, atau sesuatu yang ingin disampaikan kepada kami?"
+        },
+        "s2q13": {
+          "text": "Jika Anda masih penasaran atau punya pertanyaan tentang iman Kristen, atau ingin tahu lebih banyak, kami senang melanjutkan percakapan. Apakah Anda bersedia kami hubungi nanti?",
+          "options": [
+            "Saya ingin berbicara lebih lanjut tentang iman",
+            "Saya ingin menerima kabar acara berikutnya",
+            "Keduanya",
+            "Belum perlu"
+          ]
+        },
+        "s2q14": {
+          "text": "Jika berkenan, silakan tinggalkan nama panggilan dan cara menghubungi Anda.",
+          "hint": "Nama panggilan: __________    WeChat atau kontak lain: __________ Kontak Anda hanya dipakai untuk percakapan lanjutan atau undangan acara yang Anda pilih, tidak akan dipublikasikan, dan sepenuhnya terserah Anda apakah mau meninggalkannya."
+        }
+      }
+    },
+    "uz": {
+      "title": "2-so‘rovnoma | Rojdestvo tadbiridagi taassurot va fikrlar",
+      "intro": "Taklif qilingan do‘stlar va kursdoshlar uchun | Taxminan 3–5 daqiqa\n\nRojdestvo tadbirimizga kelganingizdan xursandmiz. Keyingi tadbirlarni yaxshiroq qilish uchun haqiqiy taassurotingizni eshitmoqchimiz. So‘rovnomaga ism yozish shart emas. To‘g‘ri yoki noto‘g‘ri javob yo‘q. Bemalol bo‘lishing.",
+      "closing": "Vaqt ajratib bo‘lishganingiz uchun rahmat. Bu safar Rojdestvoni siz bilan birga o‘tkazganimizdan xursandmiz.",
+      "questions": {
+        "s2q1": {
+          "text": "Bu biz o‘tkazgan tadbirga birinchi marta kelishingizmi?",
+          "options": [
+            "Ha",
+            "Yo‘q",
+            "Aniq bilmayman"
+          ]
+        },
+        "s2q2": {
+          "text": "Umuman olganda, bu tadbir sizga qanday taassurot qoldirdi?",
+          "options": [
+            "Juda yoqdi",
+            "Ancha yoqdi",
+            "O‘rtacha",
+            "Unchalik yoqmadi",
+            "Umuman yoqmadi"
+          ]
+        },
+        "s2q3": {
+          "text": "Qaysi qismlar sizga ko‘proq yoqdi?",
+          "options": [
+            "Joyning bezagi",
+            "Taom",
+            "Ochilish",
+            "Hamdu sano (birga qo‘shiq aytish)",
+            "Xabar ulashish",
+            "Pantomima",
+            "Maxsus qo‘shiq",
+            "Savol-javob o‘yini",
+            "Sovg‘alar",
+            "Yutuqli o‘yin",
+            "Suhbat va suratga tushish",
+            "Boshqa (iltimos, yozing)",
+            "Alohida yoqqan qism bo‘lmadi"
+          ]
+        },
+        "s2q4": {
+          "text": "Tadbir davomida o‘zingizni kutib olingan va samimiy munosabatda his qildingizmi?",
+          "options": [
+            "Juda aniq sezildi",
+            "Ancha sezildi",
+            "O‘rtacha",
+            "Unchalik sezilmadi",
+            "Umuman sezilmadi"
+          ]
+        },
+        "s2q5": {
+          "text": "Tadbir davomiyligi sizga qanday tuyuldi?",
+          "options": [
+            "Juda uzun",
+            "Biroz uzun",
+            "Ayni muddao",
+            "Biroz qisqa",
+            "Juda qisqa"
+          ]
+        },
+        "s2q6": {
+          "text": "Sizni noqulay qilgan, tushunish yoki qatnashish qiyin bo‘lgan joy bo‘ldimi?"
+        },
+        "s2q7": {
+          "text": "Tadbirdan keyin Rojdestvoning ma’nosini yangicha tushundingizmi?",
+          "options": [
+            "Ancha ko‘p yangi narsa tushundim",
+            "Biroz yangi narsa tushundim",
+            "Sezilarli o‘zgarish bo‘lmadi",
+            "Hali unchalik tushunmayman"
+          ]
+        },
+        "s2q8": {
+          "text": "Esingizda qolgan yoki sizni o‘ylantirgan biror narsa bo‘ldimi?"
+        },
+        "s2q9": {
+          "text": "Rojdestvo, Iso yoki masihiylik e’tiqodi haqida yana bilmoqchi bo‘lgan narsangiz bormi?",
+          "options": [
+            "Rojdestvoning ma’nosi",
+            "Iso kim",
+            "Masihiylar nimaga ishonadi",
+            "Muqaddas Kitob nima haqida",
+            "E’tiqodning kundalik hayot bilan bog‘liqligi",
+            "Yana bilmoqchi bo‘lgan boshqa savolim bor (iltimos, yozing)",
+            "Hozircha yo‘q"
+          ]
+        },
+        "s2q10": {
+          "text": "Keyinroq yana tadbir bo‘lsa, kelishni xohlaysizmi?",
+          "options": [
+            "Xohlayman",
+            "Vaqt va tadbir mazmuniga bog‘liq",
+            "Hozircha o‘ylamayman"
+          ]
+        },
+        "s2q11": {
+          "text": "Qanday tadbirlar sizni qiziqtiradi?",
+          "options": [
+            "Birga ovqatlanish",
+            "Ochiq havodagi tadbirlar",
+            "Stol o‘yinlari yoki birga o‘ynaladigan o‘yinlar",
+            "Musiqiy tadbirlar",
+            "Bayram tadbirlari",
+            "E’tiqod haqida suhbat",
+            "Kitob haqida bo‘lishish",
+            "Boshqa (iltimos, yozing)",
+            "Hozircha yo‘q"
+          ]
+        },
+        "s2q12": {
+          "text": "Yana qanday taklifingiz bor, yoki bizga aytmoqchi bo‘lgan gapingiz bormi?"
+        },
+        "s2q13": {
+          "text": "Agar masihiylik e’tiqodi haqida hali qiziqishingiz yoki savolingiz bo‘lsa, yoki ko‘proq bilmoqchi bo‘lsangiz, suhbatni davom ettirishdan xursand bo‘lamiz. Keyinroq siz bilan bog‘lanishimizni xohlaysizmi?",
+          "options": [
+            "E’tiqod haqida yana suhbatlashmoqchiman",
+            "Keyingi tadbirlar haqida xabar olmoqchiman",
+            "Ikkalasini ham",
+            "Hozircha kerak emas"
+          ]
+        },
+        "s2q14": {
+          "text": "Qulay bo‘lsa, ismingiz va bog‘lanish uchun ma’lumot qoldirishingiz mumkin.",
+          "hint": "Ism: __________    WeChat yoki boshqa aloqa: __________ Aloqa ma’lumotingiz faqat siz tanlagan keyingi suhbat yoki tadbir taklifi uchun ishlatiladi, oshkor qilinmaydi. Qoldirish yoki qoldirmaslik butunlay o‘zingizga bog‘liq."
+        }
+      }
+    },
+    "lo": {
+      "title": "ແບບສຳຫຼວດທີ 2 | ປະສົບການ ແລະ ຄຳຄິດເຫັນຕໍ່ງານຄຣິສມາດ",
+      "intro": "ສຳລັບໝູ່ ແລະ ເພື່ອນຮ່ວມຫ້ອງທີ່ໄດ້ຮັບເຊີນ | ປະມານ 3–5 ນາທີ\n\nດີໃຈທີ່ທ່ານມາຮ່ວມງານຄຣິສມາດຂອງພວກເຮົາ. ພວກເຮົາຢາກຟັງຄວາມຮູ້ສຶກທີ່ແທ້ຈິງຂອງທ່ານ ເພື່ອຈັດງານຄັ້ງຕໍ່ໄປໃຫ້ດີຂຶ້ນ. ແບບສຳຫຼວດນີ້ບໍ່ຕ້ອງໃສ່ຊື່, ບໍ່ມີຄຳຕອບທີ່ຖືກ ຫຼື ຜິດ, ແບ່ງປັນໄດ້ຢ່າງອິດສະຫຼະ.",
+      "closing": "ຂອບໃຈທີ່ສະຫຼະເວລາແບ່ງປັນ ແລະ ດີໃຈທີ່ໄດ້ໃຊ້ເວລາຄຣິສມາດຮ່ວມກັບທ່ານໃນຄັ້ງນີ້.",
+      "questions": {
+        "s2q1": {
+          "text": "ນີ້ແມ່ນຄັ້ງທຳອິດທີ່ທ່ານມາຮ່ວມງານທີ່ພວກເຮົາຈັດບໍ?",
+          "options": [
+            "ແມ່ນ",
+            "ບໍ່ແມ່ນ",
+            "ບໍ່ແນ່ໃຈ"
+          ]
+        },
+        "s2q2": {
+          "text": "ໂດຍລວມແລ້ວ ທ່ານຮູ້ສຶກແນວໃດກັບງານຄັ້ງນີ້?",
+          "options": [
+            "ມັກຫຼາຍ",
+            "ຂ້ອນຂ້າງມັກ",
+            "ທຳມະດາ",
+            "ບໍ່ຄ່ອຍມັກ",
+            "ບໍ່ມັກຫຼາຍ"
+          ]
+        },
+        "s2q3": {
+          "text": "ທ່ານມັກຊ່ວງໃດແດ່?",
+          "options": [
+            "ການຈັດສະຖານທີ່",
+            "ອາຫານ",
+            "ການເປີດງານ",
+            "ການນະມັດສະການ (ຮ້ອງເພງນຳກັນ)",
+            "ການແບ່ງປັນຂໍ້ຄວາມ",
+            "ລະຄອນໃບ້",
+            "ການຮ້ອງເພງພິເສດ",
+            "ເກມຖາມຕອບ",
+            "ຂອງຂວັນ",
+            "ການຈັບສະຫຼາກ",
+            "ລົມກັນ ແລະ ຖ່າຍຮູບ",
+            "ອື່ນໆ (ກະລຸນາລະບຸ)",
+            "ບໍ່ມີຊ່ວງທີ່ມັກເປັນພິເສດ"
+          ]
+        },
+        "s2q4": {
+          "text": "ໃນງານ ທ່ານຮູ້ສຶກເຖິງການຕ້ອນຮັບ ແລະ ຄວາມເປັນມິດບໍ?",
+          "options": [
+            "ຊັດເຈນຫຼາຍ",
+            "ຂ້ອນຂ້າງຊັດເຈນ",
+            "ປານກາງ",
+            "ບໍ່ຄ່ອຍຊັດ",
+            "ບໍ່ຮູ້ສຶກເລີຍ"
+          ]
+        },
+        "s2q5": {
+          "text": "ທ່ານຮູ້ສຶກວ່າງານຍາວປານໃດ?",
+          "options": [
+            "ຍາວເກີນໄປ",
+            "ຍາວໄປໜ້ອຍ",
+            "ພໍດີ",
+            "ສັ້ນໄປໜ້ອຍ",
+            "ສັ້ນເກີນໄປ"
+          ]
+        },
+        "s2q6": {
+          "text": "ມີບ່ອນໃດທີ່ເຮັດໃຫ້ທ່ານບໍ່ສະບາຍໃຈ, ເຂົ້າໃຈຍາກ ຫຼື ເຂົ້າຮ່ວມຍາກບໍ?"
+        },
+        "s2q7": {
+          "text": "ຫຼັງຮ່ວມງານ ທ່ານເຂົ້າໃຈຄວາມໝາຍຂອງຄຣິສມາດແບບໃໝ່ບໍ?",
+          "options": [
+            "ເຂົ້າໃຈເພີ່ມຫຼາຍ",
+            "ເຂົ້າໃຈເພີ່ມບາງສ່ວນ",
+            "ບໍ່ຕ່າງຈາກເດີມຫຼາຍ",
+            "ຍັງບໍ່ຄ່ອຍເຂົ້າໃຈ"
+          ]
+        },
+        "s2q8": {
+          "text": "ມີເນື້ອຫາຫຍັງທີ່ທ່ານຈື່ໄດ້ ຫຼື ເຮັດໃຫ້ທ່ານຄິດຕໍ່ບໍ?"
+        },
+        "s2q9": {
+          "text": "ເລື່ອງຄຣິສມາດ, ພຣະເຢຊູ ຫຼື ຄວາມເຊື່ອຄຣິສຕຽນ ມີຫຍັງທີ່ທ່ານຢາກຮູ້ເພີ່ມບໍ?",
+          "options": [
+            "ຄວາມໝາຍຂອງຄຣິສມາດ",
+            "ພຣະເຢຊູແມ່ນໃຜ",
+            "ຄຣິສຕຽນເຊື່ອຫຍັງ",
+            "ພຣະຄຳພີເວົ້າເຖິງຫຍັງ",
+            "ຄວາມເຊື່ອກ່ຽວກັບຊີວິດປະຈຳວັນແນວໃດ",
+            "ມີຄຳຖາມອື່ນທີ່ຢາກຮູ້ (ກະລຸນາລະບຸ)",
+            "ຍັງບໍ່ມີ"
+          ]
+        },
+        "s2q10": {
+          "text": "ຖ້າມີງານອີກໃນພາຍຫຼັງ ທ່ານຢາກມາຮ່ວມບໍ?",
+          "options": [
+            "ຢາກມາ",
+            "ຂຶ້ນກັບເວລາ ແລະ ເນື້ອຫາຂອງງານ",
+            "ຍັງບໍ່ຄິດ"
+          ]
+        },
+        "s2q11": {
+          "text": "ທ່ານສົນໃຈງານແບບໃດແດ່?",
+          "options": [
+            "ກິນເຂົ້ານຳກັນ",
+            "ກິດຈະກຳກາງແຈ້ງ",
+            "ເກມກະດານ ຫຼື ເກມທີ່ຫຼິ້ນນຳກັນ",
+            "ກິດຈະກຳດົນຕີ",
+            "ງານບຸນ",
+            "ລົມເລື່ອງຄວາມເຊື່ອ",
+            "ແບ່ງປັນປຶ້ມ",
+            "ອື່ນໆ (ກະລຸນາລະບຸ)",
+            "ຍັງບໍ່ມີ"
+          ]
+        },
+        "s2q12": {
+          "text": "ທ່ານມີຄຳແນະນຳ ຫຼື ຢາກບອກຫຍັງກັບພວກເຮົາອີກບໍ?"
+        },
+        "s2q13": {
+          "text": "ຖ້າທ່ານຍັງສົງໄສ ຫຼື ມີຄຳຖາມກ່ຽວກັບຄວາມເຊື່ອຄຣິສຕຽນ ຫຼື ຢາກຮູ້ເພີ່ມ ພວກເຮົາຍິນດີລົມຕໍ່. ທ່ານຢາກໃຫ້ພວກເຮົາຕິດຕໍ່ພາຍຫຼັງບໍ?",
+          "options": [
+            "ຢາກລົມເລື່ອງຄວາມເຊື່ອເພີ່ມ",
+            "ຢາກໄດ້ຮັບຂ່າວງານຄັ້ງຕໍ່ໄປ",
+            "ທັງສອງຢ່າງ",
+            "ຍັງບໍ່ຕ້ອງການ"
+          ]
+        },
+        "s2q14": {
+          "text": "ຖ້າສະດວກ ຍິນດີໃຫ້ທ່ານຝາກຊື່ ແລະ ຊ່ອງທາງຕິດຕໍ່ໄວ້.",
+          "hint": "ຊື່ທີ່ໃຊ້ເອີ້ນ: __________    WeChat ຫຼື ຊ່ອງທາງອື່ນ: __________ ຂໍ້ມູນຕິດຕໍ່ຈະໃຊ້ສະເພາະການລົມຕໍ່ ຫຼື ການເຊີນງານຕາມທີ່ທ່ານເລືອກ, ຈະບໍ່ເປີດເຜີຍ, ແລະ ຈະຝາກ ຫຼື ບໍ່ ແມ່ນຂຶ້ນກັບທ່ານທັງໝົດ."
+        }
+      }
+    }
+  }
+}

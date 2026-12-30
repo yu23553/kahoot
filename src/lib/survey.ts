@@ -1,8 +1,12 @@
-export type SurveyQuestionType = 'choice' | 'fill' | 'multi' | 'order' | 'scale'
+export type SurveyQuestionType = 'choice' | 'fill' | 'multi' | 'order' | 'scale' | 'matrix'
+
+export const SURVEY_LANGS = ['zh', 'en', 'th', 'id', 'uz', 'lo'] as const
+export type SurveyLang = (typeof SURVEY_LANGS)[number]
 
 export type SurveyShowIf = {
   questionId: string
   optionIndex: number
+  optionIndexes?: number[]
 }
 
 export type SurveyJumpIf = {
@@ -15,12 +19,30 @@ export type SurveyLinkedFrom = {
   optionSets: Record<string, string[]>
 }
 
+export type SurveyQuestionLocale = {
+  text?: string
+  options?: string[]
+  rows?: string[]
+  hint?: string
+}
+
+export type SurveyLocale = {
+  title?: string
+  intro?: string
+  closing?: string
+  questions?: Record<string, SurveyQuestionLocale>
+}
+
 export type SurveyQuestion = {
   id: string
   type: SurveyQuestionType
   text: string
   options?: string[]
-  maxSelect?: 2 | 3
+  rows?: string[]
+  hint?: string
+  maxSelect?: number
+  exclusiveOptionIndexes?: number[]
+  otherOptionIndex?: number
   required?: boolean
   showIf?: SurveyShowIf
   jumpIf?: SurveyJumpIf
@@ -31,6 +53,10 @@ export type RemoteSurvey = {
   id: string
   ownerId: string
   title: string
+  intro?: string
+  closing?: string
+  defaultLanguage?: SurveyLang
+  locales?: Partial<Record<SurveyLang, SurveyLocale>>
   questions: SurveyQuestion[]
   createdAt: number
   updatedAt: number
@@ -39,6 +65,10 @@ export type RemoteSurvey = {
 export type PublicSurvey = {
   id: string
   title: string
+  intro?: string
+  closing?: string
+  defaultLanguage?: SurveyLang
+  locales?: Partial<Record<SurveyLang, SurveyLocale>>
   questions: SurveyQuestion[]
 }
 
@@ -51,15 +81,22 @@ export type SurveyResponseRecord = {
 
 export type SurveyAnswer =
   | { kind: 'index'; value: number }
-  | { kind: 'indexes'; value: number[] }
+  | { kind: 'indexes'; value: number[]; otherText?: string }
   | { kind: 'text'; value: string }
   | { kind: 'order'; value: number[] }
+  | { kind: 'matrix'; value: number[] }
 
 export const NEW_SURVEY_ID = 'new'
-export const SURVEY_TYPES: SurveyQuestionType[] = ['choice', 'multi', 'fill', 'order', 'scale']
+export const SURVEY_TYPES: SurveyQuestionType[] = ['choice', 'multi', 'fill', 'order', 'scale', 'matrix']
+export const SURVEY_OPTION_CAP = 20
+export const SURVEY_TITLE_MAX = 120
 
 export function questionNeedsOptions(type: SurveyQuestionType) {
   return type !== 'fill'
+}
+
+export function isSurveyLang(value: unknown): value is SurveyLang {
+  return typeof value === 'string' && (SURVEY_LANGS as readonly string[]).includes(value)
 }
 
 /** HTTP 公网 IP 不是安全上下文，浏览器没有 crypto.randomUUID。 */
@@ -82,6 +119,20 @@ function newQuestionId() {
 
 export function isRequired(question: SurveyQuestion) {
   return question.required !== false
+}
+
+export function multiMaxSelect(question: SurveyQuestion) {
+  const optionCount = question.options?.length ?? 0
+  if (typeof question.maxSelect === 'number' && Number.isInteger(question.maxSelect) && question.maxSelect >= 2) {
+    return optionCount > 0 ? Math.min(question.maxSelect, optionCount) : question.maxSelect
+  }
+  return 2
+}
+
+export function showIfIndexes(showIf: SurveyShowIf | undefined) {
+  if (!showIf) return []
+  if (Array.isArray(showIf.optionIndexes) && showIf.optionIndexes.length > 0) return showIf.optionIndexes
+  return Number.isInteger(showIf.optionIndex) ? [showIf.optionIndex] : []
 }
 
 export function emptyChoiceQuestion(): SurveyQuestion {
@@ -134,12 +185,35 @@ export function emptyScaleQuestion(labels: string[]): SurveyQuestion {
   }
 }
 
+export function emptyMatrixQuestion(labels: string[]): SurveyQuestion {
+  return {
+    id: newQuestionId(),
+    type: 'matrix',
+    text: '',
+    rows: ['', ''],
+    options: labels.length >= 2 ? labels : ['', ''],
+    required: true,
+  }
+}
+
 export function emptyQuestion(type: SurveyQuestionType, scaleLabels: string[]): SurveyQuestion {
   if (type === 'fill') return emptyFillQuestion()
   if (type === 'multi') return emptyMultiQuestion()
   if (type === 'order') return emptyOrderQuestion()
   if (type === 'scale') return emptyScaleQuestion(scaleLabels)
+  if (type === 'matrix') return emptyMatrixQuestion(scaleLabels)
   return emptyChoiceQuestion()
+}
+
+function copyShowIf(showIf: SurveyShowIf | undefined): SurveyShowIf | undefined {
+  if (!showIf?.questionId) return undefined
+  const optionIndexes = Array.isArray(showIf.optionIndexes)
+    ? showIf.optionIndexes.filter((idx) => Number.isInteger(idx) && idx >= 0)
+    : []
+  const optionIndex = Number.isInteger(showIf.optionIndex) ? showIf.optionIndex : optionIndexes[0] ?? 0
+  return optionIndexes.length > 0
+    ? { questionId: showIf.questionId, optionIndex, optionIndexes }
+    : { questionId: showIf.questionId, optionIndex }
 }
 
 export function hydrateQuestions(questions: SurveyQuestion[], scaleLabels: string[]): SurveyQuestion[] {
@@ -152,7 +226,9 @@ export function hydrateQuestions(questions: SurveyQuestion[], scaleLabels: strin
       text: q.text || '',
       required: q.required !== false,
     }
-    if (q.showIf?.questionId) next.showIf = { ...q.showIf }
+    if (q.hint) next.hint = q.hint
+    const showIf = copyShowIf(q.showIf)
+    if (showIf) next.showIf = showIf
     if (q.jumpIf?.targetQuestionId) next.jumpIf = { ...q.jumpIf }
     if (q.linkedFrom?.questionId) {
       next.linkedFrom = {
@@ -165,8 +241,21 @@ export function hydrateQuestions(questions: SurveyQuestion[], scaleLabels: strin
       next.options = q.options && q.options.length >= 2 ? [...q.options] : [...scaleLabels]
       return next
     }
+    if (type === 'matrix') {
+      next.rows = q.rows && q.rows.length >= 1 ? [...q.rows] : ['', '']
+      next.options = q.options && q.options.length >= 2 ? [...q.options] : [...scaleLabels]
+      return next
+    }
     next.options = q.options && q.options.length >= 2 ? [...q.options] : type === 'choice' ? ['', ''] : ['', '', '']
-    if (type === 'multi') next.maxSelect = q.maxSelect === 3 ? 3 : 2
+    if (type === 'multi') {
+      next.maxSelect = typeof q.maxSelect === 'number' && q.maxSelect >= 2 ? q.maxSelect : 2
+      if (Array.isArray(q.exclusiveOptionIndexes) && q.exclusiveOptionIndexes.length) {
+        next.exclusiveOptionIndexes = [...q.exclusiveOptionIndexes]
+      }
+      if (typeof q.otherOptionIndex === 'number' && q.otherOptionIndex >= 0) {
+        next.otherOptionIndex = q.otherOptionIndex
+      }
+    }
     return next
   })
 }

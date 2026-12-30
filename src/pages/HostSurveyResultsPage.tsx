@@ -5,14 +5,15 @@ import { useAuth } from '../context/AuthContext'
 import { useUiLanguage } from '../context/UiLanguageContext'
 import { api } from '../lib/api'
 import { formatSurveyAnswer } from '../lib/surveyAnswerText'
-import { hydrateQuestions, type RemoteSurvey, type SurveyResponseRecord } from '../lib/survey'
+import { type RemoteSurvey, type SurveyResponseRecord } from '../lib/survey'
+import { localizeSurvey, localizedHydratedQuestions } from '../lib/surveyLocale'
 
 export default function HostSurveyResultsPage() {
   const { id } = useParams()
   const navigate = useNavigate()
   const { user, loading: authLoading } = useAuth()
-  const { t } = useUiLanguage()
-  const [survey, setSurvey] = useState<RemoteSurvey | null>(null)
+  const { t, lang } = useUiLanguage()
+  const [rawSurvey, setRawSurvey] = useState<RemoteSurvey | null>(null)
   const [responses, setResponses] = useState<SurveyResponseRecord[]>([])
   const [error, setError] = useState('')
 
@@ -27,11 +28,18 @@ export default function HostSurveyResultsPage() {
     if (!id) return
     Promise.all([api.getSurvey(user.token, id), api.listSurveyResponses(user.token, id)])
       .then(([item, rows]) => {
-        setSurvey({ ...item, questions: hydrateQuestions(item.questions, scaleLabels) })
+        setRawSurvey(item)
         setResponses(rows)
       })
       .catch((e) => setError(e instanceof Error ? e.message : t('common.loadFailed')))
   }, [user, authLoading, navigate, id, t])
+
+  const survey = rawSurvey
+    ? {
+        ...localizeSurvey(rawSurvey, lang),
+        questions: localizedHydratedQuestions(rawSurvey, lang, scaleLabels),
+      }
+    : null
 
   if (authLoading || !user || (!survey && !error)) {
     return (

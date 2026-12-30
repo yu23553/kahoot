@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { SaveResultDialog } from '../components/SaveResultDialog'
 import { Logo } from '../components/ui'
@@ -11,11 +11,15 @@ import {
   hydrateQuestions,
   NEW_SURVEY_ID,
   questionNeedsOptions,
+  showIfIndexes,
+  SURVEY_OPTION_CAP,
+  SURVEY_TITLE_MAX,
   SURVEY_TYPES,
   type RemoteSurvey,
   type SurveyQuestion,
   type SurveyQuestionType,
 } from '../lib/survey'
+import { localizeSurvey, writeQuestionLocale, writeSurveyField } from '../lib/surveyLocale'
 
 function scaleLabels(t: (key: string) => string) {
   return [t('survey.scale1'), t('survey.scale2'), t('survey.scale3'), t('survey.scale4'), t('survey.scale5')]
@@ -31,6 +35,7 @@ function emptyDraft(ownerId: string, title: string): RemoteSurvey {
     id: NEW_SURVEY_ID,
     ownerId,
     title,
+    defaultLanguage: 'zh',
     questions: starterQuestions(),
     createdAt: now,
     updatedAt: now,
@@ -42,6 +47,7 @@ function typeLabelKey(type: SurveyQuestionType) {
   if (type === 'multi') return 'survey.typeMulti'
   if (type === 'order') return 'survey.typeOrder'
   if (type === 'scale') return 'survey.typeScale'
+  if (type === 'matrix') return 'survey.typeMatrix'
   return 'survey.typeChoice'
 }
 
@@ -49,23 +55,45 @@ function canDriveLogic(type: SurveyQuestionType) {
   return type === 'choice' || type === 'multi' || type === 'scale'
 }
 
+function syncLocaleLists(survey: RemoteSurvey, question: SurveyQuestion): RemoteSurvey {
+  if (!survey.locales) return survey
+  const locales = { ...survey.locales }
+  for (const [lang, locale] of Object.entries(locales)) {
+    if (!locale?.questions?.[question.id]) continue
+    const current = { ...locale.questions[question.id] }
+    if (question.options) {
+      current.options = question.options.map((item, index) => current.options?.[index] ?? item)
+    }
+    if (question.rows) {
+      current.rows = question.rows.map((item, index) => current.rows?.[index] ?? item)
+    }
+    locales[lang as keyof typeof locales] = {
+      ...locale,
+      questions: { ...locale.questions, [question.id]: current },
+    }
+  }
+  return { ...survey, locales }
+}
+
 export default function HostSurveyEditPage() {
   const { id } = useParams()
   const navigate = useNavigate()
   const { user, loading: authLoading } = useAuth()
-  const { t } = useUiLanguage()
+  const { t, lang } = useUiLanguage()
   const labels = scaleLabels(t)
   const [survey, setSurvey] = useState<RemoteSurvey | null>(() =>
     id === NEW_SURVEY_ID ? emptyDraft('', t('survey.defaultTitle')) : null,
-  )
-  const [title, setTitle] = useState(() => (id === NEW_SURVEY_ID ? t('survey.defaultTitle') : ''))
-  const [questions, setQuestions] = useState<SurveyQuestion[]>(() =>
-    id === NEW_SURVEY_ID ? starterQuestions() : [],
   )
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
   const [saveResult, setSaveResult] = useState<'success' | 'failure' | null>(null)
   const createdIdRef = useRef<string | null>(null)
+
+  const view = useMemo(() => (survey ? localizeSurvey(survey, lang) : null), [survey, lang])
+  const questions = view?.questions ?? []
+  const title = view?.title ?? ''
+  const intro = view?.intro ?? ''
+  const closing = view?.closing ?? ''
 
   useEffect(() => {
     if (authLoading) return
@@ -82,8 +110,6 @@ export default function HostSurveyEditPage() {
       }
       const draft = emptyDraft(user.id, t('survey.defaultTitle'))
       setSurvey(draft)
-      setTitle(draft.title)
-      setQuestions(draft.questions)
       setError('')
       return
     }
@@ -93,47 +119,92 @@ export default function HostSurveyEditPage() {
     api
       .getSurvey(user.token, id)
       .then((item) => {
-        setSurvey(item)
-        setTitle(item.title)
-        setQuestions(hydrateQuestions(item.questions, labels))
+        setSurvey({
+          ...item,
+          questions: hydrateQuestions(item.questions, labels),
+        })
       })
       .catch((e) => setError(e instanceof Error ? e.message : t('common.loadFailed')))
-  }, [user, authLoading, navigate, id, t])
+    // 切换网站语言时不要重新拉取，避免冲掉尚未保存、且已按当前语言展开的编辑。
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user, authLoading, navigate, id])
 
-  const updateQuestion = (index: number, patch: Partial<SurveyQuestion>) => {
-    setQuestions((prev) => prev.map((q, i) => (i === index ? { ...q, ...patch } : q)))
+  const patchCanonicalQuestion = (index: number, patch: Partial<SurveyQuestion>) => {
+    setSurvey((prev) => {
+      if (!prev) return prev
+      const questionsNext = prev.questions.map((q, i) => (i === index ? { ...q, ...patch } : q))
+      return syncLocaleLists({ ...prev, questions: questionsNext }, questionsNext[index])
+    })
+  }
+
+  const updateQuestionText = (index: number, patch: { text?: string; options?: string[]; rows?: string[]; hint?: string }) => {
+    setSurvey((prev) => {
+      if (!prev) return prev
+      const question = prev.questions[index]
+      if (!question) return prev
+      let next = writeQuestionLocale(prev, lang, question.id, patch)
+      if (patch.options || patch.rows) {
+        const fallback = prev.defaultLanguage || 'zh'
+        next = {
+          ...next,
+          questions: next.questions.map((item, i) => {
+            if (i !== index) return item
+            if (lang === fallback) {
+              return {
+                ...item,
+                options: patch.options ?? item.options,
+                rows: patch.rows ?? item.rows,
+              }
+            }
+            return {
+              ...item,
+              options: patch.options
+                ? patch.options.map((opt, oi) => item.options?.[oi] || opt)
+                : item.options,
+              rows: patch.rows ? patch.rows.map((row, ri) => item.rows?.[ri] || row) : item.rows,
+            }
+          }),
+        }
+        next = syncLocaleLists(next, next.questions[index])
+      }
+      return next
+    })
   }
 
   const changeType = (index: number, type: SurveyQuestionType) => {
-    setQuestions((prev) =>
-      prev.map((q, i) => {
+    setSurvey((prev) => {
+      if (!prev) return prev
+      const questionsNext = prev.questions.map((q, i) => {
         if (i !== index) return q
         const next = emptyQuestion(type, labels)
         return {
           ...next,
           id: q.id,
           text: q.text,
+          hint: q.hint,
           required: q.required !== false,
           showIf: q.showIf,
           options:
             type === 'fill'
               ? undefined
-              : type === 'scale'
+              : type === 'scale' || type === 'matrix'
                 ? labels
                 : q.options && q.options.length >= 2
                   ? q.options
                   : next.options,
+          rows: type === 'matrix' ? (q.rows && q.rows.length ? q.rows : next.rows) : undefined,
           jumpIf: canDriveLogic(type) ? q.jumpIf : undefined,
-          linkedFrom: questionNeedsOptions(type) ? q.linkedFrom : undefined,
+          linkedFrom: questionNeedsOptions(type) && type !== 'matrix' ? q.linkedFrom : undefined,
         }
-      }),
-    )
+      })
+      return { ...prev, questions: questionsNext }
+    })
   }
 
   const save = async (e?: FormEvent) => {
     e?.preventDefault()
-    if (!user || !id) return
-    if (!title.trim()) {
+    if (!user || !id || !survey) return
+    if (!survey.title.trim()) {
       setError(t('survey.needTitle'))
       setSaveResult('failure')
       return
@@ -143,8 +214,12 @@ export default function HostSurveyEditPage() {
     setSaveResult(null)
     try {
       const payload = {
-        title: title.trim(),
-        questions: questions.map((question) => {
+        title: survey.title.trim(),
+        intro: survey.intro,
+        closing: survey.closing,
+        defaultLanguage: survey.defaultLanguage || 'zh',
+        locales: survey.locales,
+        questions: survey.questions.map((question) => {
           if (!question.linkedFrom) return question
           const optionSets: Record<string, string[]> = {}
           for (const [key, value] of Object.entries(question.linkedFrom.optionSets)) {
@@ -161,9 +236,7 @@ export default function HostSurveyEditPage() {
         createdIdRef.current = saved.id
         navigate(`/host/survey/${saved.id}`, { replace: true })
       }
-      setSurvey(saved)
-      setTitle(saved.title)
-      setQuestions(hydrateQuestions(saved.questions, labels))
+      setSurvey({ ...saved, questions: hydrateQuestions(saved.questions, labels) })
       setSaveResult('success')
     } catch (err) {
       setError(err instanceof Error ? err.message : t('common.saveFailed'))
@@ -181,7 +254,7 @@ export default function HostSurveyEditPage() {
     )
   }
 
-  if (!survey) {
+  if (!survey || !view) {
     return (
       <div className="bg-kahoot-gradient flex min-h-dvh items-center justify-center text-white">
         {error || t('common.loadFailed')}
@@ -229,12 +302,27 @@ export default function HostSurveyEditPage() {
           <div>
             <h1 className="font-display text-3xl font-black text-white">{t('survey.editTitle')}</h1>
             <p className="mt-1 text-sm text-white/70">{t('survey.noScore')}</p>
+            <p className="mt-1 text-sm text-white/70">{t('survey.contentLangHint')}</p>
           </div>
           <input
             value={title}
-            onChange={(e) => setTitle(e.target.value.slice(0, 80))}
+            onChange={(e) => setSurvey((prev) => (prev ? writeSurveyField(prev, lang, 'title', e.target.value.slice(0, SURVEY_TITLE_MAX)) : prev))}
             placeholder={t('survey.titlePlaceholder')}
             className="w-full rounded-xl bg-white px-4 py-3 font-black text-kahoot-purple outline-none"
+          />
+          <textarea
+            value={intro}
+            onChange={(e) => setSurvey((prev) => (prev ? writeSurveyField(prev, lang, 'intro', e.target.value) : prev))}
+            placeholder={t('survey.introPlaceholder')}
+            rows={3}
+            className="w-full rounded-xl bg-white px-4 py-3 text-sm font-bold text-kahoot-purple outline-none"
+          />
+          <textarea
+            value={closing}
+            onChange={(e) => setSurvey((prev) => (prev ? writeSurveyField(prev, lang, 'closing', e.target.value) : prev))}
+            placeholder={t('survey.closingPlaceholder')}
+            rows={3}
+            className="w-full rounded-xl bg-white px-4 py-3 text-sm font-bold text-kahoot-purple outline-none"
           />
 
           {questions.map((q, qi) => {
@@ -243,6 +331,7 @@ export default function HostSurveyEditPage() {
             const logicSources = earlier.filter((item) => canDriveLogic(item.type))
             const showSource = logicSources.find((item) => item.id === q.showIf?.questionId)
             const linkSource = logicSources.find((item) => item.id === q.linkedFrom?.questionId)
+            const selectedShow = new Set(showIfIndexes(q.showIf))
             return (
               <article key={q.id} className="space-y-3 rounded-2xl bg-white p-4 text-kahoot-purple shadow-lg sm:p-5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -263,14 +352,18 @@ export default function HostSurveyEditPage() {
                       <input
                         type="checkbox"
                         checked={q.required !== false}
-                        onChange={(e) => updateQuestion(qi, { required: e.target.checked })}
+                        onChange={(e) => patchCanonicalQuestion(qi, { required: e.target.checked })}
                       />
                       {t('survey.required')}
                     </label>
                     <button
                       type="button"
                       disabled={questions.length <= 1}
-                      onClick={() => setQuestions((prev) => prev.filter((_, i) => i !== qi))}
+                      onClick={() =>
+                        setSurvey((prev) =>
+                          prev ? { ...prev, questions: prev.questions.filter((_, i) => i !== qi) } : prev,
+                        )
+                      }
                       className="rounded-lg bg-answer-red/10 px-3 py-1.5 text-sm font-bold text-answer-red disabled:opacity-40"
                     >
                       {t('survey.deleteQuestion')}
@@ -280,14 +373,58 @@ export default function HostSurveyEditPage() {
 
                 <textarea
                   value={q.text}
-                  onChange={(e) => updateQuestion(qi, { text: e.target.value })}
+                  onChange={(e) => updateQuestionText(qi, { text: e.target.value })}
                   placeholder={t('survey.questionText')}
                   rows={2}
                   className="w-full resize-y rounded-xl border-2 border-kahoot-purple/15 px-3 py-2 font-bold outline-none focus:border-kahoot-purple"
                 />
+                <textarea
+                  value={q.hint ?? ''}
+                  onChange={(e) => updateQuestionText(qi, { hint: e.target.value })}
+                  placeholder={t('survey.hintPlaceholder')}
+                  rows={2}
+                  className="w-full resize-y rounded-xl border-2 border-kahoot-purple/15 px-3 py-2 text-sm font-bold outline-none focus:border-kahoot-purple"
+                />
+
+                {q.type === 'matrix' && (
+                  <div className="space-y-2">
+                    <p className="text-xs font-black">{t('survey.matrixRows')}</p>
+                    {(q.rows ?? ['']).map((row, ri) => (
+                      <div key={ri} className="flex gap-2">
+                        <input
+                          value={row}
+                          onChange={(e) => {
+                            const rows = [...(q.rows ?? [''])]
+                            rows[ri] = e.target.value
+                            updateQuestionText(qi, { rows })
+                          }}
+                          placeholder={t('survey.rowN', { n: ri + 1 })}
+                          className="min-w-0 flex-1 rounded-lg border-2 border-kahoot-purple/15 px-3 py-2 text-sm font-semibold outline-none focus:border-kahoot-purple"
+                        />
+                        <button
+                          type="button"
+                          disabled={(q.rows?.length ?? 0) <= 1}
+                          onClick={() => updateQuestionText(qi, { rows: (q.rows ?? []).filter((_, i) => i !== ri) })}
+                          className="rounded-lg bg-answer-red/10 px-3 text-sm font-bold text-answer-red disabled:opacity-40"
+                        >
+                          {t('survey.remove')}
+                        </button>
+                      </div>
+                    ))}
+                    <button
+                      type="button"
+                      disabled={(q.rows?.length ?? 0) >= SURVEY_OPTION_CAP}
+                      onClick={() => updateQuestionText(qi, { rows: [...(q.rows ?? []), ''] })}
+                      className="text-sm font-bold text-kahoot-purple disabled:opacity-40"
+                    >
+                      {t('survey.addRow')}
+                    </button>
+                  </div>
+                )}
 
                 {questionNeedsOptions(q.type) && (
                   <div className="space-y-2">
+                    {q.type === 'matrix' && <p className="text-xs font-black">{t('survey.matrixCols')}</p>}
                     {(q.options ?? ['', '']).map((opt, oi) => (
                       <div key={oi} className="flex gap-2">
                         <input
@@ -295,7 +432,7 @@ export default function HostSurveyEditPage() {
                           onChange={(e) => {
                             const options = [...(q.options ?? ['', ''])]
                             options[oi] = e.target.value
-                            updateQuestion(qi, { options })
+                            updateQuestionText(qi, { options })
                           }}
                           placeholder={t('survey.optionN', { n: oi + 1 })}
                           className="min-w-0 flex-1 rounded-lg border-2 border-kahoot-purple/15 px-3 py-2 text-sm font-semibold outline-none focus:border-kahoot-purple"
@@ -304,7 +441,7 @@ export default function HostSurveyEditPage() {
                           type="button"
                           disabled={(q.options?.length ?? 0) <= 2}
                           onClick={() =>
-                            updateQuestion(qi, {
+                            updateQuestionText(qi, {
                               options: (q.options ?? []).filter((_, i) => i !== oi),
                             })
                           }
@@ -316,8 +453,8 @@ export default function HostSurveyEditPage() {
                     ))}
                     <button
                       type="button"
-                      disabled={(q.options?.length ?? 0) >= 8}
-                      onClick={() => updateQuestion(qi, { options: [...(q.options ?? []), ''] })}
+                      disabled={(q.options?.length ?? 0) >= SURVEY_OPTION_CAP}
+                      onClick={() => updateQuestionText(qi, { options: [...(q.options ?? []), ''] })}
                       className="text-sm font-bold text-kahoot-purple disabled:opacity-40"
                     >
                       {t('survey.addOption')}
@@ -329,12 +466,23 @@ export default function HostSurveyEditPage() {
                   <label className="flex flex-wrap items-center gap-2 text-sm font-bold">
                     {t('survey.maxSelect')}
                     <select
-                      value={q.maxSelect === 3 ? 3 : 2}
-                      onChange={(e) => updateQuestion(qi, { maxSelect: Number(e.target.value) === 3 ? 3 : 2 })}
+                      value={
+                        (q.maxSelect ?? 2) >= (q.options?.length ?? 0) && (q.options?.length ?? 0) > 3
+                          ? 'all'
+                          : q.maxSelect === 3
+                            ? 3
+                            : 2
+                      }
+                      onChange={(e) =>
+                        patchCanonicalQuestion(qi, {
+                          maxSelect: e.target.value === 'all' ? (q.options?.length ?? 2) : Number(e.target.value) === 3 ? 3 : 2,
+                        })
+                      }
                       className="rounded-lg border-2 border-kahoot-purple/15 px-2 py-1.5 outline-none"
                     >
                       <option value={2}>{t('survey.maxSelectN', { n: 2 })}</option>
                       <option value={3}>{t('survey.maxSelectN', { n: 3 })}</option>
+                      {(q.options?.length ?? 0) > 3 && <option value="all">{t('survey.maxSelectAll')}</option>}
                     </select>
                   </label>
                 )}
@@ -348,6 +496,9 @@ export default function HostSurveyEditPage() {
                 {q.type === 'scale' && (
                   <p className="text-xs font-bold text-kahoot-purple/60">{t('survey.scaleHint')}</p>
                 )}
+                {q.type === 'matrix' && (
+                  <p className="text-xs font-bold text-kahoot-purple/60">{t('survey.matrixHint')}</p>
+                )}
 
                 {qi > 0 && (
                   <div className="space-y-2 rounded-xl bg-kahoot-purple/5 p-3">
@@ -358,8 +509,8 @@ export default function HostSurveyEditPage() {
                         value={q.showIf?.questionId || ''}
                         onChange={(e) => {
                           const questionId = e.target.value
-                          updateQuestion(qi, {
-                            showIf: questionId ? { questionId, optionIndex: 0 } : undefined,
+                          patchCanonicalQuestion(qi, {
+                            showIf: questionId ? { questionId, optionIndex: 0, optionIndexes: [0] } : undefined,
                           })
                         }}
                         className="w-full rounded-lg border-2 border-kahoot-purple/15 px-2 py-1.5 outline-none"
@@ -373,27 +524,37 @@ export default function HostSurveyEditPage() {
                       </select>
                     </label>
                     {showSource && (
-                      <select
-                        value={q.showIf?.optionIndex ?? 0}
-                        onChange={(e) =>
-                          updateQuestion(qi, {
-                            showIf: {
-                              questionId: showSource.id,
-                              optionIndex: Number(e.target.value),
-                            },
-                          })
-                        }
-                        className="w-full rounded-lg border-2 border-kahoot-purple/15 px-2 py-1.5 text-sm font-bold outline-none"
-                      >
+                      <div className="space-y-1">
                         {(showSource.options ?? []).map((opt, oi) => (
-                          <option key={oi} value={oi}>
+                          <label key={oi} className="flex items-center gap-2 text-sm font-bold">
+                            <input
+                              type="checkbox"
+                              checked={selectedShow.has(oi)}
+                              onChange={() => {
+                                const next = selectedShow.has(oi)
+                                  ? [...selectedShow].filter((idx) => idx !== oi)
+                                  : [...selectedShow, oi]
+                                if (!next.length) {
+                                  patchCanonicalQuestion(qi, { showIf: undefined })
+                                  return
+                                }
+                                next.sort((a, b) => a - b)
+                                patchCanonicalQuestion(qi, {
+                                  showIf: {
+                                    questionId: showSource.id,
+                                    optionIndex: next[0],
+                                    optionIndexes: next,
+                                  },
+                                })
+                              }}
+                            />
                             {t('survey.showIfOption', { label: opt || t('survey.optionN', { n: oi + 1 }) })}
-                          </option>
+                          </label>
                         ))}
-                      </select>
+                      </div>
                     )}
 
-                    {questionNeedsOptions(q.type) && (
+                    {questionNeedsOptions(q.type) && q.type !== 'matrix' && (
                       <>
                         <label className="block space-y-1 text-sm font-bold">
                           {t('survey.linkedFrom')}
@@ -402,7 +563,7 @@ export default function HostSurveyEditPage() {
                             onChange={(e) => {
                               const questionId = e.target.value
                               if (!questionId) {
-                                updateQuestion(qi, { linkedFrom: undefined })
+                                patchCanonicalQuestion(qi, { linkedFrom: undefined })
                                 return
                               }
                               const source = logicSources.find((item) => item.id === questionId)
@@ -410,7 +571,7 @@ export default function HostSurveyEditPage() {
                               ;(source?.options ?? []).forEach((_, oi) => {
                                 optionSets[String(oi)] = [...(q.options ?? ['', ''])]
                               })
-                              updateQuestion(qi, { linkedFrom: { questionId, optionSets } })
+                              patchCanonicalQuestion(qi, { linkedFrom: { questionId, optionSets } })
                             }}
                             className="w-full rounded-lg border-2 border-kahoot-purple/15 px-2 py-1.5 outline-none"
                           >
@@ -435,7 +596,7 @@ export default function HostSurveyEditPage() {
                                   onChange={(e) => {
                                     const optionSets = { ...(q.linkedFrom?.optionSets ?? {}) }
                                     optionSets[String(oi)] = e.target.value.split('\n')
-                                    updateQuestion(qi, {
+                                    patchCanonicalQuestion(qi, {
                                       linkedFrom: { questionId: linkSource.id, optionSets },
                                     })
                                   }}
@@ -459,10 +620,10 @@ export default function HostSurveyEditPage() {
                         value={q.jumpIf ? String(q.jumpIf.optionIndex) : ''}
                         onChange={(e) => {
                           if (e.target.value === '') {
-                            updateQuestion(qi, { jumpIf: undefined })
+                            patchCanonicalQuestion(qi, { jumpIf: undefined })
                             return
                           }
-                          updateQuestion(qi, {
+                          patchCanonicalQuestion(qi, {
                             jumpIf: {
                               optionIndex: Number(e.target.value),
                               targetQuestionId: q.jumpIf?.targetQuestionId || later[0].id,
@@ -483,7 +644,7 @@ export default function HostSurveyEditPage() {
                       <select
                         value={q.jumpIf.targetQuestionId}
                         onChange={(e) =>
-                          updateQuestion(qi, {
+                          patchCanonicalQuestion(qi, {
                             jumpIf: { optionIndex: q.jumpIf!.optionIndex, targetQuestionId: e.target.value },
                           })
                         }
@@ -508,12 +669,16 @@ export default function HostSurveyEditPage() {
           {error && <p className="font-bold text-red-200">{error}</p>}
 
           <div className="sticky bottom-4 flex flex-col gap-2">
-            <div className="flex flex-col gap-2 sm:flex-row">
+            <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
               {SURVEY_TYPES.map((type) => (
                 <button
                   key={type}
                   type="button"
-                  onClick={() => setQuestions((prev) => [...prev, emptyQuestion(type, labels)])}
+                  onClick={() =>
+                    setSurvey((prev) =>
+                      prev ? { ...prev, questions: [...prev.questions, emptyQuestion(type, labels)] } : prev,
+                    )
+                  }
                   className="flex-1 rounded-xl border-2 border-white/40 bg-white/10 py-3 font-black text-white hover:bg-white/20"
                 >
                   {t(
@@ -525,7 +690,9 @@ export default function HostSurveyEditPage() {
                           ? 'survey.addMulti'
                           : type === 'order'
                             ? 'survey.addOrder'
-                            : 'survey.addScale',
+                            : type === 'matrix'
+                              ? 'survey.addMatrix'
+                              : 'survey.addScale',
                   )}
                 </button>
               ))}

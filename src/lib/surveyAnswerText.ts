@@ -13,11 +13,21 @@ export function formatSurveyAnswer(
   if (answer.kind === 'index') return options[answer.value] || emptyLabel
   if (answer.kind === 'indexes') {
     const labels = answer.value.map((idx) => options[idx]).filter(Boolean)
+    if (answer.otherText?.trim()) labels.push(answer.otherText.trim())
     return labels.length ? labels.join('、') : emptyLabel
   }
   if (answer.kind === 'order') {
     const labels = answer.value.map((idx) => options[idx]).filter(Boolean)
     return labels.length ? labels.map((label, i) => `${i + 1}. ${label}`).join('；') : emptyLabel
+  }
+  if (answer.kind === 'matrix') {
+    const rows = question.rows ?? []
+    const labels = answer.value.map((idx, ri) => {
+      const row = rows[ri]
+      const col = options[idx]
+      return row && col ? `${row}：${col}` : ''
+    }).filter(Boolean)
+    return labels.length ? labels.join('；') : emptyLabel
   }
   return emptyLabel
 }
