@@ -12,23 +12,29 @@ type Props = {
   onLimit?: (max: number) => void
 }
 
+const optionClass =
+  'flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border-2 border-kahoot-purple/20 px-4 py-3 text-base font-bold text-kahoot-purple sm:min-h-0 sm:gap-2 sm:border-kahoot-purple/10 sm:px-3 sm:py-2'
+const hintClass = 'text-sm font-bold text-kahoot-purple/80 sm:text-xs sm:text-kahoot-purple/60'
+const inputClass = 'h-5 w-5 shrink-0 accent-kahoot-purple sm:h-4 sm:w-4'
+
 export function SurveyQuestionBody({ question, options, answer, t, onChange, onLimit }: Props) {
   const rows = question.rows ?? []
 
   return (
     <>
-      <p className="text-lg font-black">{question.text}</p>
-      {question.hint && <p className="text-sm font-bold text-kahoot-purple/70">{question.hint}</p>}
+      <p className="text-xl font-black leading-snug sm:text-lg">{question.text}</p>
+      {question.hint && <p className="text-base font-bold text-kahoot-purple/80 sm:text-sm sm:text-kahoot-purple/70">{question.hint}</p>}
 
       {(question.type === 'choice' || question.type === 'scale') && (
-        <div className="space-y-2">
+        <div className="space-y-3 sm:space-y-2">
           {options.map((opt, oi) => (
-            <label key={oi} className="flex items-center gap-2 rounded-xl border-2 border-kahoot-purple/10 px-3 py-2 font-bold">
+            <label key={oi} className={optionClass}>
               <input
                 type="radio"
                 name={`q-${question.id}`}
                 checked={answer?.kind === 'index' && answer.value === oi}
                 onChange={() => onChange({ kind: 'index', value: oi })}
+                className={inputClass}
               />
               {opt}
             </label>
@@ -37,8 +43,8 @@ export function SurveyQuestionBody({ question, options, answer, t, onChange, onL
       )}
 
       {question.type === 'multi' && (
-        <div className="space-y-2">
-          <p className="text-xs font-bold text-kahoot-purple/60">
+        <div className="space-y-3 sm:space-y-2">
+          <p className={hintClass}>
             {multiMaxSelect(question) >= options.length
               ? t('survey.multiHintAll')
               : t('survey.multiHint', { n: multiMaxSelect(question) })}
@@ -48,7 +54,7 @@ export function SurveyQuestionBody({ question, options, answer, t, onChange, onL
             const checked = selected.includes(oi)
             const max = multiMaxSelect(question)
             return (
-              <label key={oi} className="flex items-center gap-2 rounded-xl border-2 border-kahoot-purple/10 px-3 py-2 font-bold">
+              <label key={oi} className={optionClass}>
                 <input
                   type="checkbox"
                   checked={checked}
@@ -65,6 +71,7 @@ export function SurveyQuestionBody({ question, options, answer, t, onChange, onL
                         : { kind: 'indexes', value: next },
                     )
                   }}
+                  className={inputClass}
                 />
                 {opt}
               </label>
@@ -78,7 +85,7 @@ export function SurveyQuestionBody({ question, options, answer, t, onChange, onL
                 onChange={(e) => onChange({ kind: 'indexes', value: answer.value, otherText: e.target.value })}
                 placeholder={t('survey.otherSpecify')}
                 rows={2}
-                className="w-full rounded-xl border-2 border-kahoot-purple/15 px-3 py-2 font-bold outline-none"
+                className="w-full rounded-xl border-2 border-kahoot-purple/20 px-4 py-3 text-base font-bold outline-none sm:border-kahoot-purple/15 sm:px-3 sm:py-2"
               />
             )}
         </div>
@@ -89,21 +96,24 @@ export function SurveyQuestionBody({ question, options, answer, t, onChange, onL
           value={answer?.kind === 'text' ? answer.value : ''}
           onChange={(e) => onChange({ kind: 'text', value: e.target.value })}
           rows={3}
-          className="w-full rounded-xl border-2 border-kahoot-purple/15 px-3 py-2 font-bold outline-none"
+          className="w-full rounded-xl border-2 border-kahoot-purple/20 px-4 py-3 text-base font-bold outline-none sm:border-kahoot-purple/15 sm:px-3 sm:py-2"
         />
       )}
 
       {question.type === 'matrix' && (
-        <div className="space-y-3">
-          <p className="text-xs font-bold text-kahoot-purple/60">{t('survey.matrixHint')}</p>
+        <div className="space-y-4 sm:space-y-3">
+          <p className={hintClass}>{t('survey.matrixHint')}</p>
           {rows.map((row, ri) => {
             const current = answer?.kind === 'matrix' ? answer.value[ri] : undefined
             return (
-              <div key={ri} className="space-y-2 rounded-xl border-2 border-kahoot-purple/10 p-3">
-                <p className="font-black">{row}</p>
-                <div className="space-y-1">
+              <div key={ri} className="space-y-3 rounded-xl border-2 border-kahoot-purple/15 p-4 sm:space-y-2 sm:border-kahoot-purple/10 sm:p-3">
+                <p className="text-base font-black">{row}</p>
+                <div className="space-y-2 sm:space-y-1">
                   {options.map((opt, oi) => (
-                    <label key={oi} className="flex items-center gap-2 text-sm font-bold">
+                    <label
+                      key={oi}
+                      className="flex min-h-12 cursor-pointer items-center gap-3 rounded-lg px-1 text-base font-bold sm:min-h-0 sm:gap-2 sm:px-0 sm:text-sm"
+                    >
                       <input
                         type="radio"
                         name={`q-${question.id}-r-${ri}`}
@@ -115,6 +125,7 @@ export function SurveyQuestionBody({ question, options, answer, t, onChange, onL
                           next[ri] = oi
                           onChange({ kind: 'matrix', value: next })
                         }}
+                        className={inputClass}
                       />
                       {opt}
                     </label>
@@ -127,12 +138,15 @@ export function SurveyQuestionBody({ question, options, answer, t, onChange, onL
       )}
 
       {question.type === 'order' && (
-        <div className="space-y-2">
-          <p className="text-xs font-bold text-kahoot-purple/60">{t('survey.orderHint')}</p>
+        <div className="space-y-3 sm:space-y-2">
+          <p className={hintClass}>{t('survey.orderHint')}</p>
           {(answer?.kind === 'order' ? answer.value : options.map((_, i) => i)).map((optIndex, rank) => (
-            <div key={`${optIndex}-${rank}`} className="flex items-center gap-2 rounded-xl border-2 border-kahoot-purple/10 px-3 py-2">
-              <span className="w-6 font-black">{rank + 1}</span>
-              <span className="flex-1 font-bold">{options[optIndex]}</span>
+            <div
+              key={`${optIndex}-${rank}`}
+              className="flex min-h-12 items-center gap-2 rounded-xl border-2 border-kahoot-purple/20 px-3 py-2 sm:min-h-0 sm:border-kahoot-purple/10 sm:px-3 sm:py-2"
+            >
+              <span className="w-6 text-base font-black sm:text-sm">{rank + 1}</span>
+              <span className="flex-1 text-base font-bold">{options[optIndex]}</span>
               <button
                 type="button"
                 disabled={rank === 0}
@@ -141,7 +155,7 @@ export function SurveyQuestionBody({ question, options, answer, t, onChange, onL
                   ;[order[rank - 1], order[rank]] = [order[rank], order[rank - 1]]
                   onChange({ kind: 'order', value: order })
                 }}
-                className="rounded-lg border-2 border-kahoot-purple/15 px-2 py-1 text-sm font-bold disabled:opacity-40"
+                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border-2 border-kahoot-purple/20 px-2 py-1 text-base font-bold disabled:opacity-40 sm:min-h-0 sm:min-w-0 sm:border-kahoot-purple/15 sm:text-sm"
               >
                 ↑
               </button>
@@ -153,7 +167,7 @@ export function SurveyQuestionBody({ question, options, answer, t, onChange, onL
                   ;[order[rank + 1], order[rank]] = [order[rank], order[rank + 1]]
                   onChange({ kind: 'order', value: order })
                 }}
-                className="rounded-lg border-2 border-kahoot-purple/15 px-2 py-1 text-sm font-bold disabled:opacity-40"
+                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border-2 border-kahoot-purple/20 px-2 py-1 text-base font-bold disabled:opacity-40 sm:min-h-0 sm:min-w-0 sm:border-kahoot-purple/15 sm:text-sm"
               >
                 ↓
               </button>

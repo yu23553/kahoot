@@ -49,6 +49,11 @@ select {
   font: inherit;
 }
 
+::placeholder {
+  color: rgb(70 23 143 / 0.62);
+  opacity: 1;
+}
+
 @keyframes pulse-pin {
   0%,
   100% {

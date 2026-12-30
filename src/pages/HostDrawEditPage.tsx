@@ -184,9 +184,9 @@ export default function HostDrawEditPage() {
   return (
     <div className="bg-kahoot-gradient min-h-dvh px-4 py-6 sm:py-10">
       <div className="mx-auto w-full max-w-3xl space-y-6">
-        <div className="flex items-center justify-between pr-28">
+        <div className="flex flex-col gap-2 pr-28 sm:flex-row sm:items-center sm:justify-between">
           <Logo size="sm" />
-          <Link to="/host/draw" className="text-sm font-bold text-white/80 hover:text-white">
+          <Link to="/host/draw" className="inline-flex min-h-11 items-center text-base font-bold text-white hover:text-white sm:min-h-0 sm:text-sm sm:text-white/80">
             {t('draw.backDrawHome')}
           </Link>
         </div>
@@ -195,7 +195,7 @@ export default function HostDrawEditPage() {
           <input
             value={title}
             onChange={(e) => setTitle(e.target.value.slice(0, 40))}
-            className="w-full rounded-xl bg-white px-4 py-3 font-black text-kahoot-purple outline-none"
+            className="w-full rounded-xl bg-white px-4 py-3 text-base font-black text-kahoot-purple outline-none"
           />
 
           <div className="flex flex-col gap-2 sm:flex-row">
@@ -203,20 +203,20 @@ export default function HostDrawEditPage() {
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
               placeholder={t('draw.addNamesPlaceholder')}
-              className="min-w-0 flex-1 rounded-xl bg-white px-4 py-3 font-bold text-kahoot-purple outline-none"
+              className="min-h-12 min-w-0 flex-1 rounded-xl bg-white px-4 py-3 text-base font-bold text-kahoot-purple outline-none sm:min-h-0"
             />
             <button
               type="button"
               onClick={addDraft}
-              className="rounded-xl bg-white/15 px-4 py-3 font-black text-white"
+              className="min-h-12 rounded-xl bg-white/20 px-4 py-3 text-base font-black text-white sm:min-h-0 sm:bg-white/15"
             >
               {t('draw.addNames')}
             </button>
           </div>
-          <p className="text-sm text-white/70">{t('draw.addNamesHint')}</p>
+          <p className="text-base leading-relaxed text-white/95 sm:text-sm sm:text-white/70">{t('draw.addNamesHint')}</p>
 
           {names.length === 0 ? (
-            <div className="rounded-2xl bg-white/10 p-8 text-center text-white/70">
+            <div className="rounded-2xl bg-white/10 p-8 text-center text-base text-white/90 sm:text-white/70">
               {t('draw.emptyNames')}
             </div>
           ) : (
@@ -230,7 +230,7 @@ export default function HostDrawEditPage() {
                   <button
                     type="button"
                     onClick={() => setNames((prev) => prev.filter((item) => item !== name))}
-                    className="text-xs font-black text-answer-red"
+                    className="min-h-11 px-2 text-sm font-black text-answer-red sm:min-h-0 sm:px-0 sm:text-xs"
                   >
                     {t('create.delete')}
                   </button>
@@ -245,14 +245,14 @@ export default function HostDrawEditPage() {
             <button
               type="submit"
               disabled={saving}
-              className="rounded-xl bg-kahoot-magenta px-4 py-3 font-black text-white disabled:opacity-60"
+              className="min-h-12 rounded-xl bg-kahoot-magenta px-4 py-3 text-base font-black text-white disabled:opacity-60 sm:min-h-0"
             >
               {saving ? t('create.saving') : t('draw.saveList')}
             </button>
             <button
               type="button"
               onClick={() => setNames([])}
-              className="rounded-xl bg-white/10 px-4 py-3 font-black text-white"
+              className="min-h-12 rounded-xl bg-white/15 px-4 py-3 text-base font-black text-white sm:min-h-0 sm:bg-white/10"
             >
               {t('draw.clearNames')}
             </button>

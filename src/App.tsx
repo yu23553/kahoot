@@ -31,7 +31,10 @@ export default function App() {
         <AuthProvider>
           <GameProvider>
             <BrowserRouter>
-              <div className="fixed right-3 top-3 z-50 sm:right-4 sm:top-4">
+              <div className="bg-kahoot-gradient flex justify-end px-4 pt-3 sm:hidden">
+                <UiLanguageSwitcher />
+              </div>
+              <div className="hidden sm:fixed sm:right-4 sm:top-4 sm:z-50 sm:block">
                 <UiLanguageSwitcher />
               </div>
               <Routes>

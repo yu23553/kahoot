@@ -72,7 +72,7 @@ export default function JoinByPinPage() {
       <div className="mx-auto flex w-full max-w-md flex-col items-center gap-6">
         <Logo />
         <div className="w-full rounded-2xl bg-white p-5 text-kahoot-purple shadow-xl">
-          <p className="text-center text-sm font-bold text-kahoot-purple/60">{t('join.scanTitle')}</p>
+          <p className="text-center text-base font-bold text-kahoot-purple/80 sm:text-sm sm:text-kahoot-purple/60">{t('join.scanTitle')}</p>
           <div className="my-3 text-center font-display text-4xl font-black tracking-[0.2em]">
             {pin || '------'}
           </div>
@@ -89,16 +89,16 @@ export default function JoinByPinPage() {
             />
             {languages.length > 0 && (
               <div className="space-y-2">
-                <p className="text-center text-xs font-bold text-kahoot-purple/60">
+                <p className="text-center text-sm font-bold text-kahoot-purple/80 sm:text-xs sm:text-kahoot-purple/60">
                   {t('home.selectQuizLang')}
                 </p>
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-2 gap-3 sm:gap-2">
                   {languages.map((lang) => (
                     <button
                       key={lang.code}
                       type="button"
                       onClick={() => setLanguage(lang.code)}
-                      className={`rounded-xl border-2 px-3 py-2.5 text-sm font-black ${
+                      className={`min-h-12 rounded-xl border-2 px-3 py-2.5 text-base font-black sm:min-h-0 sm:text-sm ${
                         language === lang.code
                           ? 'border-kahoot-purple bg-kahoot-purple text-white'
                           : 'border-kahoot-purple/20 text-kahoot-purple'
@@ -125,16 +125,16 @@ export default function JoinByPinPage() {
                 !/^\d{6}$/.test(pin) ||
                 (languages.length > 1 && !language)
               }
-              className="w-full rounded-xl bg-[#07c160] py-3 font-black text-white disabled:opacity-60"
+              className="min-h-12 w-full rounded-xl bg-[#07c160] py-3 text-base font-black text-white disabled:opacity-60 sm:min-h-0"
             >
               {loading ? t('home.joining') : t('join.enter')}
             </button>
           </form>
         </div>
-        <p className={`text-xs font-bold ${connected ? 'text-green-300' : 'text-yellow-200'}`}>
+        <p className={`text-sm font-bold ${connected ? 'text-green-300' : 'text-yellow-200'}`}>
           {connected ? t('home.connected') : t('home.connecting')}
         </p>
-        <Link to="/" className="text-sm font-bold text-white/70 hover:text-white">
+        <Link to="/" className="inline-flex min-h-11 items-center text-base font-bold text-white hover:text-white sm:min-h-0 sm:text-sm sm:text-white/70">
           {t('join.backManual')}
         </Link>
       </div>

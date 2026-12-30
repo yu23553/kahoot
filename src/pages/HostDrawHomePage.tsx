@@ -93,15 +93,15 @@ export default function HostDrawHomePage() {
       createLabel={t('dash.createDraw')}
       onCreate={createList}
     >
-      <p className={`mb-3 text-xs font-bold ${connected ? 'text-green-300' : 'text-yellow-200'}`}>
+      <p className={`mb-3 text-sm font-bold ${connected ? 'text-green-300' : 'text-yellow-200'}`}>
         {connected ? t('home.connected') : t('home.connecting')}
       </p>
-      <div className="mb-4 flex flex-wrap gap-2">
+      <div className="mb-4 flex flex-wrap gap-3 sm:gap-2">
         <button
           type="button"
           disabled={busyKey !== null || !connected}
           onClick={() => void openRoom({ title: t('draw.defaultRoomTitle') })}
-          className="rounded-xl bg-white/15 px-4 py-3 font-black text-white hover:bg-white/25 disabled:opacity-60"
+          className="min-h-12 rounded-xl bg-white/20 px-4 py-3 text-base font-black text-white hover:bg-white/25 disabled:opacity-60 sm:min-h-0 sm:bg-white/15"
         >
           {busyKey === 'empty' ? t('draw.creating') : t('draw.openEmptyRoom')}
         </button>
@@ -110,32 +110,32 @@ export default function HostDrawHomePage() {
       {error && <p className="mb-4 font-bold text-red-200">{error}</p>}
 
       {lists.length === 0 ? (
-        <div className="rounded-2xl bg-white/10 p-10 text-center text-white/70">{t('draw.emptyLists')}</div>
+        <div className="rounded-2xl bg-white/10 p-10 text-center text-base text-white/90 sm:text-white/70">{t('draw.emptyLists')}</div>
       ) : (
-        <ul className="space-y-3">
+        <ul className="space-y-4 sm:space-y-3">
           {lists.map((list) => (
             <li
               key={list.id}
-              className="flex flex-col gap-3 rounded-2xl bg-white p-4 text-kahoot-purple sm:flex-row sm:items-center sm:justify-between"
+              className="flex flex-col gap-4 rounded-2xl bg-white p-4 text-kahoot-purple sm:flex-row sm:items-center sm:justify-between sm:gap-3"
             >
               <div>
-                <div className="text-lg font-black">{list.title}</div>
-                <div className="text-sm text-kahoot-purple/60">
+                <div className="text-lg font-black leading-snug">{list.title}</div>
+                <div className="mt-1 text-sm font-bold text-kahoot-purple/80 sm:mt-0 sm:font-normal sm:text-kahoot-purple/60">
                   {t('draw.nameCount', { n: list.names.length })}
                 </div>
               </div>
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap gap-3 sm:gap-2">
                 <button
                   type="button"
                   onClick={() => navigate(`/host/draw/list/${list.id}`)}
-                  className="rounded-lg bg-kahoot-purple/10 px-3 py-2 text-sm font-bold"
+                  className="min-h-11 rounded-lg bg-kahoot-purple/10 px-4 py-2.5 text-base font-bold sm:min-h-0 sm:px-3 sm:py-2 sm:text-sm"
                 >
                   {t('dash.edit')}
                 </button>
                 <button
                   type="button"
                   onClick={() => void removeList(list.id)}
-                  className="rounded-lg bg-answer-red/10 px-3 py-2 text-sm font-bold text-answer-red"
+                  className="min-h-11 rounded-lg bg-answer-red/10 px-4 py-2.5 text-base font-bold text-answer-red sm:min-h-0 sm:px-3 sm:py-2 sm:text-sm"
                 >
                   {t('dash.delete')}
                 </button>
@@ -143,7 +143,7 @@ export default function HostDrawHomePage() {
                   type="button"
                   disabled={busyKey !== null || !connected}
                   onClick={() => void openRoom({ listId: list.id })}
-                  className="rounded-lg bg-kahoot-purple px-3 py-2 text-sm font-bold text-white disabled:opacity-60"
+                  className="min-h-11 rounded-lg bg-kahoot-purple px-4 py-2.5 text-base font-bold text-white disabled:opacity-60 sm:min-h-0 sm:px-3 sm:py-2 sm:text-sm"
                 >
                   {busyKey === list.id ? t('draw.creating') : t('draw.openRoom')}
                 </button>

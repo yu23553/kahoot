@@ -441,7 +441,7 @@ export default function DrawJoinPage() {
           </div>
         ) : (
           <div className="w-full rounded-2xl bg-white p-5 text-kahoot-purple shadow-xl">
-            <p className="text-center text-sm font-bold text-kahoot-purple/60">{t('draw.joinTitle')}</p>
+            <p className="text-center text-base font-bold text-kahoot-purple/80 sm:text-sm sm:text-kahoot-purple/60">{t('draw.joinTitle')}</p>
             <div className="my-3 text-center font-display text-3xl font-black tracking-[0.18em]">
               {code || '------'}
             </div>
@@ -459,7 +459,7 @@ export default function DrawJoinPage() {
                 disabled={
                   loading || !connected || previewLocked || !isDrawCode(code) || !name.trim()
                 }
-                className="w-full rounded-xl bg-[#07c160] py-3 font-black text-white disabled:opacity-60"
+                className="min-h-12 w-full rounded-xl bg-[#07c160] py-3 text-base font-black text-white disabled:opacity-60 sm:min-h-0"
               >
                 {loading ? t('home.joining') : t('draw.join')}
               </button>
@@ -467,12 +467,12 @@ export default function DrawJoinPage() {
           </div>
         )}
         {!joinedName && !closed && !kicked && (
-          <p className={`text-xs font-bold ${connected ? 'text-green-300' : 'text-yellow-200'}`}>
+          <p className={`text-sm font-bold ${connected ? 'text-green-300' : 'text-yellow-200'}`}>
             {connected ? t('home.connected') : t('home.connecting')}
           </p>
         )}
         {!joinedName && !kicked && (
-          <p className="text-center text-xs font-bold text-white/70">{t('draw.noAccount')}</p>
+          <p className="text-center text-sm font-bold text-white/95 sm:text-xs sm:text-white/70">{t('draw.noAccount')}</p>
         )}
       </div>
     </div>

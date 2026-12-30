@@ -13,8 +13,8 @@ export function UiLanguageSwitcher({ variant = 'light', className = '' }: Props)
 
   return (
     <label
-      className={`inline-flex items-center gap-2 text-xs font-bold ${
-        isLight ? 'text-white/80' : 'text-kahoot-purple/70'
+      className={`inline-flex items-center gap-2 text-sm font-bold sm:text-xs ${
+        isLight ? 'text-white' : 'text-kahoot-purple/80'
       } ${className}`}
     >
       <span className="hidden sm:inline">{t('lang.site')}</span>
@@ -22,9 +22,9 @@ export function UiLanguageSwitcher({ variant = 'light', className = '' }: Props)
         value={lang}
         onChange={(e) => setLang(e.target.value as typeof lang)}
         aria-label={t('lang.site')}
-        className={`rounded-lg border px-2 py-1.5 text-xs font-bold outline-none ${
+        className={`min-h-11 rounded-lg border px-3 py-2 text-sm font-bold outline-none sm:min-h-0 sm:px-2 sm:py-1.5 sm:text-xs ${
           isLight
-            ? 'border-white/30 bg-white/15 text-white'
+            ? 'border-white/40 bg-[#2d0b5a]/90 text-white sm:border-white/30 sm:bg-white/15'
             : 'border-kahoot-purple/20 bg-white text-kahoot-purple'
         }`}
       >

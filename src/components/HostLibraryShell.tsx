@@ -75,9 +75,9 @@ export function HostLibraryShell({
   }
 
   const itemClass = (active: boolean) =>
-    `flex w-full items-center gap-2 rounded-xl px-3 py-3 text-left text-sm font-black transition ${
+    `flex min-h-12 w-full items-center gap-2 rounded-xl px-3 py-3 text-left text-base font-black transition sm:min-h-0 sm:text-sm ${
       collapsed ? 'md:justify-center md:px-2' : ''
-    } ${active ? 'bg-white text-kahoot-purple' : 'text-white/85 hover:bg-white/10'}`
+    } ${active ? 'bg-white text-kahoot-purple' : 'text-white hover:bg-white/10 sm:text-white/85'}`
 
   return (
     <div className="bg-kahoot-gradient min-h-dvh md:flex">
@@ -143,14 +143,14 @@ export function HostLibraryShell({
       <div className="min-w-0 flex-1 px-4 py-5 sm:py-8">
         <div className="mb-6 space-y-4">
           <div className="min-w-0 pr-32 sm:pr-36">
-            <h1 className="font-display text-3xl font-black text-white">{title}</h1>
-            <p className="max-w-3xl text-white/70">{subtitle}</p>
+            <h1 className="font-display text-[1.65rem] font-black leading-snug text-white sm:text-3xl">{title}</h1>
+            <p className="mt-1 max-w-3xl text-base leading-relaxed text-white/95 sm:mt-0 sm:text-white/70">{subtitle}</p>
           </div>
           <button
             type="button"
             disabled={createDisabled}
             onClick={onCreate}
-            className="w-full max-w-md rounded-xl bg-kahoot-magenta px-4 py-3 font-black text-white hover:brightness-110 disabled:opacity-60 sm:w-auto"
+            className="min-h-12 w-full max-w-md rounded-xl bg-kahoot-magenta px-4 py-3 text-base font-black text-white hover:brightness-110 disabled:opacity-60 sm:min-h-0 sm:w-auto"
           >
             {createLabel}
           </button>
@@ -159,20 +159,20 @@ export function HostLibraryShell({
         {children}
 
         <div className="mt-6 flex flex-wrap items-center justify-between gap-3 md:hidden">
-          <span className="text-sm font-bold text-white/80">{user?.username}</span>
+          <span className="text-base font-bold text-white">{user?.username}</span>
           <button
             type="button"
             onClick={() => {
               logout()
               navigate('/')
             }}
-            className="rounded-lg bg-white/10 px-3 py-2 text-sm font-bold text-white"
+            className="min-h-11 rounded-lg bg-white/15 px-4 py-2.5 text-base font-bold text-white sm:min-h-0 sm:bg-white/10 sm:px-3 sm:py-2 sm:text-sm"
           >
             {t('dash.logout')}
           </button>
         </div>
 
-        <Link to="/" className="mt-6 inline-block text-sm font-bold text-white/70 hover:text-white">
+        <Link to="/" className="mt-6 inline-flex min-h-11 items-center text-base font-bold text-white hover:text-white sm:min-h-0 sm:text-sm sm:text-white/70">
           {t('dash.backHome')}
         </Link>
       </div>
