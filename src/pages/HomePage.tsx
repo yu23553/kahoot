@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-import { Logo } from '../components/ui'
+import { BrandHeader } from '../components/BrandHeader'
 import { useAuth } from '../context/AuthContext'
 import { useGame } from '../context/GameContext'
 import { useUiLanguage } from '../context/UiLanguageContext'
@@ -96,7 +96,7 @@ export default function HomePage() {
   return (
     <div className="bg-kahoot-gradient min-h-dvh px-4 py-8 sm:py-12">
       <div className="mx-auto flex w-full max-w-md flex-col items-center gap-8">
-        <Logo size="lg" />
+        <BrandHeader size="lg" className="w-full" />
         <p className="text-center text-base leading-relaxed text-white sm:text-white/80">{t('home.hint')}</p>
         <p className={`text-sm font-bold ${connected ? 'text-green-300' : 'text-yellow-200'}`}>
           {connected ? t('home.connected') : t('home.connecting')}

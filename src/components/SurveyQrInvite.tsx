@@ -8,6 +8,7 @@ import { downloadSurveyQrPoster } from '../lib/surveyQrPoster'
 type Props = {
   surveyId: string
   title: string
+  intro?: string
 }
 
 function hostnameOf(originOrHost: string) {
@@ -24,7 +25,7 @@ function isPublicAccessOrigin(origin: string | null | undefined) {
   return !isLanOrLocalHost(hostnameOf(origin))
 }
 
-export function SurveyQrInvite({ surveyId, title }: Props) {
+export function SurveyQrInvite({ surveyId, title, intro }: Props) {
   const { t } = useUiLanguage()
   const qrRef = useRef<HTMLDivElement>(null)
   const [joinInfo, setJoinInfo] = useState<JoinInfo | null>(null)
@@ -92,6 +93,7 @@ export function SurveyQrInvite({ surveyId, title }: Props) {
     try {
       await downloadSurveyQrPoster({
         title,
+        intro,
         fillUrl,
         qrSvg: svg,
         t,

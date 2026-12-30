@@ -1,8 +1,8 @@
 import { useEffect, useLayoutEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
+import { BrandHeader, StatusScreen } from '../components/BrandHeader'
 import { SurveyLanguageSwitcher } from '../components/SurveyLanguageSwitcher'
 import { SurveyQuestionBody } from '../components/SurveyQuestionBody'
-import { Logo } from '../components/ui'
 import { useAuth } from '../context/AuthContext'
 import { useSurveyLanguage } from '../context/SurveyLanguageContext'
 import { useUiLanguage } from '../context/UiLanguageContext'
@@ -124,19 +124,11 @@ export default function HostSurveyPreviewPage() {
   }, [question, options, answers])
 
   if (authLoading || !user || (!rawSurvey && !error)) {
-    return (
-      <div className="bg-kahoot-gradient flex min-h-dvh items-center justify-center text-white">
-        {error || t('common.loading')}
-      </div>
-    )
+    return <StatusScreen>{error || t('common.loading')}</StatusScreen>
   }
 
   if (!survey || !question) {
-    return (
-      <div className="bg-kahoot-gradient flex min-h-dvh items-center justify-center text-white">
-        {error || t('common.loadFailed')}
-      </div>
-    )
+    return <StatusScreen>{error || t('common.loadFailed')}</StatusScreen>
   }
 
   const answer = answers[question.id]
@@ -144,8 +136,8 @@ export default function HostSurveyPreviewPage() {
   return (
     <div className="bg-kahoot-gradient min-h-dvh px-4 py-6 sm:py-10">
       <div className="mx-auto w-full max-w-3xl space-y-5 sm:space-y-6">
-        <div className="flex flex-col gap-2 pr-28 sm:flex-row sm:items-center sm:justify-between">
-          <Logo size="sm" />
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:pr-28">
+          <BrandHeader />
           <Link to={`/host/survey/${survey.id}`} className="inline-flex min-h-11 items-center text-base font-bold text-white hover:text-white sm:min-h-0 sm:text-sm sm:text-white/80">
             {t('survey.backEdit')}
           </Link>
@@ -154,9 +146,6 @@ export default function HostSurveyPreviewPage() {
         <div>
           <h1 className="font-display text-[1.65rem] font-black leading-snug text-white sm:text-3xl">{t('survey.previewTitle')}</h1>
           <p className="mt-2 text-base font-bold text-white sm:mt-1 sm:text-sm sm:font-normal sm:text-white/70">{survey.title}</p>
-          {survey.intro && (
-            <p className="mt-2 whitespace-pre-wrap text-base font-bold leading-relaxed text-white sm:text-sm sm:text-white/85">{survey.intro}</p>
-          )}
           <p className="mt-2 text-base leading-relaxed text-white/95 sm:mt-0 sm:text-sm sm:text-white/70">{t('survey.previewHint')}</p>
           <SurveyLanguageSwitcher className="mt-4" />
         </div>

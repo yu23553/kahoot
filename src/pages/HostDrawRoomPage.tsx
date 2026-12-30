@@ -4,7 +4,7 @@ import { CollapsibleRoster } from '../components/CollapsibleRoster'
 import { DrawInvite } from '../components/DrawInvite'
 import { DrawWinnerReveal } from '../components/DrawWinnerReveal'
 import { FullscreenToggle } from '../components/FullscreenToggle'
-import { Logo } from '../components/ui'
+import { BrandHeader, StatusScreen } from '../components/BrandHeader'
 import { useAuth } from '../context/AuthContext'
 import { useUiLanguage } from '../context/UiLanguageContext'
 import {
@@ -286,19 +286,15 @@ export default function HostDrawRoomPage() {
   const actionsDisabled = busy || !connected || reconnecting || busyId !== null
 
   if (authLoading || !user) {
-    return (
-      <div className="bg-kahoot-gradient flex min-h-dvh items-center justify-center text-white">
-        {t('common.loading')}
-      </div>
-    )
+    return <StatusScreen>{t('common.loading')}</StatusScreen>
   }
 
   return (
     <div className="bg-kahoot-gradient min-h-dvh px-4 py-6 sm:py-10">
       <FullscreenToggle />
       <div className="mx-auto flex w-full max-w-4xl flex-col gap-6">
-        <div className="flex flex-wrap items-center justify-between gap-3 pr-28">
-          <Logo size="sm" />
+        <div className="flex flex-wrap items-center justify-between gap-3 sm:pr-28">
+          <BrandHeader className="min-w-0 flex-1" />
           <button
             type="button"
             disabled={actionsDisabled}

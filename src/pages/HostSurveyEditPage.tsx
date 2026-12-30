@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
+import { BrandHeader, StatusScreen } from '../components/BrandHeader'
 import { SaveResultDialog } from '../components/SaveResultDialog'
 import { SurveyLanguageSwitcher } from '../components/SurveyLanguageSwitcher'
-import { Logo } from '../components/ui'
 import { useAuth } from '../context/AuthContext'
 import { useSurveyLanguage } from '../context/SurveyLanguageContext'
 import { useUiLanguage } from '../context/UiLanguageContext'
@@ -308,19 +308,11 @@ export default function HostSurveyEditPage() {
   }
 
   if (authLoading || !user || (!survey && !error)) {
-    return (
-      <div className="bg-kahoot-gradient flex min-h-dvh items-center justify-center text-white">
-        {error || t('common.loading')}
-      </div>
-    )
+    return <StatusScreen>{error || t('common.loading')}</StatusScreen>
   }
 
   if (!survey || !view) {
-    return (
-      <div className="bg-kahoot-gradient flex min-h-dvh items-center justify-center text-white">
-        {error || t('common.loadFailed')}
-      </div>
-    )
+    return <StatusScreen>{error || t('common.loadFailed')}</StatusScreen>
   }
 
   const previewId = createdIdRef.current || (id !== NEW_SURVEY_ID ? id : '')
@@ -329,9 +321,7 @@ export default function HostSurveyEditPage() {
     <div className="bg-kahoot-gradient min-h-dvh px-4 py-6 sm:py-10">
       <div className="mx-auto w-full max-w-3xl space-y-6">
         <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-2 sm:pr-28">
-          <div>
-            <Logo size="sm" />
-          </div>
+          <BrandHeader />
           <div className="flex flex-wrap gap-x-4 gap-y-2">
             {previewId && (
               <>

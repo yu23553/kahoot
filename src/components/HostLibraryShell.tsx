@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { useUiLanguage } from '../context/UiLanguageContext'
-import { Logo } from './ui'
+import { BrandHeader } from './BrandHeader'
 
 type Library = 'quiz' | 'draw' | 'survey'
 
@@ -86,9 +86,9 @@ export function HostLibraryShell({
           collapsed ? 'md:w-16 md:px-2' : 'md:w-60 md:px-4'
         }`}
       >
-        <div className="mb-4 flex items-center justify-between gap-2 pr-32 sm:pr-36 md:mb-8 md:pr-0">
-          <div className={`shrink-0 ${collapsed ? 'md:hidden' : ''}`}>
-            <Logo size="sm" />
+        <div className="mb-4 flex items-center justify-between gap-2 md:mb-8">
+          <div className={`min-w-0 flex-1 ${collapsed ? 'md:hidden' : ''}`}>
+            <BrandHeader />
           </div>
           <SidebarToggle
             collapsed={collapsed}
@@ -142,7 +142,7 @@ export function HostLibraryShell({
 
       <div className="min-w-0 flex-1 px-4 py-5 sm:py-8">
         <div className="mb-6 space-y-4">
-          <div className="min-w-0 pr-32 sm:pr-36">
+          <div className="min-w-0 sm:pr-36">
             <h1 className="font-display text-[1.65rem] font-black leading-snug text-white sm:text-3xl">{title}</h1>
             <p className="mt-1 max-w-3xl text-base leading-relaxed text-white/95 sm:mt-0 sm:text-white/70">{subtitle}</p>
           </div>

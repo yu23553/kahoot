@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-import { Logo } from '../components/ui'
+import { BrandHeader } from '../components/BrandHeader'
 import { useAuth } from '../context/AuthContext'
 import { useUiLanguage } from '../context/UiLanguageContext'
 import { safeHostNext } from '../lib/hostSession'
@@ -39,8 +39,8 @@ export default function HostLoginPage() {
   return (
     <div className="bg-kahoot-gradient min-h-dvh px-4 py-10">
       <div className="mx-auto w-full max-w-md space-y-6">
-        <div className="flex items-center justify-between pr-28">
-          <Logo size="sm" />
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:pr-28">
+          <BrandHeader />
           <Link to="/" className="inline-flex min-h-11 items-center text-base font-bold text-white hover:text-white sm:min-h-0 sm:text-sm sm:text-white/80">
             {t('common.backHome')}
           </Link>

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { DrawWinnerReveal } from '../components/DrawWinnerReveal'
 import { FullscreenToggle } from '../components/FullscreenToggle'
-import { Logo } from '../components/ui'
+import { BrandHeader } from '../components/BrandHeader'
 import { useUiLanguage } from '../context/UiLanguageContext'
 import {
   isDrawCode,
@@ -378,7 +378,7 @@ export default function DrawJoinPage() {
     <div className="bg-kahoot-gradient min-h-dvh px-4 py-10">
       {showFullscreen && <FullscreenToggle />}
       <div className="mx-auto flex w-full max-w-md flex-col items-center gap-6">
-        <Logo />
+        <BrandHeader centered />
         {kicked ? (
           <div className="w-full rounded-2xl bg-white p-6 text-center text-kahoot-purple shadow-xl">
             <p className="text-xl font-black">{t('draw.kicked')}</p>

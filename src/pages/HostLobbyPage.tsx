@@ -4,7 +4,7 @@ import { CollapsibleRoster } from '../components/CollapsibleRoster'
 import { HostCloseControl } from '../components/HostCloseControl'
 import { HostRoomAuthGate } from '../components/HostRoomAuthGate'
 import { JoinInvite } from '../components/JoinInvite'
-import { Logo } from '../components/ui'
+import { BrandHeader } from '../components/BrandHeader'
 import { useGame } from '../context/GameContext'
 import { useUiLanguage } from '../context/UiLanguageContext'
 
@@ -78,8 +78,8 @@ export default function HostLobbyPage() {
     <HostRoomAuthGate>
     <div className="bg-kahoot-gradient min-h-dvh px-4 py-6 sm:py-10">
       <div className="mx-auto flex w-full max-w-4xl flex-col gap-8">
-        <div className="flex flex-wrap items-center justify-between gap-3 pr-28">
-          <Logo size="sm" />
+        <div className="flex flex-wrap items-center justify-between gap-3 sm:pr-28">
+          <BrandHeader className="min-w-0 flex-1" />
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"

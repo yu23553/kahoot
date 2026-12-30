@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import { Logo } from '../components/ui'
+import { BrandHeader, StatusScreen } from '../components/BrandHeader'
 import { useAuth } from '../context/AuthContext'
 import { useUiLanguage } from '../context/UiLanguageContext'
 import {
@@ -286,11 +286,7 @@ export default function HostCreatePage() {
   }
 
   if (!loaded || authLoading) {
-    return (
-      <div className="bg-kahoot-gradient flex min-h-dvh items-center justify-center text-white">
-        {t('common.loading')}
-      </div>
-    )
+    return <StatusScreen>{t('common.loading')}</StatusScreen>
   }
 
   const langCode = activeLang?.code || 'zh'
@@ -299,9 +295,7 @@ export default function HostCreatePage() {
     <div className="bg-kahoot-gradient min-h-dvh px-4 py-6 sm:py-10">
       <div className="mx-auto w-full max-w-3xl space-y-6">
         <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:pr-28">
-          <div className="pr-28 sm:pr-0">
-            <Logo size="sm" />
-          </div>
+          <BrandHeader />
           <button
             type="button"
             onClick={() => navigate('/host')}

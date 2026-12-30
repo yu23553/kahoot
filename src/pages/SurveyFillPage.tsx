@@ -1,8 +1,8 @@
 import { useEffect, useLayoutEffect, useMemo, useState } from 'react'
 import { useParams } from 'react-router-dom'
+import { BrandHeader, StatusScreen } from '../components/BrandHeader'
 import { SurveyLanguageSwitcher } from '../components/SurveyLanguageSwitcher'
 import { SurveyQuestionBody } from '../components/SurveyQuestionBody'
-import { Logo } from '../components/ui'
 import { useSurveyLanguage } from '../context/SurveyLanguageContext'
 import { useUiLanguage } from '../context/UiLanguageContext'
 import { api } from '../lib/api'
@@ -131,19 +131,11 @@ export default function SurveyFillPage() {
   }, [question, options, answers])
 
   if (!rawSurvey && !error) {
-    return (
-      <div className="bg-kahoot-gradient flex min-h-dvh items-center justify-center text-white">
-        {t('common.loading')}
-      </div>
-    )
+    return <StatusScreen>{t('common.loading')}</StatusScreen>
   }
 
   if (!survey || !question) {
-    return (
-      <div className="bg-kahoot-gradient flex min-h-dvh items-center justify-center text-white">
-        {error || t('survey.fillMissing')}
-      </div>
-    )
+    return <StatusScreen>{error || t('survey.fillMissing')}</StatusScreen>
   }
 
   const answer = answers[question.id]
@@ -151,18 +143,10 @@ export default function SurveyFillPage() {
   return (
     <div className="bg-kahoot-gradient min-h-dvh px-4 py-6 sm:py-10">
       <div className="mx-auto w-full max-w-3xl space-y-5 sm:space-y-6">
-        <div className="flex items-center justify-between sm:pr-28">
-          <Logo size="sm" />
-        </div>
+        <BrandHeader className="sm:pr-28" />
 
         <div>
           <h1 className="font-display text-[1.65rem] font-black leading-snug text-white sm:text-3xl">{survey.title}</h1>
-          {survey.intro && (
-            <p className="mt-3 whitespace-pre-wrap text-base font-bold leading-relaxed text-white sm:text-sm sm:text-white/85">
-              {survey.intro}
-            </p>
-          )}
-          <p className="mt-2 text-base leading-relaxed text-white/95 sm:mt-1 sm:text-sm sm:text-white/70">{t('survey.fillHintPublic')}</p>
           <SurveyLanguageSwitcher className="mt-4" />
         </div>
 

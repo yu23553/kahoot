@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { Logo } from '../components/ui'
+import { BrandHeader } from '../components/BrandHeader'
 import { useGame } from '../context/GameContext'
 import { useUiLanguage } from '../context/UiLanguageContext'
 import type { QuizLanguage } from '../types'
@@ -70,7 +70,7 @@ export default function JoinByPinPage() {
   return (
     <div className="bg-kahoot-gradient min-h-dvh px-4 py-10">
       <div className="mx-auto flex w-full max-w-md flex-col items-center gap-6">
-        <Logo />
+        <BrandHeader centered />
         <div className="w-full rounded-2xl bg-white p-5 text-kahoot-purple shadow-xl">
           <p className="text-center text-base font-bold text-kahoot-purple/80 sm:text-sm sm:text-kahoot-purple/60">{t('join.scanTitle')}</p>
           <div className="my-3 text-center font-display text-4xl font-black tracking-[0.2em]">

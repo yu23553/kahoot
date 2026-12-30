@@ -2,7 +2,8 @@ import { useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { HostRoomAuthGate } from '../components/HostRoomAuthGate'
 import { RoomClosedNotice } from '../components/RoomClosedNotice'
-import { LeaderboardList, Logo } from '../components/ui'
+import { BrandHeader } from '../components/BrandHeader'
+import { LeaderboardList } from '../components/ui'
 import { Podium, PODIUM_RANKING_MS } from '../components/Podium'
 import { useGame } from '../context/GameContext'
 import { useUiLanguage } from '../context/UiLanguageContext'
@@ -25,7 +26,7 @@ export default function GameOverPage() {
   const body = (
     <div className="bg-kahoot-gradient min-h-dvh px-4 py-8 sm:py-12">
       <div className="mx-auto flex w-full max-w-lg flex-col items-center gap-6 text-center">
-        <Logo />
+        <BrandHeader centered />
         <div className="animate-pop-in space-y-2">
           <p className="text-sm font-bold uppercase tracking-widest text-white/60">Game Over</p>
           <h1 className="font-display text-4xl font-black text-white">{t('over.podium')}</h1>
