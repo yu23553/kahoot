@@ -433,6 +433,11 @@ const zh: Dict = {
   'survey.updateFailed': '更新失败',
   'survey.needLogin': '未登录',
   'survey.loginExpired': '登录已过期',
+  'survey.distTitle': '每题答案分布',
+  'survey.responseList': '每份答卷',
+  'survey.distAnswered': '本题作答 {n} 人',
+  'survey.distNone': '本题还没有人作答',
+  'survey.distShare': '{count} 人，占 {pct}%',
 }
 
 const en: Dict = {
@@ -855,6 +860,11 @@ const en: Dict = {
   'survey.updateFailed': 'Update failed',
   'survey.needLogin': 'Not signed in',
   'survey.loginExpired': 'Login expired',
+  'survey.distTitle': 'Answer distribution by question',
+  'survey.responseList': 'Each response',
+  'survey.distAnswered': '{n} people answered this question',
+  'survey.distNone': 'No one has answered this question yet',
+  'survey.distShare': '{count} people, {pct}%',
 }
 
 const th: Dict = {
@@ -1277,6 +1287,11 @@ const th: Dict = {
   'survey.updateFailed': 'อัปเดตไม่สำเร็จ',
   'survey.needLogin': 'ยังไม่ได้เข้าสู่ระบบ',
   'survey.loginExpired': 'การเข้าสู่ระบบหมดอายุ',
+  'survey.distTitle': 'การกระจายคำตอบแต่ละข้อ',
+  'survey.responseList': 'คำตอบแต่ละชุด',
+  'survey.distAnswered': 'มีผู้ตอบข้อนี้ {n} คน',
+  'survey.distNone': 'ยังไม่มีผู้ตอบคำถามนี้',
+  'survey.distShare': '{count} คน คิดเป็น {pct}%',
 }
 
 const id: Dict = {
@@ -1699,6 +1714,11 @@ const id: Dict = {
   'survey.updateFailed': 'Gagal memperbarui',
   'survey.needLogin': 'Belum masuk',
   'survey.loginExpired': 'Sesi masuk sudah berakhir',
+  'survey.distTitle': 'Sebaran jawaban tiap soal',
+  'survey.responseList': 'Setiap jawaban',
+  'survey.distAnswered': '{n} orang menjawab soal ini',
+  'survey.distNone': 'Belum ada yang menjawab soal ini',
+  'survey.distShare': '{count} orang, {pct}%',
 }
 
 
@@ -2122,6 +2142,11 @@ const uz: Dict = {
   "survey.updateFailed": "Yangilanmadi",
   "survey.needLogin": "Tizimga kirmagansiz",
   "survey.loginExpired": "Kirish muddati tugagan",
+  "survey.distTitle": "Har bir savol javoblari taqsimoti",
+  "survey.responseList": "Har bir javob",
+  "survey.distAnswered": "Bu savolga {n} kishi javob berdi",
+  "survey.distNone": "Bu savolga hali hech kim javob bermagan",
+  "survey.distShare": "{count} kishi, {pct}%",
 }
 
 const lo: Dict = {
@@ -2544,6 +2569,11 @@ const lo: Dict = {
   'survey.updateFailed': 'ອັບເດດບໍ່ສຳເລັດ',
   'survey.needLogin': 'ຍັງບໍ່ໄດ້ເຂົ້າສູ່ລະບົບ',
   'survey.loginExpired': 'ການເຂົ້າສູ່ລະບົບໝົດອາຍຸ',
+  'survey.distTitle': 'ການກະຈາຍຄຳຕອບແຕ່ລະຂໍ້',
+  'survey.responseList': 'ຄຳຕອບແຕ່ລະຊຸດ',
+  'survey.distAnswered': 'ມີຜູ້ຕອບຂໍ້ນີ້ {n} ຄົນ',
+  'survey.distNone': 'ຍັງບໍ່ມີຜູ້ຕອບຄຳຖາມນີ້',
+  'survey.distShare': '{count} ຄົນ, {pct}%',
 }
 
 export const TRANSLATIONS: Record<UiLang, Dict> = { zh, en, th, id, uz, lo }
