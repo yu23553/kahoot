@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
+import { SurveyLanguageSwitcher } from '../components/SurveyLanguageSwitcher'
 import { SurveyQrInvite } from '../components/SurveyQrInvite'
 import { Logo } from '../components/ui'
 import { useAuth } from '../context/AuthContext'
+import { useSurveyLanguage } from '../context/SurveyLanguageContext'
 import { useUiLanguage } from '../context/UiLanguageContext'
 import { api } from '../lib/api'
 import { useSurveyMessage } from '../lib/surveyErrors'
@@ -13,7 +15,8 @@ export default function HostSurveyQrPage() {
   const { id } = useParams()
   const navigate = useNavigate()
   const { user, loading: authLoading } = useAuth()
-  const { t, lang } = useUiLanguage()
+  const { t } = useUiLanguage()
+  const { lang } = useSurveyLanguage()
   const [survey, setSurvey] = useState<RemoteSurvey | null>(null)
   const { text: error, setFromError } = useSurveyMessage()
 
@@ -58,6 +61,7 @@ export default function HostSurveyQrPage() {
         <div>
           <h1 className="font-display text-3xl font-black text-white">{t('survey.qrTitle')}</h1>
         </div>
+        <SurveyLanguageSwitcher />
         <SurveyQrInvite surveyId={survey.id} title={localizeSurvey(survey, lang).title} />
         <div className="flex flex-wrap gap-2">
           <Link

@@ -1,9 +1,12 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { SaveResultDialog } from '../components/SaveResultDialog'
+import { SurveyLanguageSwitcher } from '../components/SurveyLanguageSwitcher'
 import { Logo } from '../components/ui'
 import { useAuth } from '../context/AuthContext'
+import { useSurveyLanguage } from '../context/SurveyLanguageContext'
 import { useUiLanguage } from '../context/UiLanguageContext'
+import { translate } from '../i18n/translations'
 import { api } from '../lib/api'
 import {
   emptyChoiceQuestion,
@@ -19,14 +22,10 @@ import {
   type SurveyQuestion,
   type SurveyQuestionType,
 } from '../lib/survey'
-import { localizeSurvey, writeQuestionLocale, writeSurveyField } from '../lib/surveyLocale'
+import { localizeSurvey, surveyScaleLabels, writeQuestionLocale, writeSurveyField } from '../lib/surveyLocale'
 import { isSurveyDefaultTitle } from '../lib/surveyDefaultTitle'
 import { useSurveyMessage } from '../lib/surveyErrors'
 import { surveyDraftErrorKey } from '../lib/surveyValidate'
-
-function scaleLabels(t: (key: string) => string) {
-  return [t('survey.scale1'), t('survey.scale2'), t('survey.scale3'), t('survey.scale4'), t('survey.scale5')]
-}
 
 function starterQuestions(): SurveyQuestion[] {
   return [emptyChoiceQuestion()]
@@ -82,11 +81,12 @@ export default function HostSurveyEditPage() {
   const { id } = useParams()
   const navigate = useNavigate()
   const { user, loading: authLoading } = useAuth()
-  const { t, lang } = useUiLanguage()
-  const tRef = useRef(t)
-  const labels = scaleLabels(t)
+  const { t } = useUiLanguage()
+  const { lang } = useSurveyLanguage()
+  const langRef = useRef(lang)
+  const labels = surveyScaleLabels(lang)
   const [survey, setSurvey] = useState<RemoteSurvey | null>(() =>
-    id === NEW_SURVEY_ID ? emptyDraft('', t('survey.defaultTitle')) : null,
+    id === NEW_SURVEY_ID ? emptyDraft('', translate(lang, 'survey.defaultTitle')) : null,
   )
   const { text: error, clear: clearError, setKey: setErrorKey, setFromError } = useSurveyMessage()
   const [saving, setSaving] = useState(false)
@@ -100,8 +100,8 @@ export default function HostSurveyEditPage() {
   const closing = view?.closing ?? ''
 
   useEffect(() => {
-    tRef.current = t
-  }, [t])
+    langRef.current = lang
+  }, [lang])
 
   useEffect(() => {
     if (authLoading) return
@@ -116,7 +116,7 @@ export default function HostSurveyEditPage() {
         navigate(`/host/survey/${createdIdRef.current}`, { replace: true })
         return
       }
-      const draft = emptyDraft(user.id, tRef.current('survey.defaultTitle'))
+      const draft = emptyDraft(user.id, translate(langRef.current, 'survey.defaultTitle'))
       setSurvey(draft)
       clearError()
       return
@@ -129,11 +129,11 @@ export default function HostSurveyEditPage() {
       .then((item) => {
         setSurvey({
           ...item,
-          questions: hydrateQuestions(item.questions, scaleLabels(tRef.current)),
+          questions: hydrateQuestions(item.questions, surveyScaleLabels(langRef.current)),
         })
       })
       .catch((e) => setFromError(e, 'common.loadFailed'))
-    // 切换网站语言时不要重新拉取，避免冲掉尚未保存、且已按当前语言展开的编辑。
+    // 切换问卷语言时不要重新拉取，避免冲掉尚未保存、且已按当前语言展开的编辑。
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user, authLoading, navigate, id, clearError, setFromError])
 
@@ -141,11 +141,11 @@ export default function HostSurveyEditPage() {
     if (id !== NEW_SURVEY_ID || createdIdRef.current) return
     setSurvey((prev) => {
       if (!prev || !isSurveyDefaultTitle(prev.title)) return prev
-      const nextTitle = t('survey.defaultTitle')
+      const nextTitle = translate(lang, 'survey.defaultTitle')
       if (prev.title === nextTitle) return prev
       return { ...prev, title: nextTitle }
     })
-  }, [id, lang, t])
+  }, [id, lang])
 
   const patchCanonicalQuestion = (index: number, patch: Partial<SurveyQuestion>) => {
     setSurvey((prev) => {
@@ -322,6 +322,7 @@ export default function HostSurveyEditPage() {
             <h1 className="font-display text-3xl font-black text-white">{t('survey.editTitle')}</h1>
             <p className="mt-1 text-sm text-white/70">{t('survey.noScore')}</p>
             <p className="mt-1 text-sm text-white/70">{t('survey.contentLangHint')}</p>
+            <SurveyLanguageSwitcher className="mt-3" />
           </div>
           <input
             value={title}
