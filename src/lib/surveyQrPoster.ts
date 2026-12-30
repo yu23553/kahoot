@@ -1,48 +1,24 @@
-import {
-  isRequired,
-  multiMaxSelect,
-  type SurveyQuestion,
-  type SurveyQuestionType,
-} from './survey'
-
 type TFn = (key: string, params?: Record<string, string | number>) => string
 
 export type SurveyQrPosterContent = {
   title: string
-  intro?: string
-  closing?: string
-  questions: SurveyQuestion[]
   fillUrl: string
   qrSvg: SVGSVGElement
   t: TFn
 }
 
-const PAGE_WIDTH = 920
-const PAGE_PAD = 48
-const CONTENT_WIDTH = PAGE_WIDTH - PAGE_PAD * 2
-const CARD_INSET = 16
-const CARD_WIDTH = CONTENT_WIDTH - CARD_INSET * 2
-const QR_SIZE = 280
+const PAGE_WIDTH = 900
+const CARD_X = 56
+const CARD_Y = 56
+const CARD_W = PAGE_WIDTH - CARD_X * 2
+const CARD_PAD = 56
+const CONTENT_WIDTH = CARD_W - CARD_PAD * 2
+const QR_SIZE = 380
 const FONT =
   '"Noto Sans", "Noto Sans Thai", "Noto Sans Lao", "WenQuanYi Micro Hei", "Droid Sans Fallback", sans-serif'
-const INK = '#2b2150'
-const MUTED = '#6b6288'
+const INK = '#2a1848'
+const MUTED = '#5d5278'
 const ACCENT = '#46178f'
-const RULE = '#e4ddf5'
-const CARD = '#f7f4ff'
-
-function questionTypeKey(type: SurveyQuestionType) {
-  if (type === 'fill') return 'survey.typeFill'
-  if (type === 'multi') return 'survey.typeMulti'
-  if (type === 'order') return 'survey.typeOrder'
-  if (type === 'scale') return 'survey.typeScale'
-  if (type === 'matrix') return 'survey.typeMatrix'
-  return 'survey.typeChoice'
-}
-
-function optionMark(type: SurveyQuestionType) {
-  return type === 'multi' ? '☐' : '○'
-}
 
 function wrapText(ctx: CanvasRenderingContext2D, text: string, maxWidth: number) {
   const lines: string[] = []
@@ -93,265 +69,130 @@ function loadSvgImage(svg: SVGSVGElement) {
   })
 }
 
-function questionNotes(question: SurveyQuestion, optionCount: number, t: TFn) {
-  const notes = [
-    t(questionTypeKey(question.type)),
-    isRequired(question) ? t('survey.required') : t('survey.optional'),
-  ]
-  if (question.type === 'multi') {
-    notes.push(
-      multiMaxSelect(question) >= optionCount
-        ? t('survey.multiHintAll')
-        : t('survey.multiHint', { n: multiMaxSelect(question) }),
-    )
-  }
-  if (question.type === 'order') notes.push(t('survey.orderHint'))
-  if (question.type === 'matrix') notes.push(t('survey.matrixHint'))
-  return notes.join(' · ')
-}
-
-type TextOp = {
-  kind: 'text'
-  text: string
-  size: number
-  weight: number
-  color: string
-  lineHeight: number
-  x: number
-  align: CanvasTextAlign
-}
-
-type DrawOp =
-  | { kind: 'gap'; height: number }
-  | { kind: 'rule' }
-  | { kind: 'qr'; image: HTMLImageElement }
-  | { kind: 'card'; top: number; bottom: number }
-  | TextOp
-
-function collectLayout(content: SurveyQrPosterContent, qrImage: HTMLImageElement, measure: CanvasRenderingContext2D) {
-  const { t, title, intro, closing, questions, fillUrl } = content
-  const ops: DrawOp[] = []
-  let y = PAGE_PAD
-
-  const addLines = (
-    text: string,
-    size: number,
-    weight: number,
-    color: string,
-    lineHeight: number,
-    width: number,
-    x: number,
-    align: CanvasTextAlign = 'left',
-  ) => {
-    measure.font = `${weight} ${size}px ${FONT}`
-    for (const line of wrapText(measure, text, width)) {
-      ops.push({ kind: 'text', text: line, size, weight, color, lineHeight, x, align })
-      y += lineHeight
-    }
-  }
-
-  const addCenter = (text: string, size: number, weight: number, color: string, lineHeight: number) => {
-    addLines(text, size, weight, color, lineHeight, CONTENT_WIDTH, PAGE_WIDTH / 2, 'center')
-  }
-
-  const addBody = (text: string, size: number, weight: number, color: string, lineHeight: number) => {
-    addLines(text, size, weight, color, lineHeight, CONTENT_WIDTH, PAGE_PAD, 'left')
-  }
-
-  const addCard = (text: string, size: number, weight: number, color: string, lineHeight: number) => {
-    addLines(text, size, weight, color, lineHeight, CARD_WIDTH, PAGE_PAD + CARD_INSET, 'left')
-  }
-
-  addCenter(t('survey.scanFill'), 18, 700, ACCENT, 26)
-  y += 10
-  ops.push({ kind: 'gap', height: 10 })
-  addCenter(title.trim() || t('survey.defaultTitle'), 30, 800, INK, 40)
-  y += 18
-  ops.push({ kind: 'gap', height: 18 })
-  ops.push({ kind: 'qr', image: qrImage })
-  y += QR_SIZE + 14
-  addCenter(fillUrl, 15, 600, MUTED, 22)
-
-  if (intro?.trim()) {
-    y += 22
-    ops.push({ kind: 'gap', height: 22 })
-    ops.push({ kind: 'rule' })
-    y += 18
-    addBody(intro.trim(), 16, 600, INK, 24)
-  }
-
-  y += 26
-  ops.push({ kind: 'gap', height: 26 })
-  ops.push({ kind: 'rule' })
-  y += 18
-
-  questions.forEach((question, index) => {
-    const options = question.options ?? []
-    const filledOptions = options.map((item) => item.trim()).filter(Boolean)
-    const rows = (question.rows ?? []).map((item) => item.trim()).filter(Boolean)
-    const cardTop = y
-    y += 16
-    ops.push({ kind: 'gap', height: 16 })
-    addCard(`${t('survey.questionN', { n: index + 1 })}  ${question.text}`, 20, 800, INK, 28)
-    y += 4
-    ops.push({ kind: 'gap', height: 4 })
-    addCard(questionNotes(question, filledOptions.length, t), 14, 700, MUTED, 20)
-    if (question.hint?.trim()) {
-      y += 6
-      ops.push({ kind: 'gap', height: 6 })
-      addCard(question.hint.trim(), 15, 600, MUTED, 22)
-    }
-
-    if (question.type === 'fill') {
-      y += 8
-      ops.push({ kind: 'gap', height: 8 })
-      addCard('______________________________', 16, 600, MUTED, 24)
-    }
-
-    if (question.type === 'matrix') {
-      if (rows.length) {
-        y += 10
-        ops.push({ kind: 'gap', height: 10 })
-        addCard(t('survey.matrixRows'), 15, 800, ACCENT, 22)
-        rows.forEach((row, rowIndex) => {
-          addCard(`${rowIndex + 1}. ${row}`, 16, 600, INK, 24)
-        })
-      }
-      if (filledOptions.length) {
-        y += 8
-        ops.push({ kind: 'gap', height: 8 })
-        addCard(t('survey.matrixCols'), 15, 800, ACCENT, 22)
-        filledOptions.forEach((option) => {
-          addCard(`○  ${option}`, 16, 600, INK, 24)
-        })
-      }
-    } else if (question.type !== 'fill') {
-      const linkedSets = question.linkedFrom?.optionSets
-      const hasLinked = Boolean(linkedSets && Object.keys(linkedSets).length)
-      if (!hasLinked && filledOptions.length) {
-        y += 10
-        ops.push({ kind: 'gap', height: 10 })
-        const mark = optionMark(question.type)
-        options.forEach((option, optionIndex) => {
-          const label = option.trim()
-          if (!label) return
-          addCard(`${mark}  ${label}`, 16, 600, INK, 24)
-          if (question.otherOptionIndex === optionIndex) {
-            addCard(`     ${t('survey.otherSpecify')}：____________________`, 15, 600, MUTED, 22)
-          }
-        })
-      }
-      if (hasLinked && linkedSets) {
-        const source = questions.find((item) => item.id === question.linkedFrom?.questionId)
-        Object.entries(linkedSets)
-          .sort(([a], [b]) => Number(a) - Number(b))
-          .forEach(([rawIndex, linkedOptions]) => {
-            const labels = linkedOptions.map((item) => item.trim()).filter(Boolean)
-            if (!labels.length) return
-            const sourceIndex = Number(rawIndex)
-            const sourceLabel = source?.options?.[sourceIndex]?.trim() || String(sourceIndex + 1)
-            y += 8
-            ops.push({ kind: 'gap', height: 8 })
-            addCard(t('survey.linkedOptionsFor', { label: sourceLabel }), 14, 700, MUTED, 20)
-            labels.forEach((option) => {
-              addCard(`○  ${option}`, 16, 600, INK, 24)
-            })
-          })
-      }
-    }
-
-    y += 16
-    ops.push({ kind: 'gap', height: 16 })
-    ops.push({ kind: 'card', top: cardTop, bottom: y })
-    y += 14
-    ops.push({ kind: 'gap', height: 14 })
-  })
-
-  if (closing?.trim()) {
-    ops.push({ kind: 'rule' })
-    y += 18
-    addBody(closing.trim(), 16, 600, INK, 24)
-  }
-
-  y += PAGE_PAD
-  return { ops, height: y }
-}
-
-function paintCard(ctx: CanvasRenderingContext2D, top: number, bottom: number) {
-  const x = PAGE_PAD - 8
-  const w = CONTENT_WIDTH + 16
-  const h = Math.max(24, bottom - top)
-  const r = 16
-  ctx.fillStyle = CARD
-  ctx.strokeStyle = RULE
-  ctx.lineWidth = 1.5
+function roundRect(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number,
+) {
+  const radius = Math.min(r, w / 2, h / 2)
   ctx.beginPath()
-  ctx.moveTo(x + r, top)
-  ctx.arcTo(x + w, top, x + w, top + h, r)
-  ctx.arcTo(x + w, top + h, x, top + h, r)
-  ctx.arcTo(x, top + h, x, top, r)
-  ctx.arcTo(x, top, x + w, top, r)
+  ctx.moveTo(x + radius, y)
+  ctx.arcTo(x + w, y, x + w, y + h, radius)
+  ctx.arcTo(x + w, y + h, x, y + h, radius)
+  ctx.arcTo(x, y + h, x, y, radius)
+  ctx.arcTo(x, y, x + w, y, radius)
   ctx.closePath()
+}
+
+function paintBackground(ctx: CanvasRenderingContext2D, pageHeight: number, cardH: number) {
+  const wash = ctx.createLinearGradient(0, 0, PAGE_WIDTH, pageHeight)
+  wash.addColorStop(0, '#efe6ff')
+  wash.addColorStop(0.45, '#f7f1ff')
+  wash.addColorStop(1, '#fde7f3')
+  ctx.fillStyle = wash
+  ctx.fillRect(0, 0, PAGE_WIDTH, pageHeight)
+
+  ctx.fillStyle = 'rgba(70, 23, 143, 0.10)'
+  ctx.beginPath()
+  ctx.arc(80, 90, 150, 0, Math.PI * 2)
   ctx.fill()
+  ctx.fillStyle = 'rgba(226, 27, 116, 0.10)'
+  ctx.beginPath()
+  ctx.arc(PAGE_WIDTH - 70, pageHeight - 80, 170, 0, Math.PI * 2)
+  ctx.fill()
+  ctx.fillStyle = 'rgba(19, 104, 206, 0.08)'
+  ctx.beginPath()
+  ctx.arc(PAGE_WIDTH - 40, 160, 110, 0, Math.PI * 2)
+  ctx.fill()
+
+  ctx.save()
+  ctx.shadowColor = 'rgba(70, 23, 143, 0.16)'
+  ctx.shadowBlur = 28
+  ctx.shadowOffsetY = 10
+  roundRect(ctx, CARD_X, CARD_Y, CARD_W, cardH, 36)
+  ctx.fillStyle = '#ffffff'
+  ctx.fill()
+  ctx.restore()
+
+  roundRect(ctx, CARD_X, CARD_Y, CARD_W, cardH, 36)
+  ctx.strokeStyle = 'rgba(70, 23, 143, 0.12)'
+  ctx.lineWidth = 2
   ctx.stroke()
+
+  ctx.fillStyle = ACCENT
+  ctx.fillRect(CARD_X + 36, CARD_Y, CARD_W - 72, 10)
+  ctx.fillStyle = '#e21b74'
+  ctx.fillRect(CARD_X + 36, CARD_Y + cardH - 10, CARD_W - 72, 10)
 }
 
 export async function renderSurveyQrPoster(content: SurveyQrPosterContent) {
   if (document.fonts?.ready) await document.fonts.ready
   const qrImage = await loadSvgImage(content.qrSvg)
-  const measureCanvas = document.createElement('canvas')
-  const measure = measureCanvas.getContext('2d')
+  const measure = document.createElement('canvas').getContext('2d')
   if (!measure) throw new Error('canvas')
+  const title = content.title.trim() || content.t('survey.defaultTitle')
+  measure.font = `700 22px ${FONT}`
+  const scanLines = wrapText(measure, content.t('survey.scanFill'), CONTENT_WIDTH)
+  measure.font = `800 36px ${FONT}`
+  const titleLines = wrapText(measure, title, CONTENT_WIDTH)
+  measure.font = `600 18px ${FONT}`
+  const urlLines = wrapText(measure, content.fillUrl, CONTENT_WIDTH)
 
-  const { ops, height } = collectLayout(content, qrImage, measure)
-  const scale = height > 14000 ? 1 : 2
+  const scanHeight = scanLines.length * 32
+  const titleHeight = titleLines.length * 48
+  const urlHeight = urlLines.length * 28
+  const blockHeight = scanHeight + 18 + titleHeight + 36 + QR_SIZE + 28 + urlHeight
+  const cardH = Math.max(920, blockHeight + 112)
+  const pageHeight = cardH + CARD_Y * 2
+
   const canvas = document.createElement('canvas')
+  const scale = 2
   canvas.width = PAGE_WIDTH * scale
-  canvas.height = Math.max(1, Math.ceil(height * scale))
+  canvas.height = pageHeight * scale
   const ctx = canvas.getContext('2d')
   if (!ctx) throw new Error('canvas')
   ctx.scale(scale, scale)
-  ctx.fillStyle = '#ffffff'
-  ctx.fillRect(0, 0, PAGE_WIDTH, height)
   ctx.textBaseline = 'top'
+  ctx.textAlign = 'center'
 
-  for (const op of ops) {
-    if (op.kind === 'card') paintCard(ctx, op.top, op.bottom)
+  paintBackground(ctx, pageHeight, cardH)
+
+  let y = CARD_Y + Math.max(48, (cardH - blockHeight) / 2)
+
+  ctx.fillStyle = ACCENT
+  ctx.font = `700 22px ${FONT}`
+  for (const line of scanLines) {
+    ctx.fillText(line, PAGE_WIDTH / 2, y)
+    y += 32
   }
 
-  let y = PAGE_PAD
-  for (const op of ops) {
-    if (op.kind === 'gap') {
-      y += op.height
-      continue
-    }
-    if (op.kind === 'card') continue
-    if (op.kind === 'rule') {
-      ctx.strokeStyle = RULE
-      ctx.lineWidth = 2
-      ctx.beginPath()
-      ctx.moveTo(PAGE_PAD, y)
-      ctx.lineTo(PAGE_WIDTH - PAGE_PAD, y)
-      ctx.stroke()
-      y += 18
-      continue
-    }
-    if (op.kind === 'qr') {
-      const x = (PAGE_WIDTH - QR_SIZE) / 2
-      ctx.fillStyle = '#ffffff'
-      ctx.fillRect(x - 10, y - 10, QR_SIZE + 20, QR_SIZE + 20)
-      ctx.strokeStyle = RULE
-      ctx.lineWidth = 2
-      ctx.strokeRect(x - 10, y - 10, QR_SIZE + 20, QR_SIZE + 20)
-      ctx.drawImage(op.image, x, y, QR_SIZE, QR_SIZE)
-      y += QR_SIZE + 14
-      continue
-    }
-    ctx.font = `${op.weight} ${op.size}px ${FONT}`
-    ctx.fillStyle = op.color
-    ctx.textAlign = op.align
-    ctx.fillText(op.text, op.x, y)
-    y += op.lineHeight
+  y += 18
+  ctx.fillStyle = INK
+  ctx.font = `800 36px ${FONT}`
+  for (const line of titleLines) {
+    ctx.fillText(line, PAGE_WIDTH / 2, y)
+    y += 48
+  }
+
+  y += 36
+  const qrX = (PAGE_WIDTH - QR_SIZE) / 2
+  ctx.fillStyle = '#ffffff'
+  roundRect(ctx, qrX - 18, y - 18, QR_SIZE + 36, QR_SIZE + 36, 20)
+  ctx.fill()
+  ctx.strokeStyle = 'rgba(70, 23, 143, 0.16)'
+  ctx.lineWidth = 2
+  ctx.stroke()
+  ctx.drawImage(qrImage, qrX, y, QR_SIZE, QR_SIZE)
+
+  y += QR_SIZE + 28
+  ctx.fillStyle = MUTED
+  ctx.font = `600 18px ${FONT}`
+  for (const line of urlLines) {
+    ctx.fillText(line, PAGE_WIDTH / 2, y)
+    y += 28
   }
 
   ctx.textAlign = 'left'

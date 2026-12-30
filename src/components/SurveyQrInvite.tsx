@@ -3,15 +3,11 @@ import { QRCodeSVG } from 'qrcode.react'
 import { useUiLanguage } from '../context/UiLanguageContext'
 import { isLanOrLocalHost } from '../lib/config'
 import { buildSurveyFillUrl, fetchJoinInfo, type JoinInfo } from '../lib/joinUrl'
-import type { SurveyQuestion } from '../lib/survey'
 import { downloadSurveyQrPoster } from '../lib/surveyQrPoster'
 
 type Props = {
   surveyId: string
   title: string
-  intro?: string
-  closing?: string
-  questions: SurveyQuestion[]
 }
 
 function hostnameOf(originOrHost: string) {
@@ -28,7 +24,7 @@ function isPublicAccessOrigin(origin: string | null | undefined) {
   return !isLanOrLocalHost(hostnameOf(origin))
 }
 
-export function SurveyQrInvite({ surveyId, title, intro, closing, questions }: Props) {
+export function SurveyQrInvite({ surveyId, title }: Props) {
   const { t } = useUiLanguage()
   const qrRef = useRef<HTMLDivElement>(null)
   const [joinInfo, setJoinInfo] = useState<JoinInfo | null>(null)
@@ -96,9 +92,6 @@ export function SurveyQrInvite({ surveyId, title, intro, closing, questions }: P
     try {
       await downloadSurveyQrPoster({
         title,
-        intro,
-        closing,
-        questions,
         fillUrl,
         qrSvg: svg,
         t,
