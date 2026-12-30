@@ -438,6 +438,7 @@ const zh: Dict = {
   'survey.distAnswered': '本题作答 {n} 人',
   'survey.distNone': '本题还没有人作答',
   'survey.distShare': '{count} 人，占 {pct}%',
+  'survey.distMultiHint': '一人可选多项，占比按本题作答人数计算。',
 }
 
 const en: Dict = {
@@ -865,6 +866,7 @@ const en: Dict = {
   'survey.distAnswered': '{n} people answered this question',
   'survey.distNone': 'No one has answered this question yet',
   'survey.distShare': '{count} people, {pct}%',
+  'survey.distMultiHint': 'One person can select more than one option. Percentages use the number of people who answered this question.',
 }
 
 const th: Dict = {
@@ -1292,6 +1294,7 @@ const th: Dict = {
   'survey.distAnswered': 'มีผู้ตอบข้อนี้ {n} คน',
   'survey.distNone': 'ยังไม่มีผู้ตอบคำถามนี้',
   'survey.distShare': '{count} คน คิดเป็น {pct}%',
+  'survey.distMultiHint': 'หนึ่งคนเลือกได้หลายข้อ ร้อยละคิดจากจำนวนผู้ตอบข้อนี้',
 }
 
 const id: Dict = {
@@ -1719,6 +1722,7 @@ const id: Dict = {
   'survey.distAnswered': '{n} orang menjawab soal ini',
   'survey.distNone': 'Belum ada yang menjawab soal ini',
   'survey.distShare': '{count} orang, {pct}%',
+  'survey.distMultiHint': 'Satu orang bisa memilih lebih dari satu opsi. Persentase memakai jumlah orang yang menjawab soal ini.',
 }
 
 
@@ -2147,6 +2151,7 @@ const uz: Dict = {
   "survey.distAnswered": "Bu savolga {n} kishi javob berdi",
   "survey.distNone": "Bu savolga hali hech kim javob bermagan",
   "survey.distShare": "{count} kishi, {pct}%",
+  "survey.distMultiHint": "Bir kishi bir nechta variantni tanlashi mumkin. Foizlar shu savolga javob berganlar soniga nisbatan hisoblanadi.",
 }
 
 const lo: Dict = {
@@ -2574,6 +2579,7 @@ const lo: Dict = {
   'survey.distAnswered': 'ມີຜູ້ຕອບຂໍ້ນີ້ {n} ຄົນ',
   'survey.distNone': 'ຍັງບໍ່ມີຜູ້ຕອບຄຳຖາມນີ້',
   'survey.distShare': '{count} ຄົນ, {pct}%',
+  'survey.distMultiHint': 'ຄົນດຽວເລືອກໄດ້ຫຼາຍຂໍ້. ອັດຕາສ່ວນຄິດຈາກຈຳນວນຜູ້ຕອບຂໍ້ນີ້.',
 }
 
 export const TRANSLATIONS: Record<UiLang, Dict> = { zh, en, th, id, uz, lo }

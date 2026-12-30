@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { BrandHeader, StatusScreen } from '../components/BrandHeader'
+import { SurveyBarChart } from '../components/SurveyBarChart'
 import { SurveyPieChart } from '../components/SurveyPieChart'
 import { useAuth } from '../context/AuthContext'
 import { useUiLanguage } from '../context/UiLanguageContext'
@@ -9,12 +10,21 @@ import { formatSurveyAnswer } from '../lib/surveyAnswerText'
 import {
   canChartSurveyQuestion,
   formatSharePercent,
-  tallyChoiceDistribution,
+  tallySurveyQuestionDistribution,
 } from '../lib/surveyDistribution'
-import { type RemoteSurvey, type SurveyQuestion, type SurveyResponseRecord } from '../lib/survey'
+import { type RemoteSurvey, type SurveyQuestion, type SurveyQuestionType, type SurveyResponseRecord } from '../lib/survey'
 import { localizeSurvey, localizedHydratedQuestions, surveyDefaultLang, surveyScaleLabels } from '../lib/surveyLocale'
 import { useSurveyMessage } from '../lib/surveyErrors'
 import { surveyAnswerJoiners, uiLocale } from '../lib/uiLocale'
+
+function surveyTypeLabelKey(type: SurveyQuestionType) {
+  if (type === 'fill') return 'survey.typeFill'
+  if (type === 'multi') return 'survey.typeMulti'
+  if (type === 'order') return 'survey.typeOrder'
+  if (type === 'scale') return 'survey.typeScale'
+  if (type === 'matrix') return 'survey.typeMatrix'
+  return 'survey.typeChoice'
+}
 
 export default function HostSurveyResultsPage() {
   const { id } = useParams()
@@ -98,7 +108,7 @@ export default function HostSurveyResultsPage() {
                     question={question}
                     questionIndex={index}
                     responses={responses}
-                    typeLabel={question.type === 'scale' ? t('survey.typeScale') : t('survey.typeChoice')}
+                    typeLabel={t(surveyTypeLabelKey(question.type))}
                   />
                 ))}
               </section>
@@ -155,8 +165,12 @@ function QuestionDistributionCard({
   typeLabel: string
 }) {
   const { t } = useUiLanguage()
-  const dist = tallyChoiceDistribution(question, responses)
+  const dist = tallySurveyQuestionDistribution(question, responses)
   if (!dist) return null
+
+  const answered = dist.kind === 'matrix' ? dist.data.answered : dist.data.answered
+  const shareLabel = (row: { count: number; percent: number }) =>
+    t('survey.distShare', { count: row.count, pct: formatSharePercent(row.percent) })
 
   return (
     <article className="space-y-4 rounded-2xl bg-white p-5 text-kahoot-purple shadow-lg">
@@ -166,19 +180,37 @@ function QuestionDistributionCard({
           {t('survey.questionN', { n: questionIndex + 1 })} · {question.text}
         </h3>
         <p className="mt-1 text-base font-bold text-kahoot-purple/85 sm:text-sm sm:text-kahoot-purple/80">
-          {dist.answered === 0
-            ? t('survey.distNone')
-            : t('survey.distAnswered', { n: dist.answered })}
+          {answered === 0 ? t('survey.distNone') : t('survey.distAnswered', { n: answered })}
         </p>
+        {dist.kind === 'multi' && answered > 0 && (
+          <p className="mt-1 text-base font-bold text-kahoot-purple/85 sm:text-sm sm:text-kahoot-purple/80">
+            {t('survey.distMultiHint')}
+          </p>
+        )}
       </div>
-      {dist.answered > 0 && (
+      {answered > 0 && dist.kind === 'choice' && (
         <SurveyPieChart
-          options={dist.options}
-          answeredLabel={t('survey.distAnswered', { n: dist.answered })}
-          shareLabel={(row) =>
-            t('survey.distShare', { count: row.count, pct: formatSharePercent(row.percent) })
-          }
+          options={dist.data.options}
+          answeredLabel={t('survey.distAnswered', { n: answered })}
+          shareLabel={shareLabel}
         />
+      )}
+      {answered > 0 && dist.kind === 'multi' && (
+        <SurveyBarChart options={dist.data.options} shareLabel={shareLabel} />
+      )}
+      {answered > 0 && dist.kind === 'matrix' && (
+        <div className="space-y-6">
+          {dist.data.rows.map((row) => (
+            <section key={row.label} className="space-y-3 border-t border-kahoot-purple/10 pt-4 first:border-t-0 first:pt-0">
+              <h4 className="text-base font-black leading-snug sm:text-sm">{row.label}</h4>
+              <SurveyPieChart
+                options={row.options}
+                answeredLabel={t('survey.distAnswered', { n: row.answered })}
+                shareLabel={shareLabel}
+              />
+            </section>
+          ))}
+        </div>
       )}
     </article>
   )

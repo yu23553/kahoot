@@ -78,7 +78,7 @@ export function SurveyPieChart({
         ) : (
           slices.map((slice) => (
             <path
-              key={slice.index}
+              key={`${slice.index}-${slice.label}`}
               d={slicePath(cx, cy, radius, slice.start, slice.end)}
               fill={surveyChartColor(slice.index)}
               stroke="#fff"
@@ -89,7 +89,7 @@ export function SurveyPieChart({
       </svg>
       <ul className="w-full min-w-0 space-y-3">
         {options.map((row) => (
-          <li key={row.index} className="flex items-start gap-3">
+          <li key={`${row.index}-${row.label}`} className="flex items-start gap-3">
             <span
               className="mt-1 h-4 w-4 shrink-0 rounded-full"
               style={{ background: surveyChartColor(row.index) }}
