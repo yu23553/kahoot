@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { BrandHeader, StatusScreen } from '../components/BrandHeader'
-import { SurveyLanguageSwitcher } from '../components/SurveyLanguageSwitcher'
 import { SurveyQrInvite } from '../components/SurveyQrInvite'
 import { useAuth } from '../context/AuthContext'
 import { useSurveyLanguage } from '../context/SurveyLanguageContext'
@@ -55,7 +54,6 @@ export default function HostSurveyQrPage() {
         <div>
           <h1 className="font-display text-[1.65rem] font-black leading-snug text-white sm:text-3xl">{t('survey.qrTitle')}</h1>
         </div>
-        <SurveyLanguageSwitcher />
         <SurveyQrInvite surveyId={survey.id} title={localized.title} intro={localized.intro} />
         <div className="flex flex-wrap gap-3 sm:gap-2">
           <Link

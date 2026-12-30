@@ -44,6 +44,12 @@ export function surveyContentLang(survey: SurveyLike, lang: string): SurveyLang 
   return 'zh'
 }
 
+/** 主持人列表、编辑、预览、结果页使用问卷默认语言，不跟公开填写页的问卷语言选择。 */
+export function surveyDefaultLang(survey?: Pick<SurveyLike, 'defaultLanguage'> | null): SurveyLang {
+  if (survey && isSurveyLang(survey.defaultLanguage)) return survey.defaultLanguage
+  return 'zh'
+}
+
 export function localizeQuestion(question: SurveyQuestion, locale: SurveyLocale | undefined): SurveyQuestion {
   const item = locale?.questions?.[question.id]
   if (!item) return question

@@ -1,14 +1,12 @@
 import { useEffect, useLayoutEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { BrandHeader, StatusScreen } from '../components/BrandHeader'
-import { SurveyLanguageSwitcher } from '../components/SurveyLanguageSwitcher'
 import { SurveyQuestionBody } from '../components/SurveyQuestionBody'
 import { useAuth } from '../context/AuthContext'
-import { useSurveyLanguage } from '../context/SurveyLanguageContext'
 import { useUiLanguage } from '../context/UiLanguageContext'
 import { api } from '../lib/api'
 import { isRequired, multiMaxSelect, type RemoteSurvey, type SurveyAnswer } from '../lib/survey'
-import { localizeSurvey, localizedHydratedQuestions, surveyScaleLabels } from '../lib/surveyLocale'
+import { localizeSurvey, localizedHydratedQuestions, surveyDefaultLang, surveyScaleLabels } from '../lib/surveyLocale'
 import { useSurveyMessage } from '../lib/surveyErrors'
 import {
   firstVisibleIndex,
@@ -23,7 +21,6 @@ export default function HostSurveyPreviewPage() {
   const navigate = useNavigate()
   const { user, loading: authLoading } = useAuth()
   const { t } = useUiLanguage()
-  const { lang } = useSurveyLanguage()
   const [rawSurvey, setRawSurvey] = useState<RemoteSurvey | null>(null)
   const { text: error, clear: clearError, setKey: setErrorKey, setFromError } = useSurveyMessage()
   const [answers, setAnswers] = useState<Record<string, SurveyAnswer>>({})
@@ -31,6 +28,7 @@ export default function HostSurveyPreviewPage() {
   const [index, setIndex] = useState(0)
   const [done, setDone] = useState(false)
 
+  const lang = surveyDefaultLang(rawSurvey)
   const scaleLabels = surveyScaleLabels(lang)
   const survey = useMemo(() => (rawSurvey ? localizeSurvey(rawSurvey, lang) : null), [rawSurvey, lang])
   const questions = useMemo(
@@ -49,13 +47,12 @@ export default function HostSurveyPreviewPage() {
       .getSurvey(user.token, id)
       .then((item) => {
         setRawSurvey(item)
-        const nextQuestions = localizedHydratedQuestions(item, lang, scaleLabels)
+        const nextLang = surveyDefaultLang(item)
+        const nextQuestions = localizedHydratedQuestions(item, nextLang, surveyScaleLabels(nextLang))
         const start = firstVisibleIndex(nextQuestions, {})
         setIndex(start < 0 ? 0 : start)
       })
       .catch((e) => setFromError(e, 'common.loadFailed'))
-    // 切换问卷语言时不要重新拉取，避免冲掉预览中的作答进度。
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user, authLoading, navigate, id, setFromError])
 
   const question = questions[index]
@@ -147,7 +144,6 @@ export default function HostSurveyPreviewPage() {
           <h1 className="font-display text-[1.65rem] font-black leading-snug text-white sm:text-3xl">{t('survey.previewTitle')}</h1>
           <p className="mt-2 text-base font-bold text-white sm:mt-1 sm:text-sm sm:font-normal sm:text-white/70">{survey.title}</p>
           <p className="mt-2 text-base leading-relaxed text-white/95 sm:mt-0 sm:text-sm sm:text-white/70">{t('survey.previewHint')}</p>
-          <SurveyLanguageSwitcher className="mt-4" />
         </div>
 
         {done ? (

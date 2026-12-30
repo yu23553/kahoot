@@ -2,20 +2,17 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { StatusScreen } from '../components/BrandHeader'
 import { HostLibraryShell } from '../components/HostLibraryShell'
-import { SurveyLanguageSwitcher } from '../components/SurveyLanguageSwitcher'
 import { useAuth } from '../context/AuthContext'
-import { useSurveyLanguage } from '../context/SurveyLanguageContext'
 import { useUiLanguage } from '../context/UiLanguageContext'
 import { api } from '../lib/api'
 import { useSurveyMessage } from '../lib/surveyErrors'
 import { NEW_SURVEY_ID, type RemoteSurvey } from '../lib/survey'
-import { localizeSurvey } from '../lib/surveyLocale'
+import { localizeSurvey, surveyDefaultLang } from '../lib/surveyLocale'
 
 export default function HostSurveyHomePage() {
   const navigate = useNavigate()
   const { user, loading: authLoading } = useAuth()
   const { t } = useUiLanguage()
-  const { lang } = useSurveyLanguage()
   const [surveys, setSurveys] = useState<RemoteSurvey[]>([])
   const { text: error, setFromError } = useSurveyMessage()
 
@@ -57,7 +54,6 @@ export default function HostSurveyHomePage() {
       createLabel={t('dash.createSurvey')}
       onCreate={createSurvey}
     >
-      <SurveyLanguageSwitcher className="mb-4" />
       {error && <p className="mb-4 font-bold text-red-200">{error}</p>}
 
       {surveys.length === 0 ? (
@@ -70,7 +66,7 @@ export default function HostSurveyHomePage() {
               className="flex flex-col gap-4 rounded-2xl bg-white p-4 text-kahoot-purple sm:flex-row sm:items-center sm:justify-between sm:gap-3"
             >
               <div>
-                <div className="text-lg font-black leading-snug">{localizeSurvey(survey, lang).title}</div>
+                <div className="text-lg font-black leading-snug">{localizeSurvey(survey, surveyDefaultLang(survey)).title}</div>
                 <div className="mt-1 text-sm font-bold text-kahoot-purple/80 sm:mt-0 sm:font-normal sm:text-kahoot-purple/60">
                   {t('survey.questionCount', { n: survey.questions.length })}
                 </div>

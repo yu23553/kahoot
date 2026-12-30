@@ -1,14 +1,12 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { BrandHeader, StatusScreen } from '../components/BrandHeader'
-import { SurveyLanguageSwitcher } from '../components/SurveyLanguageSwitcher'
 import { useAuth } from '../context/AuthContext'
-import { useSurveyLanguage } from '../context/SurveyLanguageContext'
 import { useUiLanguage } from '../context/UiLanguageContext'
 import { api } from '../lib/api'
 import { formatSurveyAnswer } from '../lib/surveyAnswerText'
 import { type RemoteSurvey, type SurveyResponseRecord } from '../lib/survey'
-import { localizeSurvey, localizedHydratedQuestions, surveyScaleLabels } from '../lib/surveyLocale'
+import { localizeSurvey, localizedHydratedQuestions, surveyDefaultLang, surveyScaleLabels } from '../lib/surveyLocale'
 import { useSurveyMessage } from '../lib/surveyErrors'
 import { surveyAnswerJoiners, uiLocale } from '../lib/uiLocale'
 
@@ -17,10 +15,10 @@ export default function HostSurveyResultsPage() {
   const navigate = useNavigate()
   const { user, loading: authLoading } = useAuth()
   const { t, lang: uiLang } = useUiLanguage()
-  const { lang } = useSurveyLanguage()
   const [rawSurvey, setRawSurvey] = useState<RemoteSurvey | null>(null)
   const [responses, setResponses] = useState<SurveyResponseRecord[]>([])
   const { text: error, setFromError } = useSurveyMessage()
+  const lang = surveyDefaultLang(rawSurvey)
   const scaleLabels = surveyScaleLabels(lang)
 
   useEffect(() => {
@@ -69,7 +67,6 @@ export default function HostSurveyResultsPage() {
         </div>
         <div>
           <h1 className="font-display text-[1.65rem] font-black leading-snug text-white sm:text-3xl">{t('survey.resultsTitle')}</h1>
-          <SurveyLanguageSwitcher className="mt-3" />
           <p className="mt-2 text-base text-white/95 sm:mt-1 sm:text-sm sm:text-white/70">{survey.title}</p>
           <p className="text-base text-white/95 sm:text-sm sm:text-white/70">
             {responses.length === 1
