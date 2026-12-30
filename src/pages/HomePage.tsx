@@ -94,15 +94,15 @@ export default function HomePage() {
   }
 
   return (
-    <div className="bg-kahoot-gradient min-h-dvh px-4 py-8 sm:py-12">
+    <div className="bg-kahoot-gradient min-h-dvh px-4 pb-8 pt-16 sm:py-12">
       <div className="mx-auto flex w-full max-w-md flex-col items-center gap-8">
         <Logo size="lg" />
-        <p className="text-center text-white/80">{t('home.hint')}</p>
-        <p className={`text-xs font-bold ${connected ? 'text-green-300' : 'text-yellow-200'}`}>
+        <p className="text-center text-base leading-relaxed text-white sm:text-white/80">{t('home.hint')}</p>
+        <p className={`text-sm font-bold ${connected ? 'text-green-300' : 'text-yellow-200'}`}>
           {connected ? t('home.connected') : t('home.connecting')}
         </p>
         {!connected && (
-          <p className="rounded-xl bg-black/25 px-3 py-2 text-center text-xs leading-relaxed text-white/80">
+          <p className="rounded-xl bg-black/25 px-3 py-2 text-center text-sm leading-relaxed text-white sm:text-xs sm:text-white/80">
             {lanHint}
             <br />
             {t('home.firewall')}
@@ -120,7 +120,7 @@ export default function HomePage() {
           onSubmit={onJoin}
           className="animate-pop-in w-full space-y-3 rounded-2xl bg-white p-5 text-kahoot-purple shadow-xl"
         >
-          <h2 className="text-center text-lg font-black">{t('home.joinTitle')}</h2>
+          <h2 className="text-center text-xl font-black sm:text-lg">{t('home.joinTitle')}</h2>
           <input
             inputMode="numeric"
             maxLength={6}
@@ -140,16 +140,16 @@ export default function HomePage() {
           />
           {languages.length > 0 && (
             <div className="space-y-2">
-              <p className="text-center text-xs font-bold text-kahoot-purple/60">
+              <p className="text-center text-sm font-bold text-kahoot-purple/80 sm:text-xs sm:text-kahoot-purple/60">
                 {previewing ? t('home.loadingLang') : t('home.selectQuizLang')}
               </p>
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-2 gap-3 sm:gap-2">
                 {languages.map((lang) => (
                   <button
                     key={lang.code}
                     type="button"
                     onClick={() => setLanguage(lang.code)}
-                    className={`rounded-xl border-2 px-3 py-2.5 text-sm font-black transition ${
+                    className={`min-h-12 rounded-xl border-2 px-3 py-2.5 text-base font-black transition sm:min-h-0 sm:text-sm ${
                       language === lang.code
                         ? 'border-kahoot-purple bg-kahoot-purple text-white'
                         : 'border-kahoot-purple/20 bg-white text-kahoot-purple hover:border-kahoot-purple/50'
@@ -171,7 +171,7 @@ export default function HomePage() {
             disabled={
               loading || !connected || roomLocked || (languages.length > 1 && !language)
             }
-            className="w-full rounded-xl bg-kahoot-purple py-3 font-black text-white transition hover:bg-kahoot-purple-light active:scale-[0.98] disabled:opacity-60"
+            className="min-h-12 w-full rounded-xl bg-kahoot-purple py-3 text-base font-black text-white transition hover:bg-kahoot-purple-light active:scale-[0.98] disabled:opacity-60 sm:min-h-0"
           >
             {loading ? t('home.joining') : t('home.join')}
           </button>
@@ -180,7 +180,7 @@ export default function HomePage() {
         <div className="w-full space-y-3">
           <Link
             to={user ? '/host' : '/host/login'}
-            className="block w-full rounded-xl border-2 border-white/40 bg-white/10 py-3 text-center font-black text-white backdrop-blur transition hover:bg-white/20"
+            className="block min-h-12 w-full rounded-xl border-2 border-white/50 bg-white/15 py-3 text-center text-base font-black text-white backdrop-blur transition hover:bg-white/20 sm:min-h-0 sm:border-white/40 sm:bg-white/10"
           >
             {user ? t('home.hostWorkbench', { name: user.username }) : t('home.hostLogin')}
           </Link>

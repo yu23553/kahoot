@@ -61,21 +61,21 @@ export default function HostSurveyResultsPage() {
   return (
     <div className="bg-kahoot-gradient min-h-dvh px-4 py-6 sm:py-10">
       <div className="mx-auto w-full max-w-3xl space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-2 pr-28">
+        <div className="flex flex-col gap-2 pr-28 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
           <Logo size="sm" />
-          <div className="flex flex-wrap gap-3">
-            <Link to={`/host/survey/${survey.id}/qr`} className="text-sm font-bold text-white/80 hover:text-white">
+          <div className="flex flex-wrap gap-x-4 gap-y-2">
+            <Link to={`/host/survey/${survey.id}/qr`} className="inline-flex min-h-11 items-center text-base font-bold text-white hover:text-white sm:min-h-0 sm:text-sm sm:text-white/80">
               {t('survey.qr')}
             </Link>
-            <Link to="/host/survey" className="text-sm font-bold text-white/80 hover:text-white">
+            <Link to="/host/survey" className="inline-flex min-h-11 items-center text-base font-bold text-white hover:text-white sm:min-h-0 sm:text-sm sm:text-white/80">
               {t('survey.backHome')}
             </Link>
           </div>
         </div>
         <div>
-          <h1 className="font-display text-3xl font-black text-white">{t('survey.resultsTitle')}</h1>
-          <p className="mt-1 text-sm text-white/70">{survey.title}</p>
-          <p className="text-sm text-white/70">
+          <h1 className="font-display text-[1.65rem] font-black leading-snug text-white sm:text-3xl">{t('survey.resultsTitle')}</h1>
+          <p className="mt-2 text-base text-white/95 sm:mt-1 sm:text-sm sm:text-white/70">{survey.title}</p>
+          <p className="text-base text-white/95 sm:text-sm sm:text-white/70">
             {responses.length === 1
               ? t('survey.resultsCountOne')
               : t('survey.resultsCount', { n: responses.length })}
@@ -83,24 +83,24 @@ export default function HostSurveyResultsPage() {
         </div>
 
         {responses.length === 0 ? (
-          <div className="rounded-2xl bg-white/10 p-10 text-center text-white/70">{t('survey.resultsEmpty')}</div>
+          <div className="rounded-2xl bg-white/10 p-10 text-center text-base text-white/90 sm:text-white/70">{t('survey.resultsEmpty')}</div>
         ) : (
           <ul className="space-y-4">
             {responses.map((row, index) => (
               <li key={row.id} className="space-y-3 rounded-2xl bg-white p-5 text-kahoot-purple shadow-lg">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h2 className="font-black">{t('survey.responseN', { n: responses.length - index })}</h2>
-                  <span className="text-xs font-bold text-kahoot-purple/60">
+                  <span className="text-sm font-bold text-kahoot-purple/80 sm:text-xs sm:text-kahoot-purple/60">
                     {new Date(row.submittedAt).toLocaleString(uiLocale(lang))}
                   </span>
                 </div>
                 <dl className="space-y-2">
                   {survey.questions.map((question, qi) => (
                     <div key={question.id}>
-                      <dt className="text-sm font-black">
+                      <dt className="text-base font-black sm:text-sm">
                         {t('survey.questionN', { n: qi + 1 })} · {question.text}
                       </dt>
-                      <dd className="text-sm font-bold text-kahoot-purple/80">
+                      <dd className="text-base font-bold text-kahoot-purple/85 sm:text-sm sm:text-kahoot-purple/80">
                         {formatSurveyAnswer(
                           question,
                           row.answers[question.id],

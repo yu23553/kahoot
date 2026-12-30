@@ -101,7 +101,7 @@ export default function HostLobbyPage() {
 
         <section className="space-y-4 text-center">
           <h1 className="font-display text-2xl font-black text-white sm:text-3xl">{quizTitle}</h1>
-          <p className="text-white/70">{t('lobby.invite', { n: questionCount })}</p>
+          <p className="text-base text-white/95 sm:text-white/70">{t('lobby.invite', { n: questionCount })}</p>
           {locked && (
             <p className="inline-block rounded-full bg-kahoot-magenta/90 px-4 py-1.5 text-sm font-bold text-white">
               {t('lobby.lockedBadge')}
@@ -127,7 +127,7 @@ export default function HostLobbyPage() {
           </h2>
           <CollapsibleRoster
             items={players}
-            empty={<p className="py-10 text-center text-white/60">{t('lobby.empty')}</p>}
+            empty={<p className="py-10 text-center text-base text-white/90 sm:text-white/60">{t('lobby.empty')}</p>}
             listClassName="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4"
             renderItem={(p) => (
               <li
@@ -145,7 +145,7 @@ export default function HostLobbyPage() {
                   type="button"
                   onClick={() => void onKick(p.id)}
                   disabled={busyId === p.id}
-                  className="shrink-0 rounded-lg bg-answer-red/90 px-2 py-1 text-xs font-bold text-white hover:brightness-110 disabled:opacity-50"
+                  className="min-h-11 shrink-0 rounded-lg bg-answer-red/90 px-3 py-2 text-sm font-bold text-white hover:brightness-110 disabled:opacity-50 sm:min-h-0 sm:px-2 sm:py-1 sm:text-xs"
                 >
                   {busyId === p.id ? '…' : t('lobby.kick')}
                 </button>

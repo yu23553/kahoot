@@ -298,19 +298,21 @@ export default function HostCreatePage() {
   return (
     <div className="bg-kahoot-gradient min-h-dvh px-4 py-6 sm:py-10">
       <div className="mx-auto w-full max-w-3xl space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-3 pr-28">
-          <Logo size="sm" />
+        <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:pr-28">
+          <div className="pr-28 sm:pr-0">
+            <Logo size="sm" />
+          </div>
           <button
             type="button"
             onClick={() => navigate('/host')}
-            className="rounded-lg bg-white/10 px-3 py-2 text-sm font-bold text-white hover:bg-white/20"
+            className="min-h-11 self-start rounded-lg bg-white/15 px-4 py-2 text-base font-bold text-white hover:bg-white/20 sm:min-h-0 sm:self-auto sm:bg-white/10 sm:px-3 sm:text-sm"
           >
             {t('create.back')}
           </button>
         </div>
 
         <header className="space-y-3">
-          <h1 className="font-display text-3xl font-black text-white">
+          <h1 className="font-display text-[1.65rem] font-black leading-snug text-white sm:text-3xl">
             {editId ? t('create.editTitle') : t('create.newTitle')}
           </h1>
           <input
@@ -324,12 +326,12 @@ export default function HostCreatePage() {
         {/* 语言管理 — 题库答题语言，与网站界面语言无关 */}
         <section className="space-y-3 rounded-2xl bg-white/10 p-4 text-white backdrop-blur">
           <h2 className="font-black">{t('create.quizLangTitle')}</h2>
-          <p className="text-xs text-white/70">{t('create.quizLangHint')}</p>
+          <p className="text-base leading-relaxed text-white/95 sm:text-xs sm:text-white/70">{t('create.quizLangHint')}</p>
           <div className="flex flex-wrap gap-2">
             {draft.languages.map((lang) => (
               <div
                 key={lang.code}
-                className={`flex items-center gap-2 rounded-full px-3 py-1.5 text-sm font-bold ${
+                className={`flex min-h-11 items-center gap-2 rounded-full px-3 py-2 text-base font-bold sm:min-h-0 sm:py-1.5 sm:text-sm ${
                   draft.defaultLanguage === lang.code
                     ? 'bg-kahoot-magenta text-white'
                     : 'bg-white/20'
@@ -359,7 +361,7 @@ export default function HostCreatePage() {
                   key={p.code}
                   type="button"
                   onClick={() => addPresetLanguage(p)}
-                  className="rounded-lg bg-white/15 px-3 py-1.5 text-xs font-bold hover:bg-white/25"
+                  className="min-h-11 rounded-lg bg-white/15 px-3 py-2 text-sm font-bold hover:bg-white/25 sm:min-h-0 sm:py-1.5 sm:text-xs"
                 >
                   + {p.label}
                 </button>
@@ -369,7 +371,7 @@ export default function HostCreatePage() {
           <button
             type="button"
             onClick={openCustomLangModal}
-            className="rounded-lg bg-white px-3 py-1.5 text-xs font-black text-kahoot-purple"
+            className="min-h-11 rounded-lg bg-white px-4 py-2 text-sm font-black text-kahoot-purple sm:min-h-0 sm:px-3 sm:py-1.5 sm:text-xs"
           >
             {t('create.addCustom')}
           </button>
@@ -393,7 +395,7 @@ export default function HostCreatePage() {
               </h3>
               <div className="space-y-3">
                 <label className="block space-y-1">
-                  <span className="text-xs font-bold text-kahoot-purple/70">
+                  <span className="text-sm font-bold text-kahoot-purple/80 sm:text-xs sm:text-kahoot-purple/70">
                     {t('create.codePlaceholder')}
                   </span>
                   <input
@@ -405,7 +407,7 @@ export default function HostCreatePage() {
                   />
                 </label>
                 <label className="block space-y-1">
-                  <span className="text-xs font-bold text-kahoot-purple/70">
+                  <span className="text-sm font-bold text-kahoot-purple/80 sm:text-xs sm:text-kahoot-purple/70">
                     {t('create.labelPlaceholder')}
                   </span>
                   <input
@@ -447,7 +449,7 @@ export default function HostCreatePage() {
               key={lang.code}
               type="button"
               onClick={() => setEditLang(lang.code)}
-              className={`rounded-xl px-4 py-2 text-sm font-black ${
+              className={`min-h-11 rounded-xl px-4 py-2 text-base font-black sm:min-h-0 sm:text-sm ${
                 editLang === lang.code
                   ? 'bg-white text-kahoot-purple'
                   : 'bg-white/15 text-white hover:bg-white/25'
@@ -457,7 +459,7 @@ export default function HostCreatePage() {
             </button>
           ))}
         </div>
-        <p className="text-sm font-bold text-white/80">
+        <p className="text-base font-bold text-white sm:text-sm sm:text-white/80">
           {t('create.editingHint', { label: activeLang?.label || '' })}
         </p>
 
@@ -506,11 +508,11 @@ export default function HostCreatePage() {
                       }}
                       aria-label={t('create.dragHandle')}
                       title={t('create.dragHandle')}
-                      className="cursor-grab touch-none rounded-lg border-2 border-kahoot-purple/15 px-2 py-1.5 text-sm font-black text-kahoot-purple/50 hover:bg-kahoot-purple/5 active:cursor-grabbing"
+                      className="inline-flex min-h-11 min-w-11 cursor-grab touch-none items-center justify-center rounded-lg border-2 border-kahoot-purple/20 px-2 py-1.5 text-base font-black text-kahoot-purple/70 hover:bg-kahoot-purple/5 active:cursor-grabbing sm:min-h-0 sm:min-w-0 sm:border-kahoot-purple/15 sm:text-sm sm:text-kahoot-purple/50"
                     >
                       ⋮⋮
                     </button>
-                    <h3 className="font-black">
+                    <h3 className="text-lg font-black sm:text-base">
                       {t('create.questionLabel', { n: qi + 1, lang: activeLang?.label || '' })}
                     </h3>
                   </div>
@@ -520,7 +522,7 @@ export default function HostCreatePage() {
                       disabled={qi === 0}
                       onClick={() => moveQuestionBy(qi, -1)}
                       aria-label={t('create.moveUp')}
-                      className="rounded-lg border-2 border-kahoot-purple/15 px-2.5 py-1.5 text-sm font-bold disabled:opacity-40"
+                      className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border-2 border-kahoot-purple/20 px-2.5 py-1.5 text-base font-bold disabled:opacity-40 sm:min-h-0 sm:min-w-0 sm:border-kahoot-purple/15 sm:text-sm"
                     >
                       ↑
                     </button>
@@ -529,14 +531,14 @@ export default function HostCreatePage() {
                       disabled={qi >= draft.questions.length - 1}
                       onClick={() => moveQuestionBy(qi, 1)}
                       aria-label={t('create.moveDown')}
-                      className="rounded-lg border-2 border-kahoot-purple/15 px-2.5 py-1.5 text-sm font-bold disabled:opacity-40"
+                      className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border-2 border-kahoot-purple/20 px-2.5 py-1.5 text-base font-bold disabled:opacity-40 sm:min-h-0 sm:min-w-0 sm:border-kahoot-purple/15 sm:text-sm"
                     >
                       ↓
                     </button>
                     <select
                       value={q.type}
                       onChange={(e) => changeType(qi, e.target.value as QuestionType)}
-                      className="rounded-lg border-2 border-kahoot-purple/15 px-2 py-1.5 text-sm font-bold outline-none"
+                      className="min-h-11 rounded-lg border-2 border-kahoot-purple/20 px-3 py-2 text-base font-bold outline-none sm:min-h-0 sm:border-kahoot-purple/15 sm:px-2 sm:py-1.5 sm:text-sm"
                     >
                       {TYPE_OPTIONS.map((qt) => (
                         <option key={qt} value={qt}>
@@ -553,7 +555,7 @@ export default function HostCreatePage() {
                           questions: prev.questions.filter((_, i) => i !== qi),
                         }))
                       }
-                      className="rounded-lg bg-answer-red/10 px-3 py-1.5 text-sm font-bold text-answer-red disabled:opacity-40"
+                      className="min-h-11 rounded-lg bg-answer-red/10 px-4 py-2 text-base font-bold text-answer-red disabled:opacity-40 sm:min-h-0 sm:px-3 sm:py-1.5 sm:text-sm"
                     >
                       {t('create.delete')}
                     </button>
@@ -565,7 +567,7 @@ export default function HostCreatePage() {
                   onChange={(e) => updateLocale(qi, { text: e.target.value })}
                   placeholder={t('create.textPlaceholder', { lang: activeLang?.label || '' })}
                   rows={2}
-                  className="w-full resize-y rounded-xl border-2 border-kahoot-purple/15 px-3 py-2 font-bold outline-none focus:border-kahoot-purple"
+                  className="w-full resize-y rounded-xl border-2 border-kahoot-purple/20 px-3 py-3 text-base font-bold outline-none focus:border-kahoot-purple sm:border-kahoot-purple/15 sm:py-2"
                 />
 
                 {q.type === 'choice' && (
@@ -591,7 +593,7 @@ export default function HostCreatePage() {
                             lang: activeLang?.label || '',
                             n: oi + 1,
                           })}
-                          className="min-w-0 flex-1 rounded-lg border-2 border-kahoot-purple/15 px-3 py-2 text-sm font-semibold outline-none focus:border-kahoot-purple"
+                          className="min-h-11 min-w-0 flex-1 rounded-lg border-2 border-kahoot-purple/20 px-3 py-2 text-base font-semibold outline-none focus:border-kahoot-purple sm:min-h-0 sm:border-kahoot-purple/15 sm:text-sm"
                         />
                       </label>
                     ))}
@@ -613,7 +615,7 @@ export default function HostCreatePage() {
                           placeholder={
                             oi === 0 ? t('create.truePlaceholder') : t('create.falsePlaceholder')
                           }
-                          className="rounded-lg border-2 border-kahoot-purple/15 px-3 py-2 text-sm font-semibold outline-none"
+                          className="min-h-11 rounded-lg border-2 border-kahoot-purple/20 px-3 py-2 text-base font-semibold outline-none sm:min-h-0 sm:border-kahoot-purple/15 sm:text-sm"
                         />
                       ))}
                     </div>
@@ -643,7 +645,7 @@ export default function HostCreatePage() {
 
                 {q.type === 'fill' && (
                   <div className="space-y-2">
-                    <p className="text-xs font-bold text-kahoot-purple/60">
+                    <p className="text-sm font-bold text-kahoot-purple/80 sm:text-xs sm:text-kahoot-purple/60">
                       {t('create.acceptAnswers', { lang: activeLang?.label || '' })}
                     </p>
                     {(loc.acceptAnswers ?? ['']).map((ans, ai) => (
@@ -688,7 +690,7 @@ export default function HostCreatePage() {
 
                 {q.type === 'order' && (
                   <div className="space-y-2">
-                    <p className="text-xs font-bold text-kahoot-purple/60">
+                    <p className="text-sm font-bold text-kahoot-purple/80 sm:text-xs sm:text-kahoot-purple/60">
                       {activeLang?.label} {t('create.orderHint')}
                     </p>
                     {(loc.items ?? []).map((item, ii) => (
@@ -759,7 +761,7 @@ export default function HostCreatePage() {
                 )}
 
                 <div className="flex flex-wrap gap-4">
-                  <label className="flex flex-wrap items-center gap-2 text-sm font-bold">
+                  <label className="flex flex-wrap items-center gap-2 text-base font-bold sm:text-sm">
                     {t('create.timeLimit')}
                     <input
                       type="number"
@@ -772,7 +774,7 @@ export default function HostCreatePage() {
                       className="w-24 rounded-lg border-2 border-kahoot-purple/15 px-3 py-2 outline-none focus:border-kahoot-purple"
                     />
                   </label>
-                  <label className="flex flex-wrap items-center gap-2 text-sm font-bold">
+                  <label className="flex flex-wrap items-center gap-2 text-base font-bold sm:text-sm">
                     {t('create.points')}
                     <input
                       type="number"
@@ -799,7 +801,7 @@ export default function HostCreatePage() {
           <p className="font-bold text-red-200">{error}</p>
         )}
 
-        <div className="sticky bottom-4 flex flex-col gap-2 sm:flex-row">
+        <div className="flex flex-col gap-3 pb-2 sm:sticky sm:bottom-4 sm:flex-row sm:gap-2 sm:pb-0">
           <button
             type="button"
             onClick={() =>
@@ -808,7 +810,7 @@ export default function HostCreatePage() {
                 questions: [...prev.questions, createEmptyQuestion('choice', prev.languages)],
               }))
             }
-            className="flex-1 rounded-xl border-2 border-white/40 bg-white/10 py-3 font-black text-white hover:bg-white/20"
+            className="min-h-12 flex-1 rounded-xl border-2 border-white/50 bg-white/15 py-3 text-base font-black text-white hover:bg-white/20 sm:min-h-0 sm:border-white/40 sm:bg-white/10"
           >
             {t('create.addQuestion')}
           </button>
@@ -816,7 +818,7 @@ export default function HostCreatePage() {
             type="button"
             onClick={onSave}
             disabled={saving}
-            className="flex-1 rounded-xl bg-kahoot-magenta py-3 font-black text-white shadow-lg hover:brightness-110 disabled:opacity-60"
+            className="min-h-12 flex-1 rounded-xl bg-kahoot-magenta py-3 text-base font-black text-white shadow-lg hover:brightness-110 disabled:opacity-60 sm:min-h-0"
           >
             {saving ? t('create.saving') : t('create.save')}
           </button>

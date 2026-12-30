@@ -136,31 +136,33 @@ export default function HostSurveyPreviewPage() {
 
   return (
     <div className="bg-kahoot-gradient min-h-dvh px-4 py-6 sm:py-10">
-      <div className="mx-auto w-full max-w-3xl space-y-6">
-        <div className="flex items-center justify-between pr-28">
+      <div className="mx-auto w-full max-w-3xl space-y-5 sm:space-y-6">
+        <div className="flex flex-col gap-2 pr-28 sm:flex-row sm:items-center sm:justify-between">
           <Logo size="sm" />
-          <Link to={`/host/survey/${survey.id}`} className="text-sm font-bold text-white/80 hover:text-white">
+          <Link to={`/host/survey/${survey.id}`} className="inline-flex min-h-11 items-center text-base font-bold text-white hover:text-white sm:min-h-0 sm:text-sm sm:text-white/80">
             {t('survey.backEdit')}
           </Link>
         </div>
 
         <div>
-          <h1 className="font-display text-3xl font-black text-white">{t('survey.previewTitle')}</h1>
-          <p className="mt-1 text-sm text-white/70">{survey.title}</p>
-          {survey.intro && <p className="mt-2 whitespace-pre-wrap text-sm font-bold text-white/85">{survey.intro}</p>}
-          <p className="text-sm text-white/70">{t('survey.previewHint')}</p>
+          <h1 className="font-display text-[1.65rem] font-black leading-snug text-white sm:text-3xl">{t('survey.previewTitle')}</h1>
+          <p className="mt-2 text-base font-bold text-white sm:mt-1 sm:text-sm sm:font-normal sm:text-white/70">{survey.title}</p>
+          {survey.intro && (
+            <p className="mt-2 whitespace-pre-wrap text-base font-bold leading-relaxed text-white sm:text-sm sm:text-white/85">{survey.intro}</p>
+          )}
+          <p className="mt-2 text-base leading-relaxed text-white/95 sm:mt-0 sm:text-sm sm:text-white/70">{t('survey.previewHint')}</p>
         </div>
 
         {done ? (
           <div className="rounded-2xl bg-white p-6 text-kahoot-purple shadow-lg">
             <p className="text-xl font-black">{t('survey.previewDone')}</p>
-            {survey.closing && <p className="mt-3 whitespace-pre-wrap text-sm font-bold text-kahoot-purple/80">{survey.closing}</p>}
+            {survey.closing && <p className="mt-3 whitespace-pre-wrap text-base font-bold text-kahoot-purple/85 sm:text-sm sm:text-kahoot-purple/80">{survey.closing}</p>}
           </div>
         ) : (
-          <article className="space-y-4 rounded-2xl bg-white p-5 text-kahoot-purple shadow-lg">
+          <article className="space-y-5 rounded-2xl bg-white p-5 text-kahoot-purple shadow-lg sm:space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="font-black">{t('survey.questionN', { n: index + 1 })}</h2>
-              <span className="text-xs font-bold text-kahoot-purple/60">
+              <h2 className="text-base font-black">{t('survey.questionN', { n: index + 1 })}</h2>
+              <span className="text-sm font-bold text-kahoot-purple/80 sm:text-xs sm:text-kahoot-purple/60">
                 {isRequired(question) ? t('survey.required') : t('survey.optional')}
               </span>
             </div>
@@ -173,21 +175,21 @@ export default function HostSurveyPreviewPage() {
               onLimit={(max) => setErrorKey('survey.maxSelectN', { n: max })}
             />
 
-            {error && <p className="font-bold text-answer-red">{error}</p>}
+            {error && <p className="text-base font-bold text-answer-red">{error}</p>}
 
-            <div className="flex flex-wrap gap-2">
+            <div className="flex gap-3 pt-1 sm:flex-wrap sm:gap-2 sm:pt-0">
               <button
                 type="button"
                 disabled={history.length === 0}
                 onClick={goPrev}
-                className="rounded-xl bg-kahoot-purple/10 px-4 py-3 font-black disabled:opacity-40"
+                className="min-h-12 flex-1 rounded-xl bg-kahoot-purple/15 px-4 py-3 text-base font-black disabled:opacity-50 sm:min-h-0 sm:flex-none sm:bg-kahoot-purple/10"
               >
                 {t('survey.prevQuestion')}
               </button>
               <button
                 type="button"
                 onClick={goNext}
-                className="rounded-xl bg-kahoot-magenta px-4 py-3 font-black text-white"
+                className="min-h-12 flex-1 rounded-xl bg-kahoot-magenta px-4 py-3 text-base font-black text-white sm:min-h-0 sm:flex-none"
               >
                 {nextVisibleIndex(questions, answers, index) < 0 &&
                 (!isRequired(question) || isAnswerComplete(question, answer, options))

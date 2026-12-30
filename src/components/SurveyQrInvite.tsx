@@ -119,37 +119,37 @@ export function SurveyQrInvite({ surveyId, title }: Props) {
 
   return (
     <div className="rounded-2xl bg-white p-5 text-center text-kahoot-purple shadow-xl">
-      <p className="text-sm font-bold text-kahoot-purple/60">{t('survey.scanFill')}</p>
+      <p className="text-base font-bold text-kahoot-purple/85 sm:text-sm sm:text-kahoot-purple/60">{t('survey.scanFill')}</p>
       <div
         ref={qrRef}
         className="mx-auto mt-3 inline-flex flex-col items-center rounded-2xl border-2 border-kahoot-purple/20 bg-kahoot-purple/5 p-3"
       >
         <QRCodeSVG value={fillUrl} size={220} level="M" bgColor="#ffffff" fgColor="#1a1a1a" />
       </div>
-      <p className="mt-2 break-all px-1 text-[11px] text-kahoot-purple/60">{fillUrl}</p>
-      <div className="mt-3 flex flex-wrap justify-center gap-2">
+      <p className="mt-3 break-all px-1 text-sm font-bold leading-relaxed text-kahoot-purple/80 sm:mt-2 sm:text-[11px] sm:font-normal sm:text-kahoot-purple/60">{fillUrl}</p>
+      <div className="mt-4 flex flex-wrap justify-center gap-3 sm:mt-3 sm:gap-2">
         <button
           type="button"
           onClick={() => void copy()}
-          className="rounded-xl bg-kahoot-purple px-3 py-2 text-xs font-black text-white"
+          className="min-h-12 rounded-xl bg-kahoot-purple px-4 py-3 text-base font-black text-white sm:min-h-0 sm:px-3 sm:py-2 sm:text-xs"
         >
           {copied ? t('common.copied') : t('survey.copyFillLink')}
         </button>
         <button
           type="button"
           onClick={download}
-          className="rounded-xl bg-kahoot-magenta px-3 py-2 text-xs font-black text-white"
+          className="min-h-12 rounded-xl bg-kahoot-magenta px-4 py-3 text-base font-black text-white sm:min-h-0 sm:px-3 sm:py-2 sm:text-xs"
         >
           {t('survey.downloadQr')}
         </button>
       </div>
       {!useSinglePublicQr && (joinInfo?.ips?.length ?? 0) > 0 && (
-        <label className="mt-3 block text-left text-[11px] font-bold text-kahoot-purple/70">
+        <label className="mt-4 block text-left text-sm font-bold text-kahoot-purple/85 sm:mt-3 sm:text-[11px] sm:text-kahoot-purple/70">
           {t('invite.lanNic')}
           <select
             value={selectedIp}
             onChange={(e) => setSelectedIp(e.target.value)}
-            className="mt-1 w-full rounded-lg border-2 border-kahoot-purple/15 px-2 py-1.5 text-xs font-bold outline-none"
+            className="mt-1 w-full rounded-lg border-2 border-kahoot-purple/20 px-3 py-2.5 text-base font-bold outline-none sm:px-2 sm:py-1.5 sm:text-xs"
           >
             {joinInfo!.ips.map((ip) => (
               <option key={ip.address} value={ip.address}>

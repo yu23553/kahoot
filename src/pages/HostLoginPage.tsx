@@ -37,11 +37,11 @@ export default function HostLoginPage() {
   }
 
   return (
-    <div className="bg-kahoot-gradient min-h-dvh px-4 py-10">
+    <div className="bg-kahoot-gradient min-h-dvh px-4 pb-10 pt-16 sm:py-10">
       <div className="mx-auto w-full max-w-md space-y-6">
         <div className="flex items-center justify-between pr-28">
           <Logo size="sm" />
-          <Link to="/" className="text-sm font-bold text-white/80 hover:text-white">
+          <Link to="/" className="inline-flex min-h-11 items-center text-base font-bold text-white hover:text-white sm:min-h-0 sm:text-sm sm:text-white/80">
             {t('common.backHome')}
           </Link>
         </div>
@@ -70,7 +70,7 @@ export default function HostLoginPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-xl bg-kahoot-purple py-3 font-black text-white disabled:opacity-60"
+            className="min-h-12 w-full rounded-xl bg-kahoot-purple py-3 text-base font-black text-white disabled:opacity-60 sm:min-h-0"
           >
             {loading
               ? t('common.pleaseWait')
@@ -81,7 +81,7 @@ export default function HostLoginPage() {
           <button
             type="button"
             onClick={() => setMode(mode === 'login' ? 'register' : 'login')}
-            className="w-full text-sm font-bold text-kahoot-purple/70 hover:text-kahoot-purple"
+            className="min-h-11 w-full text-base font-bold text-kahoot-purple/80 hover:text-kahoot-purple sm:min-h-0 sm:text-sm sm:text-kahoot-purple/70"
           >
             {mode === 'login' ? t('login.toRegister') : t('login.toLogin')}
           </button>

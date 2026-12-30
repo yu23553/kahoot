@@ -88,7 +88,7 @@ export function JoinInvite({ pin }: Props) {
         <p className="text-center text-sm font-bold text-white/80">{t('invite.cloudHint')}</p>
         <div className="mx-auto grid max-w-2xl gap-4 sm:grid-cols-2">
           <div className="rounded-2xl bg-white p-5 text-center text-kahoot-purple shadow-xl">
-            <p className="text-sm font-bold text-kahoot-purple/60">{t('invite.pinLabel')}</p>
+            <p className="text-base font-bold text-kahoot-purple/85 sm:text-sm sm:text-kahoot-purple/60">{t('invite.pinLabel')}</p>
             <div className="animate-pulse-pin my-4 font-display text-4xl font-black tracking-[0.2em] sm:text-5xl">
               {pin}
             </div>
@@ -101,15 +101,15 @@ export function JoinInvite({ pin }: Props) {
             </button>
           </div>
           <div className="rounded-2xl bg-white p-5 text-center text-kahoot-purple shadow-xl">
-            <p className="text-sm font-bold text-kahoot-purple/60">{t('invite.scanJoin')}</p>
+            <p className="text-base font-bold text-kahoot-purple/85 sm:text-sm sm:text-kahoot-purple/60">{t('invite.scanJoin')}</p>
             <div className="mx-auto mt-3 inline-flex flex-col items-center rounded-2xl border-2 border-kahoot-purple/20 bg-kahoot-purple/5 p-3">
               <QRCodeSVG value={siteUrl} size={168} level="M" bgColor="#ffffff" fgColor="#1a1a1a" />
             </div>
-            <p className="mt-2 break-all px-1 text-[11px] text-kahoot-purple/60">{siteUrl}</p>
+            <p className="mt-2 break-all px-1 text-sm font-bold leading-relaxed text-kahoot-purple/80 sm:text-[11px] sm:font-normal sm:text-kahoot-purple/60">{siteUrl}</p>
             <button
               type="button"
               onClick={() => void copy('site', siteUrl)}
-              className="mt-2 rounded-xl bg-kahoot-purple px-3 py-2 text-xs font-black text-white"
+              className="mt-2 min-h-11 rounded-xl bg-kahoot-purple px-4 py-2.5 text-base font-black text-white sm:min-h-0 sm:px-3 sm:py-2 sm:text-xs"
             >
               {copied === 'site' ? t('common.copied') : t('invite.copyLink')}
             </button>
@@ -125,11 +125,11 @@ export function JoinInvite({ pin }: Props) {
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="rounded-2xl bg-white p-5 text-center text-kahoot-purple shadow-xl">
-          <p className="text-sm font-bold text-kahoot-purple/60">{t('invite.pinLabel')}</p>
+          <p className="text-base font-bold text-kahoot-purple/85 sm:text-sm sm:text-kahoot-purple/60">{t('invite.pinLabel')}</p>
           <div className="animate-pulse-pin my-4 font-display text-4xl font-black tracking-[0.2em] sm:text-5xl">
             {pin}
           </div>
-          <p className="mb-4 text-xs text-kahoot-purple/70">{t('invite.pinHelpLan')}</p>
+            <p className="mb-4 text-sm text-kahoot-purple/80 sm:text-xs sm:text-kahoot-purple/70">{t('invite.pinHelpLan')}</p>
           <button
             type="button"
             onClick={() => void copy('pin', pin)}
@@ -140,26 +140,26 @@ export function JoinInvite({ pin }: Props) {
         </div>
 
         <div className="rounded-2xl bg-white p-5 text-center text-kahoot-purple shadow-xl">
-          <p className="text-sm font-bold text-kahoot-purple/60">{t('invite.wifiLabel')}</p>
+            <p className="text-base font-bold text-kahoot-purple/85 sm:text-sm sm:text-kahoot-purple/60">{t('invite.wifiLabel')}</p>
           <div className="mx-auto mt-3 inline-flex flex-col items-center rounded-2xl border-2 border-kahoot-purple/20 bg-kahoot-purple/5 p-3">
-            <div className="mb-2 text-xs font-black text-kahoot-purple">{t('invite.wifiScan')}</div>
+            <div className="mb-2 text-sm font-black text-kahoot-purple sm:text-xs">{t('invite.wifiScan')}</div>
             <QRCodeSVG value={lanUrl} size={148} level="M" bgColor="#ffffff" fgColor="#1a1a1a" />
           </div>
-          <p className="mt-2 break-all px-1 text-[11px] text-kahoot-purple/60">{lanUrl}</p>
+          <p className="mt-2 break-all px-1 text-sm font-bold leading-relaxed text-kahoot-purple/80 sm:text-[11px] sm:font-normal sm:text-kahoot-purple/60">{lanUrl}</p>
           <button
             type="button"
             onClick={() => void copy('lan', lanUrl)}
-            className="mt-2 rounded-xl bg-kahoot-purple px-3 py-2 text-xs font-black text-white"
+            className="mt-2 min-h-11 rounded-xl bg-kahoot-purple px-4 py-2.5 text-base font-black text-white sm:min-h-0 sm:px-3 sm:py-2 sm:text-xs"
           >
             {copied === 'lan' ? t('common.copied') : t('invite.copyWifi')}
           </button>
           {(joinInfo?.ips?.length ?? 0) > 0 && (
-            <label className="mt-3 block text-left text-[11px] font-bold text-kahoot-purple/70">
+            <label className="mt-3 block text-left text-sm font-bold text-kahoot-purple/85 sm:text-[11px] sm:text-kahoot-purple/70">
               {t('invite.lanNic')}
               <select
                 value={selectedIp}
                 onChange={(e) => setSelectedIp(e.target.value)}
-                className="mt-1 w-full rounded-lg border-2 border-kahoot-purple/15 px-2 py-1.5 text-xs font-bold outline-none"
+                className="mt-1 w-full rounded-lg border-2 border-kahoot-purple/20 px-3 py-2.5 text-base font-bold outline-none sm:border-kahoot-purple/15 sm:px-2 sm:py-1.5 sm:text-xs"
               >
                 {joinInfo!.ips.map((ip) => (
                   <option key={ip.address} value={ip.address}>

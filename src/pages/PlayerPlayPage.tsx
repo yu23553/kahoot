@@ -111,12 +111,12 @@ export default function PlayerPlayPage() {
       <div className="bg-kahoot-gradient flex min-h-dvh flex-col items-center justify-center gap-4 px-4 text-center">
         <Logo />
         <div className="rounded-2xl bg-white px-6 py-5 text-kahoot-purple shadow-xl">
-          <p className="text-sm font-bold text-kahoot-purple/60">{t('player.joined')}</p>
+          <p className="text-base font-bold text-kahoot-purple/80 sm:text-sm sm:text-kahoot-purple/60">{t('player.joined')}</p>
           <p className="font-display text-4xl font-black tracking-widest">{pin}</p>
           <p className="mt-2 font-black">{me?.nickname}</p>
         </div>
-        <p className="max-w-xs text-white/80">{t('player.waitStart')}</p>
-        <p className="text-sm text-white/50">{t('player.roomCount', { n: players.length })}</p>
+        <p className="max-w-xs text-base text-white sm:text-white/80">{t('player.waitStart')}</p>
+        <p className="text-base text-white/90 sm:text-sm sm:text-white/50">{t('player.roomCount', { n: players.length })}</p>
         <QuizLanguageSwitcher
           languages={roomLanguages}
           value={myLanguage}
@@ -186,8 +186,8 @@ export default function PlayerPlayPage() {
         </div>
         <CountdownRing timeLeft={timeLeft} total={currentQuestion.timeLimit} />
         <p className="px-4 font-display text-xl font-black text-white">{currentQuestion.text}</p>
-        <p className="font-bold text-white/80">{t('player.submitted')}</p>
-        <p className="text-white/70">
+        <p className="text-base font-bold text-white sm:text-white/80">{t('player.submitted')}</p>
+        <p className="text-base text-white/95 sm:text-white/70">
           {t('player.waitOthers', { a: answeredCount, total: players.length })}
         </p>
         {(reconnecting || !connected) && (
@@ -228,14 +228,14 @@ export default function PlayerPlayPage() {
   return withPlayFullscreen(
     <div className="flex min-h-dvh flex-col bg-[#1b0a3a]">
       <header className="flex items-center justify-between gap-2 bg-kahoot-purple px-4 py-3 pr-28">
-        <div className="text-sm font-bold text-white/80">
+        <div className="text-base font-bold text-white sm:text-sm sm:text-white/80">
           {t('player.header', {
             n: currentQuestionIndex + 1,
             total: questionCount,
             type: questionTypeLabel(type),
           })}
         </div>
-        <div className="truncate text-xs font-bold text-white/70">{me?.nickname}</div>
+        <div className="truncate text-sm font-bold text-white/95 sm:text-xs sm:text-white/70">{me?.nickname}</div>
         <CountdownRing timeLeft={timeLeft} total={currentQuestion.timeLimit} size={56} />
       </header>
 
@@ -273,7 +273,7 @@ export default function PlayerPlayPage() {
               className={`animate-pop-in flex flex-col items-center justify-center gap-2 rounded-2xl p-3 text-white shadow-lg transition active:scale-[0.97] ${ANSWER_COLORS[i].bg}`}
             >
               <AnswerShape index={i} className="h-10 w-10 sm:h-12 sm:w-12" />
-              <span className="line-clamp-3 text-center text-base font-black sm:text-xl">{opt}</span>
+              <span className="line-clamp-3 text-center text-lg font-black sm:text-xl">{opt}</span>
             </button>
           ))}
         </div>
@@ -298,7 +298,7 @@ export default function PlayerPlayPage() {
 
       {type === 'fill' && (
         <div className="flex flex-1 flex-col justify-center gap-4 px-4 pb-8">
-          <p className="text-center text-xs font-bold text-white/55">{t('player.fillHint')}</p>
+          <p className="text-center text-base font-bold text-white/95 sm:text-xs sm:text-white/55">{t('player.fillHint')}</p>
           <input
             value={fillText}
             onChange={(e) => setFillText(e.target.value.slice(0, 64))}
@@ -323,20 +323,20 @@ export default function PlayerPlayPage() {
 
       {type === 'order' && (
         <div className="flex flex-1 flex-col gap-3 px-3 pb-6 pt-2">
-          <p className="text-center text-xs font-bold text-white/60">{t('player.orderHint')}</p>
+          <p className="text-center text-base font-bold text-white/95 sm:text-xs sm:text-white/60">{t('player.orderHint')}</p>
           <ul className="space-y-2">
             {orderItems.map((item, i) => (
               <li
                 key={`${item}-${i}`}
                 className="flex items-center gap-2 rounded-xl bg-white px-3 py-3 text-kahoot-purple"
               >
-                <span className="w-6 font-black text-kahoot-purple/40">{i + 1}</span>
-                <span className="flex-1 font-bold">{item}</span>
+                <span className="w-6 text-base font-black text-kahoot-purple/70 sm:text-sm sm:text-kahoot-purple/40">{i + 1}</span>
+                <span className="flex-1 text-base font-bold">{item}</span>
                 <button
                   type="button"
                   disabled={i === 0}
                   onClick={() => moveItem(i, i - 1)}
-                  className="rounded-lg bg-kahoot-purple/10 px-2 py-1 text-sm font-black disabled:opacity-30"
+                  className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg bg-kahoot-purple/10 px-2 py-1 text-base font-black disabled:opacity-40 sm:min-h-0 sm:min-w-0 sm:text-sm sm:disabled:opacity-30"
                 >
                   ↑
                 </button>
@@ -344,7 +344,7 @@ export default function PlayerPlayPage() {
                   type="button"
                   disabled={i === orderItems.length - 1}
                   onClick={() => moveItem(i, i + 1)}
-                  className="rounded-lg bg-kahoot-purple/10 px-2 py-1 text-sm font-black disabled:opacity-30"
+                  className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg bg-kahoot-purple/10 px-2 py-1 text-base font-black disabled:opacity-40 sm:min-h-0 sm:min-w-0 sm:text-sm sm:disabled:opacity-30"
                 >
                   ↓
                 </button>

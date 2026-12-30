@@ -28,8 +28,8 @@ export function QuizLanguageSwitcher({
   return (
     <div className={`space-y-1.5 ${className}`}>
       <p
-        className={`text-center text-xs font-bold ${
-          isLight ? 'text-white/70' : 'text-kahoot-purple/60'
+        className={`text-center text-sm font-bold ${
+          isLight ? 'text-white/95 sm:text-xs sm:text-white/70' : 'text-kahoot-purple/80 sm:text-xs sm:text-kahoot-purple/60'
         }`}
       >
         {t('home.selectQuizLang')}
@@ -43,7 +43,7 @@ export function QuizLanguageSwitcher({
               type="button"
               disabled={disabled || active}
               onClick={() => onChange(lang.code)}
-              className={`rounded-xl border-2 px-3 py-1.5 text-sm font-black transition disabled:cursor-default ${
+              className={`min-h-11 rounded-xl border-2 px-3 py-2 text-base font-black transition disabled:cursor-default sm:min-h-0 sm:py-1.5 sm:text-sm ${
                 active
                   ? isLight
                     ? 'border-white bg-white text-kahoot-purple'

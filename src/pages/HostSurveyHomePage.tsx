@@ -60,53 +60,53 @@ export default function HostSurveyHomePage() {
       {error && <p className="mb-4 font-bold text-red-200">{error}</p>}
 
       {surveys.length === 0 ? (
-        <div className="rounded-2xl bg-white/10 p-10 text-center text-white/70">{t('survey.empty')}</div>
+        <div className="rounded-2xl bg-white/10 p-10 text-center text-base text-white/90 sm:text-white/70">{t('survey.empty')}</div>
       ) : (
-        <ul className="space-y-3">
+        <ul className="space-y-4 sm:space-y-3">
           {surveys.map((survey) => (
             <li
               key={survey.id}
-              className="flex flex-col gap-3 rounded-2xl bg-white p-4 text-kahoot-purple sm:flex-row sm:items-center sm:justify-between"
+              className="flex flex-col gap-4 rounded-2xl bg-white p-4 text-kahoot-purple sm:flex-row sm:items-center sm:justify-between sm:gap-3"
             >
               <div>
-                <div className="text-lg font-black">{localizeSurvey(survey, lang).title}</div>
-                <div className="text-sm text-kahoot-purple/60">
+                <div className="text-lg font-black leading-snug">{localizeSurvey(survey, lang).title}</div>
+                <div className="mt-1 text-sm font-bold text-kahoot-purple/80 sm:mt-0 sm:font-normal sm:text-kahoot-purple/60">
                   {t('survey.questionCount', { n: survey.questions.length })}
                 </div>
               </div>
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap gap-3 sm:gap-2">
                 <button
                   type="button"
                   onClick={() => navigate(`/host/survey/${survey.id}`)}
-                  className="rounded-lg bg-kahoot-purple/10 px-3 py-2 text-sm font-bold"
+                  className="min-h-11 rounded-lg bg-kahoot-purple/10 px-4 py-2.5 text-base font-bold sm:min-h-0 sm:px-3 sm:py-2 sm:text-sm"
                 >
                   {t('dash.edit')}
                 </button>
                 <button
                   type="button"
                   onClick={() => navigate(`/host/survey/${survey.id}/preview`)}
-                  className="rounded-lg bg-kahoot-purple/10 px-3 py-2 text-sm font-bold"
+                  className="min-h-11 rounded-lg bg-kahoot-purple/10 px-4 py-2.5 text-base font-bold sm:min-h-0 sm:px-3 sm:py-2 sm:text-sm"
                 >
                   {t('survey.preview')}
                 </button>
                 <button
                   type="button"
                   onClick={() => navigate(`/host/survey/${survey.id}/qr`)}
-                  className="rounded-lg bg-kahoot-purple/10 px-3 py-2 text-sm font-bold"
+                  className="min-h-11 rounded-lg bg-kahoot-purple/10 px-4 py-2.5 text-base font-bold sm:min-h-0 sm:px-3 sm:py-2 sm:text-sm"
                 >
                   {t('survey.qr')}
                 </button>
                 <button
                   type="button"
                   onClick={() => navigate(`/host/survey/${survey.id}/results`)}
-                  className="rounded-lg bg-kahoot-purple/10 px-3 py-2 text-sm font-bold"
+                  className="min-h-11 rounded-lg bg-kahoot-purple/10 px-4 py-2.5 text-base font-bold sm:min-h-0 sm:px-3 sm:py-2 sm:text-sm"
                 >
                   {t('survey.results')}
                 </button>
                 <button
                   type="button"
                   onClick={() => void removeSurvey(survey.id)}
-                  className="rounded-lg bg-answer-red/10 px-3 py-2 text-sm font-bold text-answer-red"
+                  className="min-h-11 rounded-lg bg-answer-red/10 px-4 py-2.5 text-base font-bold text-answer-red sm:min-h-0 sm:px-3 sm:py-2 sm:text-sm"
                 >
                   {t('dash.delete')}
                 </button>
