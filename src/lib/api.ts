@@ -1,7 +1,15 @@
 import type { Question, QuizLanguage } from '../types'
 import { getApiBase } from './config'
 import type { RemoteDrawList } from './draw'
-import type { PublicSurvey, RemoteSurvey, SurveyAnswer, SurveyQuestion, SurveyResponseRecord } from './survey'
+import type {
+  PublicSurvey,
+  RemoteSurvey,
+  SurveyAnswer,
+  SurveyLang,
+  SurveyLocale,
+  SurveyQuestion,
+  SurveyResponseRecord,
+} from './survey'
 
 export type AuthSession = {
   id: string
@@ -126,14 +134,35 @@ export const api = {
   getSurvey(token: string, id: string) {
     return request<RemoteSurvey>(`/surveys/${id}`, {}, token)
   },
-  createSurvey(token: string, payload: { title: string; questions?: SurveyQuestion[] }) {
+  createSurvey(
+    token: string,
+    payload: {
+      title: string
+      intro?: string
+      closing?: string
+      defaultLanguage?: SurveyLang
+      locales?: Partial<Record<SurveyLang, SurveyLocale>>
+      questions?: SurveyQuestion[]
+    },
+  ) {
     return request<RemoteSurvey>(
       '/surveys',
       { method: 'POST', body: JSON.stringify(payload) },
       token,
     )
   },
-  updateSurvey(token: string, id: string, payload: { title: string; questions: SurveyQuestion[] }) {
+  updateSurvey(
+    token: string,
+    id: string,
+    payload: {
+      title: string
+      intro?: string
+      closing?: string
+      defaultLanguage?: SurveyLang
+      locales?: Partial<Record<SurveyLang, SurveyLocale>>
+      questions: SurveyQuestion[]
+    },
+  ) {
     return request<RemoteSurvey>(
       `/surveys/${id}`,
       { method: 'PUT', body: JSON.stringify(payload) },

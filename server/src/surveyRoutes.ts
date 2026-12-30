@@ -62,7 +62,12 @@ surveyRouter.post('/', (req, res) => {
     if (!title) throw new Error('请填写调查问卷标题')
     const questions = normalizeSurveyQuestions(req.body?.questions ?? [])
     validateSurveyQuestions(questions)
-    const survey = surveyDb.createSurvey(user.id, title, questions)
+    const survey = surveyDb.createSurvey(user.id, title, questions, {
+      intro: req.body?.intro,
+      closing: req.body?.closing,
+      defaultLanguage: req.body?.defaultLanguage,
+      locales: req.body?.locales,
+    })
     res.status(201).json(survey)
   } catch (e) {
     res.status(400).json({ error: e instanceof Error ? e.message : '保存失败' })
@@ -76,7 +81,12 @@ surveyRouter.put('/:id', (req, res) => {
     if (!title) throw new Error('请填写调查问卷标题')
     const questions = normalizeSurveyQuestions(req.body?.questions ?? [])
     validateSurveyQuestions(questions)
-    const survey = surveyDb.updateSurvey(req.params.id, user.id, title, questions)
+    const survey = surveyDb.updateSurvey(req.params.id, user.id, title, questions, {
+      intro: req.body?.intro,
+      closing: req.body?.closing,
+      defaultLanguage: req.body?.defaultLanguage,
+      locales: req.body?.locales,
+    })
     if (!survey) {
       res.status(404).json({ error: '调查问卷不存在' })
       return

@@ -1,0 +1,1368 @@
+{
+  "title": "问卷一｜圣诞节活动复盘与反馈",
+  "intro": "对象：同工及委身团契的弟兄姐妹｜预计 5–8 分钟\n\n感恩每一位弟兄姐妹在这次圣诞节活动中的用心预备、辛劳服侍和积极参与！欢迎分享真实的感受与建议，让我们一同数算恩典、总结经验、彼此鼓励。",
+  "closing": "感谢大家的真实分享，也感恩每一位弟兄姐妹的付出与摆上！\n因为神并非不公义，竟忘记你们所做的工和你们为他名所显的爱心。——希伯来书 6:10（节选）",
+  "defaultLanguage": "zh",
+  "questions": [
+    {
+      "id": "s1q1",
+      "type": "choice",
+      "text": "你对本次活动的整体满意度如何？",
+      "required": true,
+      "options": [
+        "非常满意",
+        "比较满意",
+        "一般",
+        "不太满意",
+        "很不满意",
+        "未参与或不了解"
+      ]
+    },
+    {
+      "id": "s1q2",
+      "type": "matrix",
+      "text": "你如何评价各个活动环节？",
+      "required": true,
+      "options": [
+        "非常满意",
+        "比较满意",
+        "一般",
+        "不太满意",
+        "很不满意",
+        "未参与或不了解"
+      ],
+      "rows": [
+        "布置",
+        "接待",
+        "餐食",
+        "开场",
+        "敬拜",
+        "信息",
+        "默剧",
+        "献唱",
+        "问答游戏",
+        "礼物",
+        "抽奖",
+        "结束",
+        "结束后聊天及拍照"
+      ]
+    },
+    {
+      "id": "s1q3",
+      "type": "multi",
+      "text": "哪些环节最值得保留？",
+      "required": true,
+      "options": [
+        "布置",
+        "接待",
+        "餐食",
+        "开场",
+        "敬拜",
+        "信息",
+        "默剧",
+        "献唱",
+        "问答游戏",
+        "礼物",
+        "抽奖",
+        "结束",
+        "结束后聊天及拍照",
+        "其他（请说明）",
+        "暂无"
+      ],
+      "maxSelect": 15,
+      "exclusiveOptionIndexes": [
+        14
+      ],
+      "otherOptionIndex": 13
+    },
+    {
+      "id": "s1q4",
+      "type": "multi",
+      "text": "哪些环节最需要改进？",
+      "required": true,
+      "options": [
+        "布置",
+        "接待",
+        "餐食",
+        "开场",
+        "敬拜",
+        "信息",
+        "默剧",
+        "献唱",
+        "问答游戏",
+        "礼物",
+        "抽奖",
+        "结束",
+        "结束后聊天及拍照",
+        "其他（请说明）",
+        "暂无"
+      ],
+      "maxSelect": 15,
+      "exclusiveOptionIndexes": [
+        14
+      ],
+      "otherOptionIndex": 13
+    },
+    {
+      "id": "s1q5",
+      "type": "matrix",
+      "text": "你认为整体活动的时长及环节衔接如何？",
+      "required": true,
+      "options": [
+        "非常合理",
+        "比较合理",
+        "一般",
+        "不太合理",
+        "很不合理",
+        "不了解"
+      ],
+      "rows": [
+        "整体时长",
+        "时间分配",
+        "环节衔接"
+      ]
+    },
+    {
+      "id": "s1q6",
+      "type": "choice",
+      "text": "你认为活动对圣诞节意义和福音信息的传达是否清楚？",
+      "required": true,
+      "options": [
+        "非常清楚",
+        "比较清楚",
+        "一般",
+        "不太清楚",
+        "很不清楚",
+        "无法判断"
+      ]
+    },
+    {
+      "id": "s1q7",
+      "type": "matrix",
+      "text": "你认为对新朋友的接待、关怀和融入做得如何？",
+      "required": true,
+      "options": [
+        "非常满意",
+        "比较满意",
+        "一般",
+        "不太满意",
+        "很不满意",
+        "未参与或不了解"
+      ],
+      "rows": [
+        "接待引导",
+        "主动交流",
+        "帮助融入"
+      ]
+    },
+    {
+      "id": "s1q8",
+      "type": "fill",
+      "text": "你观察到新朋友有哪些真实反应或反馈？",
+      "required": false
+    },
+    {
+      "id": "s1q9",
+      "type": "choice",
+      "text": "你认为对不同语言和文化背景学生的照顾如何？",
+      "required": true,
+      "options": [
+        "非常充分",
+        "比较充分",
+        "一般",
+        "不太充分",
+        "很不充分",
+        "不了解"
+      ]
+    },
+    {
+      "id": "s1q10",
+      "type": "multi",
+      "text": "你参与了哪些服侍？",
+      "required": true,
+      "options": [
+        "布置",
+        "接待",
+        "餐食",
+        "开场",
+        "敬拜",
+        "信息",
+        "默剧",
+        "献唱",
+        "问答游戏",
+        "礼物",
+        "抽奖",
+        "结束",
+        "结束后聊天及拍照",
+        "统筹协调",
+        "音响及PPT",
+        "摄影",
+        "其他（请说明）",
+        "仅参加活动（未参与筹备或服侍）"
+      ],
+      "maxSelect": 18,
+      "exclusiveOptionIndexes": [
+        17
+      ],
+      "otherOptionIndex": 16,
+      "jumpIf": {
+        "optionIndex": 17,
+        "targetQuestionId": "s1q13"
+      }
+    },
+    {
+      "id": "s1q11",
+      "type": "matrix",
+      "text": "你如何评价筹备及服侍过程？",
+      "required": true,
+      "options": [
+        "非常满意",
+        "比较满意",
+        "一般",
+        "不太满意",
+        "很不满意",
+        "未参与或不了解"
+      ],
+      "rows": [
+        "前期预备",
+        "任务分工",
+        "沟通协调",
+        "彩排",
+        "现场配搭",
+        "工作量安排"
+      ]
+    },
+    {
+      "id": "s1q12",
+      "type": "fill",
+      "text": "筹备或服侍过程中，有哪些具体问题？你建议如何改进？",
+      "required": false
+    },
+    {
+      "id": "s1q13",
+      "type": "multi",
+      "text": "这次活动带给你怎样的感受？",
+      "required": true,
+      "options": [
+        "喜乐",
+        "感恩",
+        "充实",
+        "有归属感",
+        "有成长",
+        "有压力",
+        "疲惫",
+        "有挫败感",
+        "其他（请说明）"
+      ],
+      "maxSelect": 9,
+      "otherOptionIndex": 8
+    },
+    {
+      "id": "s1q14",
+      "type": "choice",
+      "text": "在筹备、服侍或参与活动中，你是否感受到弟兄姐妹的支持、关心与鼓励？",
+      "required": true,
+      "options": [
+        "充分感受到",
+        "比较能感受到",
+        "一般",
+        "较少感受到",
+        "没有感受到"
+      ]
+    },
+    {
+      "id": "s1q15",
+      "type": "fill",
+      "text": "这次活动中，你有哪些属灵得着、个人成长或对团契生活与服侍的新认识？",
+      "required": false
+    },
+    {
+      "id": "s1q16",
+      "type": "fill",
+      "text": "对于明年的活动或本次新朋友的后续关怀，你还有什么建议？",
+      "required": false
+    }
+  ],
+  "locales": {
+    "en": {
+      "title": "Questionnaire 1 | Christmas Event Review and Feedback",
+      "intro": "For coworkers and brothers and sisters who are part of the fellowship | About 5–8 minutes\n\nThank you to every brother and sister for the careful preparation, faithful serving, and warm participation in this Christmas event. Please share how you really felt, and any suggestions, so we can give thanks for God’s grace together, learn from what happened, and encourage one another.",
+      "closing": "Thank you for sharing honestly, and thank you to every brother and sister for giving and serving.\nFor God is not unjust so as to overlook your work and the love that you have shown for his name. — Hebrews 6:10 (excerpt)",
+      "questions": {
+        "s1q1": {
+          "text": "Overall, how satisfied were you with this event?",
+          "options": [
+            "Very satisfied",
+            "Quite satisfied",
+            "Neutral",
+            "Not very satisfied",
+            "Very dissatisfied",
+            "I did not take part, or I do not know"
+          ]
+        },
+        "s1q2": {
+          "text": "How would you rate each part of the event?",
+          "options": [
+            "Very satisfied",
+            "Quite satisfied",
+            "Neutral",
+            "Not very satisfied",
+            "Very dissatisfied",
+            "I did not take part, or I do not know"
+          ],
+          "rows": [
+            "Decorations",
+            "Welcome and reception",
+            "Meals",
+            "Opening",
+            "Worship",
+            "Message",
+            "Mime",
+            "Special singing",
+            "Quiz game",
+            "Gifts",
+            "Lucky draw",
+            "Closing",
+            "Chatting and photos afterward"
+          ]
+        },
+        "s1q3": {
+          "text": "Which parts are most worth keeping?",
+          "options": [
+            "Decorations",
+            "Welcome and reception",
+            "Meals",
+            "Opening",
+            "Worship",
+            "Message",
+            "Mime",
+            "Special singing",
+            "Quiz game",
+            "Gifts",
+            "Lucky draw",
+            "Closing",
+            "Chatting and photos afterward",
+            "Other (please specify)",
+            "None for now"
+          ]
+        },
+        "s1q4": {
+          "text": "Which parts most need to be improved?",
+          "options": [
+            "Decorations",
+            "Welcome and reception",
+            "Meals",
+            "Opening",
+            "Worship",
+            "Message",
+            "Mime",
+            "Special singing",
+            "Quiz game",
+            "Gifts",
+            "Lucky draw",
+            "Closing",
+            "Chatting and photos afterward",
+            "Other (please specify)",
+            "None for now"
+          ]
+        },
+        "s1q5": {
+          "text": "How were the overall length of the event and the flow from one part to the next?",
+          "options": [
+            "Very reasonable",
+            "Quite reasonable",
+            "Neutral",
+            "Not very reasonable",
+            "Very unreasonable",
+            "I do not know"
+          ],
+          "rows": [
+            "Overall length",
+            "How time was shared",
+            "Flow between parts"
+          ]
+        },
+        "s1q6": {
+          "text": "How clearly did the event share the meaning of Christmas and the gospel?",
+          "options": [
+            "Very clear",
+            "Quite clear",
+            "Neutral",
+            "Not very clear",
+            "Very unclear",
+            "I cannot judge"
+          ]
+        },
+        "s1q7": {
+          "text": "How well did we welcome, care for, and help new friends feel included?",
+          "options": [
+            "Very satisfied",
+            "Quite satisfied",
+            "Neutral",
+            "Not very satisfied",
+            "Very dissatisfied",
+            "I did not take part, or I do not know"
+          ],
+          "rows": [
+            "Welcoming and guiding",
+            "Reaching out to talk",
+            "Helping them feel included"
+          ]
+        },
+        "s1q8": {
+          "text": "What real reactions or feedback from new friends did you notice?"
+        },
+        "s1q9": {
+          "text": "How well did the event care for students from different languages and cultures?",
+          "options": [
+            "Very well",
+            "Quite well",
+            "Neutral",
+            "Not well enough",
+            "Not well at all",
+            "I do not know"
+          ]
+        },
+        "s1q10": {
+          "text": "Which serving roles did you take part in?",
+          "options": [
+            "Decorations",
+            "Welcome and reception",
+            "Meals",
+            "Opening",
+            "Worship",
+            "Message",
+            "Mime",
+            "Special singing",
+            "Quiz game",
+            "Gifts",
+            "Lucky draw",
+            "Closing",
+            "Chatting and photos afterward",
+            "Coordination",
+            "Sound and slides",
+            "Photography",
+            "Other (please specify)",
+            "I only attended; I did not help prepare or serve"
+          ]
+        },
+        "s1q11": {
+          "text": "How would you rate the preparation and serving?",
+          "options": [
+            "Very satisfied",
+            "Quite satisfied",
+            "Neutral",
+            "Not very satisfied",
+            "Very dissatisfied",
+            "I did not take part, or I do not know"
+          ],
+          "rows": [
+            "Early preparation",
+            "Division of tasks",
+            "Communication and coordination",
+            "Rehearsal",
+            "Teamwork on the day",
+            "How the workload was arranged"
+          ]
+        },
+        "s1q12": {
+          "text": "What specific problems came up while preparing or serving? How would you improve them?"
+        },
+        "s1q13": {
+          "text": "How did this event make you feel?",
+          "options": [
+            "Joyful",
+            "Thankful",
+            "Fulfilled",
+            "A sense of belonging",
+            "A sense of growth",
+            "Pressured",
+            "Tired",
+            "Discouraged",
+            "Other (please specify)"
+          ]
+        },
+        "s1q14": {
+          "text": "While preparing, serving, or taking part, did you feel support, care, and encouragement from brothers and sisters?",
+          "options": [
+            "I felt it fully",
+            "I felt it quite a bit",
+            "Neutral",
+            "I felt it only a little",
+            "I did not feel it"
+          ]
+        },
+        "s1q15": {
+          "text": "What spiritual gain, personal growth, or new understanding of fellowship life and serving did this event give you?"
+        },
+        "s1q16": {
+          "text": "Do you have any suggestions for next year’s event, or for caring for the new friends after this one?"
+        }
+      }
+    },
+    "th": {
+      "title": "แบบสอบถามที่ 1 | ทบทวนและรับฟังความเห็นหลังงานคริสต์มาส",
+      "intro": "สำหรับผู้ร่วมรับใช้ และพี่น้องที่ร่วมชีวิตในคริสตจักร | ใช้เวลาประมาณ 5–8 นาที\n\nขอบคุณพี่น้องทุกคนที่ตั้งใจเตรียม เหน็ดเหนื่อยในการรับใช้ และร่วมงานคริสต์มาสครั้งนี้อย่างเต็มใจ ขอเชิญแบ่งปันความรู้สึกและข้อเสนอแนะตามจริง เพื่อเราจะได้นับพระคุณของพระเจ้าด้วยกัน สรุปบทเรียน และหนุนใจกันและกัน",
+      "closing": "ขอบคุณที่แบ่งปันอย่างจริงใจ และขอบคุณพี่น้องทุกคนที่ทุ่มเทและรับใช้\nเพราะว่าพระเจ้าไม่ทรงอธรรมที่จะทรงลืมการงานของพวกท่านและความรักที่พวกท่านแสดงต่อพระนามของพระองค์ — ฮีบรู 6:10 (บางส่วน)",
+      "questions": {
+        "s1q1": {
+          "text": "โดยรวมแล้ว คุณพอใจกับงานครั้งนี้มากน้อยเพียงใด",
+          "options": [
+            "พอใจมาก",
+            "ค่อนข้างพอใจ",
+            "ปานกลาง",
+            "ไม่ค่อยพอใจ",
+            "ไม่พอใจมาก",
+            "ไม่ได้ร่วม หรือไม่ทราบ"
+          ]
+        },
+        "s1q2": {
+          "text": "คุณให้คะแนนแต่ละช่วงของงานอย่างไร",
+          "options": [
+            "พอใจมาก",
+            "ค่อนข้างพอใจ",
+            "ปานกลาง",
+            "ไม่ค่อยพอใจ",
+            "ไม่พอใจมาก",
+            "ไม่ได้ร่วม หรือไม่ทราบ"
+          ],
+          "rows": [
+            "การจัดสถานที่",
+            "การต้อนรับ",
+            "อาหาร",
+            "การเปิดงาน",
+            "การนมัสการ",
+            "การแบ่งปันพระวจนะ",
+            "ละครใบ้",
+            "การร้องเพลงพิเศษ",
+            "เกมถามตอบ",
+            "ของขวัญ",
+            "การจับฉลาก",
+            "การปิดงาน",
+            "พูดคุยและถ่ายรูปหลังจบงาน"
+          ]
+        },
+        "s1q3": {
+          "text": "ช่วงใดควรเก็บไว้ที่สุด",
+          "options": [
+            "การจัดสถานที่",
+            "การต้อนรับ",
+            "อาหาร",
+            "การเปิดงาน",
+            "การนมัสการ",
+            "การแบ่งปันพระวจนะ",
+            "ละครใบ้",
+            "การร้องเพลงพิเศษ",
+            "เกมถามตอบ",
+            "ของขวัญ",
+            "การจับฉลาก",
+            "การปิดงาน",
+            "พูดคุยและถ่ายรูปหลังจบงาน",
+            "อื่น ๆ (โปรดระบุ)",
+            "ยังไม่มี"
+          ]
+        },
+        "s1q4": {
+          "text": "ช่วงใดควรปรับปรุงมากที่สุด",
+          "options": [
+            "การจัดสถานที่",
+            "การต้อนรับ",
+            "อาหาร",
+            "การเปิดงาน",
+            "การนมัสการ",
+            "การแบ่งปันพระวจนะ",
+            "ละครใบ้",
+            "การร้องเพลงพิเศษ",
+            "เกมถามตอบ",
+            "ของขวัญ",
+            "การจับฉลาก",
+            "การปิดงาน",
+            "พูดคุยและถ่ายรูปหลังจบงาน",
+            "อื่น ๆ (โปรดระบุ)",
+            "ยังไม่มี"
+          ]
+        },
+        "s1q5": {
+          "text": "คุณคิดว่าความยาวของงานโดยรวม และการต่อกันของแต่ละช่วงเป็นอย่างไร",
+          "options": [
+            "เหมาะสมมาก",
+            "ค่อนข้างเหมาะสม",
+            "ปานกลาง",
+            "ไม่ค่อยเหมาะสม",
+            "ไม่เหมาะสมมาก",
+            "ไม่ทราบ"
+          ],
+          "rows": [
+            "ความยาวโดยรวม",
+            "การแบ่งเวลา",
+            "การต่อกันของแต่ละช่วง"
+          ]
+        },
+        "s1q6": {
+          "text": "งานนี้สื่อความหมายของคริสต์มาสและข่าวประเสริฐได้ชัดเจนเพียงใด",
+          "options": [
+            "ชัดเจนมาก",
+            "ค่อนข้างชัดเจน",
+            "ปานกลาง",
+            "ไม่ค่อยชัดเจน",
+            "ไม่ชัดเจนมาก",
+            "ตัดสินไม่ได้"
+          ]
+        },
+        "s1q7": {
+          "text": "การต้อนรับ ดูแล และช่วยเพื่อนใหม่ให้เข้ากับกลุ่ม เป็นอย่างไร",
+          "options": [
+            "พอใจมาก",
+            "ค่อนข้างพอใจ",
+            "ปานกลาง",
+            "ไม่ค่อยพอใจ",
+            "ไม่พอใจมาก",
+            "ไม่ได้ร่วม หรือไม่ทราบ"
+          ],
+          "rows": [
+            "การต้อนรับและนำทาง",
+            "การเข้าไปพูดคุย",
+            "การช่วยให้เข้ากับกลุ่ม"
+          ]
+        },
+        "s1q8": {
+          "text": "คุณเห็นปฏิกิริยาหรือคำติชมจริง ๆ จากเพื่อนใหม่อย่างไรบ้าง"
+        },
+        "s1q9": {
+          "text": "งานนี้ดูแลนักศึกษาที่มีภาษาและวัฒนธรรมต่างกันได้ดีเพียงใด",
+          "options": [
+            "ดีมาก",
+            "ค่อนข้างดี",
+            "ปานกลาง",
+            "ยังไม่พอ",
+            "ไม่ดีเลย",
+            "ไม่ทราบ"
+          ]
+        },
+        "s1q10": {
+          "text": "คุณมีส่วนรับใช้ด้านใดบ้าง",
+          "options": [
+            "การจัดสถานที่",
+            "การต้อนรับ",
+            "อาหาร",
+            "การเปิดงาน",
+            "การนมัสการ",
+            "การแบ่งปันพระวจนะ",
+            "ละครใบ้",
+            "การร้องเพลงพิเศษ",
+            "เกมถามตอบ",
+            "ของขวัญ",
+            "การจับฉลาก",
+            "การปิดงาน",
+            "พูดคุยและถ่ายรูปหลังจบงาน",
+            "ประสานงาน",
+            "เครื่องเสียงและสไลด์",
+            "ถ่ายภาพ",
+            "อื่น ๆ (โปรดระบุ)",
+            "มาร่วมงานอย่างเดียว ไม่ได้ช่วยเตรียมหรือรับใช้"
+          ]
+        },
+        "s1q11": {
+          "text": "คุณให้คะแนนการเตรียมงานและการรับใช้อย่างไร",
+          "options": [
+            "พอใจมาก",
+            "ค่อนข้างพอใจ",
+            "ปานกลาง",
+            "ไม่ค่อยพอใจ",
+            "ไม่พอใจมาก",
+            "ไม่ได้ร่วม หรือไม่ทราบ"
+          ],
+          "rows": [
+            "การเตรียมล่วงหน้า",
+            "การแบ่งงาน",
+            "การสื่อสารและประสานงาน",
+            "การซ้อม",
+            "การทำงานร่วมกันในวันงาน",
+            "การจัดภาระงาน"
+          ]
+        },
+        "s1q12": {
+          "text": "ระหว่างเตรียมงานหรือรับใช้ มีปัญหาอะไรบ้าง คุณอยากให้ปรับปรุงอย่างไร"
+        },
+        "s1q13": {
+          "text": "งานครั้งนี้ทำให้คุณรู้สึกอย่างไร",
+          "options": [
+            "ยินดี",
+            "ขอบพระคุณ",
+            "อิ่มใจ",
+            "รู้สึกเป็นส่วนหนึ่ง",
+            "ได้เติบโต",
+            "มีความกดดัน",
+            "เหนื่อย",
+            "รู้สึกท้อ",
+            "อื่น ๆ (โปรดระบุ)"
+          ]
+        },
+        "s1q14": {
+          "text": "ระหว่างเตรียมงาน รับใช้ หรือร่วมงาน คุณรู้สึกถึงการสนับสนุน ความห่วงใย และกำลังใจจากพี่น้องหรือไม่",
+          "options": [
+            "รู้สึกได้อย่างเต็มที่",
+            "ค่อนข้างรู้สึกได้",
+            "ปานกลาง",
+            "รู้สึกได้น้อย",
+            "ไม่รู้สึก"
+          ]
+        },
+        "s1q15": {
+          "text": "จากงานครั้งนี้ คุณได้อะไรฝ่ายจิตวิญญาณ ได้เติบโตอย่างไร หรือเข้าใจชีวิตคริสตจักรและการรับใช้ในมุมใหม่ ๆ อย่างไร"
+        },
+        "s1q16": {
+          "text": "คุณมีข้อเสนอแนะสำหรับงานปีหน้า หรือการดูแลเพื่อนใหม่หลังงานครั้งนี้หรือไม่"
+        }
+      }
+    },
+    "id": {
+      "title": "Kuesioner 1 | Ulasan dan masukan acara Natal",
+      "intro": "Untuk rekan pelayanan serta saudara-saudari yang terlibat dalam persekutuan | Sekitar 5–8 menit\n\nTerima kasih kepada setiap saudara-saudari atas persiapan yang sungguh-sungguh, pelayanan yang penuh jerih, dan keikutsertaan yang hangat dalam acara Natal ini. Silakan bagikan perasaan dan saran yang sebenarnya, supaya kita bersama-sama mengingat anugerah Tuhan, menarik pelajaran, dan saling menguatkan.",
+      "closing": "Terima kasih atas kesediaan berbagi dengan jujur, dan terima kasih kepada setiap saudara-saudari yang sudah memberi diri dan melayani.\nSebab Allah bukan tidak adil, sehingga Ia lupa akan pekerjaanmu dan kasihmu yang kamu tunjukkan terhadap nama-Nya. — Ibrani 6:10 (kutipan)",
+      "questions": {
+        "s1q1": {
+          "text": "Secara keseluruhan, seberapa puas Anda dengan acara ini?",
+          "options": [
+            "Sangat puas",
+            "Cukup puas",
+            "Biasa saja",
+            "Kurang puas",
+            "Sangat tidak puas",
+            "Tidak ikut atau tidak tahu"
+          ]
+        },
+        "s1q2": {
+          "text": "Bagaimana penilaian Anda terhadap setiap bagian acara?",
+          "options": [
+            "Sangat puas",
+            "Cukup puas",
+            "Biasa saja",
+            "Kurang puas",
+            "Sangat tidak puas",
+            "Tidak ikut atau tidak tahu"
+          ],
+          "rows": [
+            "Dekorasi",
+            "Penyambutan",
+            "Hidangan",
+            "Pembukaan",
+            "Pujian dan penyembahan",
+            "Firman",
+            "Pantomim",
+            "Persembahan pujian",
+            "Permainan tanya jawab",
+            "Hadiah",
+            "Undian",
+            "Penutup",
+            "Mengobrol dan berfoto setelah acara"
+          ]
+        },
+        "s1q3": {
+          "text": "Bagian mana yang paling layak dipertahankan?",
+          "options": [
+            "Dekorasi",
+            "Penyambutan",
+            "Hidangan",
+            "Pembukaan",
+            "Pujian dan penyembahan",
+            "Firman",
+            "Pantomim",
+            "Persembahan pujian",
+            "Permainan tanya jawab",
+            "Hadiah",
+            "Undian",
+            "Penutup",
+            "Mengobrol dan berfoto setelah acara",
+            "Lainnya (mohon jelaskan)",
+            "Belum ada"
+          ]
+        },
+        "s1q4": {
+          "text": "Bagian mana yang paling perlu diperbaiki?",
+          "options": [
+            "Dekorasi",
+            "Penyambutan",
+            "Hidangan",
+            "Pembukaan",
+            "Pujian dan penyembahan",
+            "Firman",
+            "Pantomim",
+            "Persembahan pujian",
+            "Permainan tanya jawab",
+            "Hadiah",
+            "Undian",
+            "Penutup",
+            "Mengobrol dan berfoto setelah acara",
+            "Lainnya (mohon jelaskan)",
+            "Belum ada"
+          ]
+        },
+        "s1q5": {
+          "text": "Bagaimana menurut Anda durasi acara secara keseluruhan dan perpindahan dari satu bagian ke bagian berikutnya?",
+          "options": [
+            "Sangat pas",
+            "Cukup pas",
+            "Biasa saja",
+            "Kurang pas",
+            "Sangat tidak pas",
+            "Tidak tahu"
+          ],
+          "rows": [
+            "Durasi keseluruhan",
+            "Pembagian waktu",
+            "Perpindahan antarbagian"
+          ]
+        },
+        "s1q6": {
+          "text": "Seberapa jelas acara ini menyampaikan makna Natal dan kabar Injil?",
+          "options": [
+            "Sangat jelas",
+            "Cukup jelas",
+            "Biasa saja",
+            "Kurang jelas",
+            "Sangat tidak jelas",
+            "Tidak bisa menilai"
+          ]
+        },
+        "s1q7": {
+          "text": "Bagaimana penyambutan, perhatian, dan bantuan agar teman baru merasa diterima?",
+          "options": [
+            "Sangat puas",
+            "Cukup puas",
+            "Biasa saja",
+            "Kurang puas",
+            "Sangat tidak puas",
+            "Tidak ikut atau tidak tahu"
+          ],
+          "rows": [
+            "Menyambut dan mengarahkan",
+            "Mengajak berbicara",
+            "Membantu mereka merasa diterima"
+          ]
+        },
+        "s1q8": {
+          "text": "Tanggapan atau masukan nyata apa yang Anda lihat dari teman-teman baru?"
+        },
+        "s1q9": {
+          "text": "Seberapa baik acara ini memperhatikan mahasiswa dari bahasa dan budaya yang berbeda?",
+          "options": [
+            "Sangat baik",
+            "Cukup baik",
+            "Biasa saja",
+            "Kurang baik",
+            "Sangat kurang",
+            "Tidak tahu"
+          ]
+        },
+        "s1q10": {
+          "text": "Dalam pelayanan apa saja Anda ikut serta?",
+          "options": [
+            "Dekorasi",
+            "Penyambutan",
+            "Hidangan",
+            "Pembukaan",
+            "Pujian dan penyembahan",
+            "Firman",
+            "Pantomim",
+            "Persembahan pujian",
+            "Permainan tanya jawab",
+            "Hadiah",
+            "Undian",
+            "Penutup",
+            "Mengobrol dan berfoto setelah acara",
+            "Koordinasi",
+            "Suara dan slide",
+            "Fotografi",
+            "Lainnya (mohon jelaskan)",
+            "Hanya ikut acara, tidak membantu persiapan atau pelayanan"
+          ]
+        },
+        "s1q11": {
+          "text": "Bagaimana penilaian Anda terhadap persiapan dan pelayanan?",
+          "options": [
+            "Sangat puas",
+            "Cukup puas",
+            "Biasa saja",
+            "Kurang puas",
+            "Sangat tidak puas",
+            "Tidak ikut atau tidak tahu"
+          ],
+          "rows": [
+            "Persiapan awal",
+            "Pembagian tugas",
+            "Komunikasi dan koordinasi",
+            "Latihan",
+            "Kerja sama di hari acara",
+            "Pengaturan beban kerja"
+          ]
+        },
+        "s1q12": {
+          "text": "Masalah konkret apa yang muncul saat persiapan atau pelayanan? Bagaimana usul perbaikan Anda?"
+        },
+        "s1q13": {
+          "text": "Perasaan apa yang Anda alami melalui acara ini?",
+          "options": [
+            "Sukacita",
+            "Syukur",
+            "Merasa berarti",
+            "Merasa diterima sebagai bagian dari kelompok",
+            "Bertumbuh",
+            "Merasa tertekan",
+            "Lelah",
+            "Merasa kecewa atau gagal",
+            "Lainnya (mohon jelaskan)"
+          ]
+        },
+        "s1q14": {
+          "text": "Selama persiapan, pelayanan, atau saat ikut acara, apakah Anda merasakan dukungan, perhatian, dan semangat dari saudara-saudari?",
+          "options": [
+            "Sangat merasakannya",
+            "Cukup merasakannya",
+            "Biasa saja",
+            "Kurang merasakannya",
+            "Tidak merasakannya"
+          ]
+        },
+        "s1q15": {
+          "text": "Dalam acara ini, apa yang Anda dapat secara rohani, pertumbuhan pribadi, atau pemahaman baru tentang hidup bersekutu dan pelayanan?"
+        },
+        "s1q16": {
+          "text": "Apakah Anda punya saran untuk acara tahun depan, atau untuk perhatian lanjutan kepada teman baru dari acara ini?"
+        }
+      }
+    },
+    "uz": {
+      "title": "1-so‘rovnoma | Rojdestvo tadbirini yakunlash va fikr-mulohaza",
+      "intro": "Xizmatdoshlar hamda jamoat hayotiga bog‘langan aka-uka va opa-singillar uchun | Taxminan 5–8 daqiqa\n\nUshbu Rojdestvo tadbiriga puxta tayyorgarlik ko‘rgan, sidqidildan xizmat qilgan va chin dildan qatnashgan har bir aka-uka va opa-singilga rahmat! Haqiqiy his-tuyg‘ularingiz va takliflaringizni bo‘lishing, toki birga Xudoning inoyatini sanab, tajribadan saboq olib, bir-birimizni ruhlantiraylik.",
+      "closing": "Samimiy bo‘lishganingiz uchun rahmat. O‘zini bag‘ishlagan va xizmat qilgan har bir aka-uka va opa-singilga ham tashakkur.\nChunki Xudo adolatsiz emas. U sizning qilgan ishingizni va Uning nomi uchun ko‘rsatgan sevgingizni unutmaydi. — Ibroniylarga 6:10 (parcha)",
+      "questions": {
+        "s1q1": {
+          "text": "Umuman olganda, ushbu tadbirdan qanchalik mamnun bo‘ldingiz?",
+          "options": [
+            "Juda mamnunman",
+            "Ancha mamnunman",
+            "O‘rtacha",
+            "Unchalik mamnun emasman",
+            "Umuman mamnun emasman",
+            "Qatnashmadim yoki bilmayman"
+          ]
+        },
+        "s1q2": {
+          "text": "Tadbirning har bir qismini qanday baholaysiz?",
+          "options": [
+            "Juda mamnunman",
+            "Ancha mamnunman",
+            "O‘rtacha",
+            "Unchalik mamnun emasman",
+            "Umuman mamnun emasman",
+            "Qatnashmadim yoki bilmayman"
+          ],
+          "rows": [
+            "Bezak",
+            "Kutib olish",
+            "Taom",
+            "Ochilish",
+            "Hamdu sano",
+            "Va’z",
+            "Pantomima",
+            "Maxsus qo‘shiq",
+            "Savol-javob o‘yini",
+            "Sovg‘alar",
+            "Yutuqli o‘yin",
+            "Yakun",
+            "Tadbirdan keyin suhbat va suratga tushish"
+          ]
+        },
+        "s1q3": {
+          "text": "Qaysi qismlarni saqlab qolish eng muhim?",
+          "options": [
+            "Bezak",
+            "Kutib olish",
+            "Taom",
+            "Ochilish",
+            "Hamdu sano",
+            "Va’z",
+            "Pantomima",
+            "Maxsus qo‘shiq",
+            "Savol-javob o‘yini",
+            "Sovg‘alar",
+            "Yutuqli o‘yin",
+            "Yakun",
+            "Tadbirdan keyin suhbat va suratga tushish",
+            "Boshqa (iltimos, yozing)",
+            "Hozircha yo‘q"
+          ]
+        },
+        "s1q4": {
+          "text": "Qaysi qismlarni yaxshilash eng zarur?",
+          "options": [
+            "Bezak",
+            "Kutib olish",
+            "Taom",
+            "Ochilish",
+            "Hamdu sano",
+            "Va’z",
+            "Pantomima",
+            "Maxsus qo‘shiq",
+            "Savol-javob o‘yini",
+            "Sovg‘alar",
+            "Yutuqli o‘yin",
+            "Yakun",
+            "Tadbirdan keyin suhbat va suratga tushish",
+            "Boshqa (iltimos, yozing)",
+            "Hozircha yo‘q"
+          ]
+        },
+        "s1q5": {
+          "text": "Tadbirning umumiy davomiyligi va qismlarning bir-biriga ulanishi qanday bo‘ldi?",
+          "options": [
+            "Juda ma’qul",
+            "Ancha ma’qul",
+            "O‘rtacha",
+            "Unchalik ma’qul emas",
+            "Umuman ma’qul emas",
+            "Bilmayman"
+          ],
+          "rows": [
+            "Umumiy davomiylik",
+            "Vaqt taqsimoti",
+            "Qismlarning ulanishi"
+          ]
+        },
+        "s1q6": {
+          "text": "Tadbir Rojdestvoning ma’nosi va Xushxabarni qanchalik aniq yetkazdi?",
+          "options": [
+            "Juda aniq",
+            "Ancha aniq",
+            "O‘rtacha",
+            "Unchalik aniq emas",
+            "Umuman aniq emas",
+            "Baholay olmayman"
+          ]
+        },
+        "s1q7": {
+          "text": "Yangi do‘stlarni kutib olish, ularga g‘amxo‘rlik qilish va jamoaga qo‘shilishiga yordam berish qanday bo‘ldi?",
+          "options": [
+            "Juda mamnunman",
+            "Ancha mamnunman",
+            "O‘rtacha",
+            "Unchalik mamnun emasman",
+            "Umuman mamnun emasman",
+            "Qatnashmadim yoki bilmayman"
+          ],
+          "rows": [
+            "Kutib olish va yo‘l ko‘rsatish",
+            "O‘zi borib suhbatlashish",
+            "Jamoaga qo‘shilishiga yordam berish"
+          ]
+        },
+        "s1q8": {
+          "text": "Yangi do‘stlarda qanday haqiqiy munosabat yoki fikrni ko‘rdingiz?"
+        },
+        "s1q9": {
+          "text": "Turli til va madaniyatdagi talabalarga g‘amxo‘rlik qanchalik yetarli bo‘ldi?",
+          "options": [
+            "Juda yetarli",
+            "Ancha yetarli",
+            "O‘rtacha",
+            "Unchalik yetarli emas",
+            "Umuman yetarli emas",
+            "Bilmayman"
+          ]
+        },
+        "s1q10": {
+          "text": "Qaysi xizmatlarda qatnashdingiz?",
+          "options": [
+            "Bezak",
+            "Kutib olish",
+            "Taom",
+            "Ochilish",
+            "Hamdu sano",
+            "Va’z",
+            "Pantomima",
+            "Maxsus qo‘shiq",
+            "Savol-javob o‘yini",
+            "Sovg‘alar",
+            "Yutuqli o‘yin",
+            "Yakun",
+            "Tadbirdan keyin suhbat va suratga tushish",
+            "Muvofiqlashtirish",
+            "Ovoz va slaydlar",
+            "Suratga olish",
+            "Boshqa (iltimos, yozing)",
+            "Faqat tadbirga keldim, tayyorgarlik yoki xizmatda qatnashmadim"
+          ]
+        },
+        "s1q11": {
+          "text": "Tayyorgarlik va xizmat jarayonini qanday baholaysiz?",
+          "options": [
+            "Juda mamnunman",
+            "Ancha mamnunman",
+            "O‘rtacha",
+            "Unchalik mamnun emasman",
+            "Umuman mamnun emasman",
+            "Qatnashmadim yoki bilmayman"
+          ],
+          "rows": [
+            "Oldindan tayyorgarlik",
+            "Vazifalar taqsimoti",
+            "Muloqot va muvofiqlashtirish",
+            "Mashq",
+            "Tadbir kunidagi hamkorlik",
+            "Ish hajmining taqsimoti"
+          ]
+        },
+        "s1q12": {
+          "text": "Tayyorgarlik yoki xizmatda qanday aniq muammolar bo‘ldi? Qanday yaxshilashni taklif qilasiz?"
+        },
+        "s1q13": {
+          "text": "Bu tadbir sizda qanday his uyg‘otdi?",
+          "options": [
+            "Quvonch",
+            "Shukronalik",
+            "To‘liqlik hissi",
+            "O‘zimni jamoaga tegishli his qildim",
+            "O‘sdim",
+            "Bosim",
+            "Charchoq",
+            "Ruhiy tushkunlik",
+            "Boshqa (iltimos, yozing)"
+          ]
+        },
+        "s1q14": {
+          "text": "Tayyorgarlik, xizmat yoki tadbirda aka-uka va opa-singillarning qo‘llab-quvvatlashi, g‘amxo‘rligi va daldasini his qildingizmi?",
+          "options": [
+            "To‘liq his qildim",
+            "Ancha his qildim",
+            "O‘rtacha",
+            "Kamroq his qildim",
+            "His qilmadim"
+          ]
+        },
+        "s1q15": {
+          "text": "Bu tadbirda qanday ruhiy foyda, shaxsiy o‘sish yoki jamoat hayoti va xizmat haqida yangi tushunchaga ega bo‘ldingiz?"
+        },
+        "s1q16": {
+          "text": "Kelasi yilgi tadbir yoki bu safargi yangi do‘stlarga keyingi g‘amxo‘rlik haqida yana qanday taklifingiz bor?"
+        }
+      }
+    },
+    "lo": {
+      "title": "ແບບສຳຫຼວດທີ 1 | ທົບທວນ ແລະ ຮັບຟັງຄຳຄິດເຫັນຫຼັງງານຄຣິສມາດ",
+      "intro": "ສຳລັບຜູ້ຮັບໃຊ້ຮ່ວມກັນ ແລະ ພີ່ນ້ອງທີ່ຜູກພັນກັບຊີວິດຄຣິສຕະຈັກ | ປະມານ 5–8 ນາທີ\n\nຂອບໃຈພີ່ນ້ອງທຸກຄົນທີ່ຕັ້ງໃຈກະກຽມ, ຮັບໃຊ້ດ້ວຍຄວາມພາກພຽນ ແລະ ເຂົ້າຮ່ວມງານຄຣິສມາດຄັ້ງນີ້ຢ່າງເຕັມໃຈ. ຂໍເຊີນແບ່ງປັນຄວາມຮູ້ສຶກ ແລະ ຄຳແນະນຳຕາມຈິງ ເພື່ອພວກເຮົາຈະໄດ້ນັບພຣະຄຸນຂອງພຣະເຈົ້າຮ່ວມກັນ, ສະຫຼຸບບົດຮຽນ ແລະ ໃຫ້ກຳລັງໃຈກັນ.",
+      "closing": "ຂອບໃຈທີ່ແບ່ງປັນຢ່າງຈິງໃຈ ແລະ ຂອບໃຈພີ່ນ້ອງທຸກຄົນທີ່ຖວາຍຕົວ ແລະ ຮັບໃຊ້.\nເພາະວ່າພຣະເຈົ້າບໍ່ໄດ້ອະຍຸດຕິທຳ ພຣະອົງຈະບໍ່ລືມການງານທີ່ພວກເຈົ້າໄດ້ເຮັດ ແລະ ຄວາມຮັກທີ່ພວກເຈົ້າໄດ້ສະແດງຕໍ່ພຣະນາມຂອງພຣະອົງ. — ເຮັບເຣີ 6:10 (ຕອນຫຍໍ້)",
+      "questions": {
+        "s1q1": {
+          "text": "ໂດຍລວມແລ້ວ ທ່ານພໍໃຈກັບງານຄັ້ງນີ້ຫຼາຍປານໃດ?",
+          "options": [
+            "ພໍໃຈຫຼາຍ",
+            "ຂ້ອນຂ້າງພໍໃຈ",
+            "ປານກາງ",
+            "ບໍ່ຄ່ອຍພໍໃຈ",
+            "ບໍ່ພໍໃຈຫຼາຍ",
+            "ບໍ່ໄດ້ເຂົ້າຮ່ວມ ຫຼື ບໍ່ຮູ້"
+          ]
+        },
+        "s1q2": {
+          "text": "ທ່ານໃຫ້ຄະແນນແຕ່ລະຊ່ວງຂອງງານແນວໃດ?",
+          "options": [
+            "ພໍໃຈຫຼາຍ",
+            "ຂ້ອນຂ້າງພໍໃຈ",
+            "ປານກາງ",
+            "ບໍ່ຄ່ອຍພໍໃຈ",
+            "ບໍ່ພໍໃຈຫຼາຍ",
+            "ບໍ່ໄດ້ເຂົ້າຮ່ວມ ຫຼື ບໍ່ຮູ້"
+          ],
+          "rows": [
+            "ການຈັດສະຖານທີ່",
+            "ການຕ້ອນຮັບ",
+            "ອາຫານ",
+            "ການເປີດງານ",
+            "ການນະມັດສະການ",
+            "ການແບ່ງປັນພຣະຄຳ",
+            "ລະຄອນໃບ້",
+            "ການຮ້ອງເພງພິເສດ",
+            "ເກມຖາມຕອບ",
+            "ຂອງຂວັນ",
+            "ການຈັບສະຫຼາກ",
+            "ການປິດງານ",
+            "ລົມກັນ ແລະ ຖ່າຍຮູບຫຼັງຈົບງານ"
+          ]
+        },
+        "s1q3": {
+          "text": "ຊ່ວງໃດຄວນເກັບໄວ້ທີ່ສຸດ?",
+          "options": [
+            "ການຈັດສະຖານທີ່",
+            "ການຕ້ອນຮັບ",
+            "ອາຫານ",
+            "ການເປີດງານ",
+            "ການນະມັດສະການ",
+            "ການແບ່ງປັນພຣະຄຳ",
+            "ລະຄອນໃບ້",
+            "ການຮ້ອງເພງພິເສດ",
+            "ເກມຖາມຕອບ",
+            "ຂອງຂວັນ",
+            "ການຈັບສະຫຼາກ",
+            "ການປິດງານ",
+            "ລົມກັນ ແລະ ຖ່າຍຮູບຫຼັງຈົບງານ",
+            "ອື່ນໆ (ກະລຸນາລະບຸ)",
+            "ຍັງບໍ່ມີ"
+          ]
+        },
+        "s1q4": {
+          "text": "ຊ່ວງໃດຄວນປັບປຸງຫຼາຍທີ່ສຸດ?",
+          "options": [
+            "ການຈັດສະຖານທີ່",
+            "ການຕ້ອນຮັບ",
+            "ອາຫານ",
+            "ການເປີດງານ",
+            "ການນະມັດສະການ",
+            "ການແບ່ງປັນພຣະຄຳ",
+            "ລະຄອນໃບ້",
+            "ການຮ້ອງເພງພິເສດ",
+            "ເກມຖາມຕອບ",
+            "ຂອງຂວັນ",
+            "ການຈັບສະຫຼາກ",
+            "ການປິດງານ",
+            "ລົມກັນ ແລະ ຖ່າຍຮູບຫຼັງຈົບງານ",
+            "ອື່ນໆ (ກະລຸນາລະບຸ)",
+            "ຍັງບໍ່ມີ"
+          ]
+        },
+        "s1q5": {
+          "text": "ທ່ານຄິດວ່າໄລຍະເວລາຂອງງານໂດຍລວມ ແລະ ການຕໍ່ກັນຂອງແຕ່ລະຊ່ວງເປັນແນວໃດ?",
+          "options": [
+            "ເໝາະສົມຫຼາຍ",
+            "ຂ້ອນຂ້າງເໝາະສົມ",
+            "ປານກາງ",
+            "ບໍ່ຄ່ອຍເໝາະສົມ",
+            "ບໍ່ເໝາະສົມຫຼາຍ",
+            "ບໍ່ຮູ້"
+          ],
+          "rows": [
+            "ໄລຍະເວລາໂດຍລວມ",
+            "ການແບ່ງເວລາ",
+            "ການຕໍ່ກັນຂອງແຕ່ລະຊ່ວງ"
+          ]
+        },
+        "s1q6": {
+          "text": "ງານນີ້ສື່ຄວາມໝາຍຂອງຄຣິສມາດ ແລະ ຂ່າວປະເສີດໄດ້ຊັດເຈນປານໃດ?",
+          "options": [
+            "ຊັດເຈນຫຼາຍ",
+            "ຂ້ອນຂ້າງຊັດເຈນ",
+            "ປານກາງ",
+            "ບໍ່ຄ່ອຍຊັດເຈນ",
+            "ບໍ່ຊັດເຈນຫຼາຍ",
+            "ຕັດສິນບໍ່ໄດ້"
+          ]
+        },
+        "s1q7": {
+          "text": "ການຕ້ອນຮັບ ເອົາໃຈໃສ່ ແລະ ຊ່ວຍໝູ່ໃໝ່ໃຫ້ເຂົ້າກັບກຸ່ມ ເປັນແນວໃດ?",
+          "options": [
+            "ພໍໃຈຫຼາຍ",
+            "ຂ້ອນຂ້າງພໍໃຈ",
+            "ປານກາງ",
+            "ບໍ່ຄ່ອຍພໍໃຈ",
+            "ບໍ່ພໍໃຈຫຼາຍ",
+            "ບໍ່ໄດ້ເຂົ້າຮ່ວມ ຫຼື ບໍ່ຮູ້"
+          ],
+          "rows": [
+            "ການຕ້ອນຮັບ ແລະ ນຳທາງ",
+            "ການເຂົ້າໄປລົມນຳ",
+            "ການຊ່ວຍໃຫ້ເຂົ້າກັບກຸ່ມ"
+          ]
+        },
+        "s1q8": {
+          "text": "ທ່ານເຫັນປະຕິກິລິຍາ ຫຼື ຄຳຄິດເຫັນທີ່ແທ້ຈິງຈາກໝູ່ໃໝ່ແນວໃດແດ່?"
+        },
+        "s1q9": {
+          "text": "ງານນີ້ດູແລນັກສຶກສາທີ່ມີພາສາ ແລະ ວັດທະນະທຳຕ່າງກັນໄດ້ດີປານໃດ?",
+          "options": [
+            "ດີຫຼາຍ",
+            "ຂ້ອນຂ້າງດີ",
+            "ປານກາງ",
+            "ຍັງບໍ່ພໍ",
+            "ບໍ່ດີເລີຍ",
+            "ບໍ່ຮູ້"
+          ]
+        },
+        "s1q10": {
+          "text": "ທ່ານໄດ້ຮັບໃຊ້ໃນດ້ານໃດແດ່?",
+          "options": [
+            "ການຈັດສະຖານທີ່",
+            "ການຕ້ອນຮັບ",
+            "ອາຫານ",
+            "ການເປີດງານ",
+            "ການນະມັດສະການ",
+            "ການແບ່ງປັນພຣະຄຳ",
+            "ລະຄອນໃບ້",
+            "ການຮ້ອງເພງພິເສດ",
+            "ເກມຖາມຕອບ",
+            "ຂອງຂວັນ",
+            "ການຈັບສະຫຼາກ",
+            "ການປິດງານ",
+            "ລົມກັນ ແລະ ຖ່າຍຮູບຫຼັງຈົບງານ",
+            "ການປະສານງານ",
+            "ສຽງ ແລະ ສະໄລດ໌",
+            "ການຖ່າຍຮູບ",
+            "ອື່ນໆ (ກະລຸນາລະບຸ)",
+            "ມາຮ່ວມງານຢ່າງດຽວ ບໍ່ໄດ້ຊ່ວຍກະກຽມ ຫຼື ຮັບໃຊ້"
+          ]
+        },
+        "s1q11": {
+          "text": "ທ່ານໃຫ້ຄະແນນການກະກຽມ ແລະ ການຮັບໃຊ້ແນວໃດ?",
+          "options": [
+            "ພໍໃຈຫຼາຍ",
+            "ຂ້ອນຂ້າງພໍໃຈ",
+            "ປານກາງ",
+            "ບໍ່ຄ່ອຍພໍໃຈ",
+            "ບໍ່ພໍໃຈຫຼາຍ",
+            "ບໍ່ໄດ້ເຂົ້າຮ່ວມ ຫຼື ບໍ່ຮູ້"
+          ],
+          "rows": [
+            "ການກະກຽມລ່ວງໜ້າ",
+            "ການແບ່ງວຽກ",
+            "ການສື່ສານ ແລະ ປະສານງານ",
+            "ການຊ້ອມ",
+            "ການເຮັດວຽກຮ່ວມກັນໃນມື້ງານ",
+            "ການຈັດປະລິມານວຽກ"
+          ]
+        },
+        "s1q12": {
+          "text": "ໃນລະຫວ່າງກະກຽມ ຫຼື ຮັບໃຊ້ ມີບັນຫາຫຍັງແດ່? ທ່ານຢາກໃຫ້ປັບປຸງແນວໃດ?"
+        },
+        "s1q13": {
+          "text": "ງານຄັ້ງນີ້ເຮັດໃຫ້ທ່ານຮູ້ສຶກແນວໃດ?",
+          "options": [
+            "ຍິນດີ",
+            "ຂອບພຣະຄຸນ",
+            "ອີ່ມໃຈ",
+            "ຮູ້ສຶກເປັນສ່ວນໜຶ່ງ",
+            "ໄດ້ເຕີບໂຕ",
+            "ມີຄວາມກົດດັນ",
+            "ເມື່ອຍ",
+            "ຮູ້ສຶກທໍ້ໃຈ",
+            "ອື່ນໆ (ກະລຸນາລະບຸ)"
+          ]
+        },
+        "s1q14": {
+          "text": "ໃນລະຫວ່າງກະກຽມ ຮັບໃຊ້ ຫຼື ເຂົ້າຮ່ວມງານ ທ່ານຮູ້ສຶກເຖິງການສະໜັບສະໜູນ ຄວາມຫ່ວງໃຍ ແລະ ກຳລັງໃຈຈາກພີ່ນ້ອງບໍ?",
+          "options": [
+            "ຮູ້ສຶກໄດ້ຢ່າງເຕັມທີ່",
+            "ຂ້ອນຂ້າງຮູ້ສຶກໄດ້",
+            "ປານກາງ",
+            "ຮູ້ສຶກໄດ້ໜ້ອຍ",
+            "ບໍ່ຮູ້ສຶກ"
+          ]
+        },
+        "s1q15": {
+          "text": "ຈາກງານຄັ້ງນີ້ ທ່ານໄດ້ຫຍັງຝ່າຍວິນຍານ ໄດ້ເຕີບໂຕແນວໃດ ຫຼື ເຂົ້າໃຈຊີວິດຄຣິສຕະຈັກ ແລະ ການຮັບໃຊ້ໃນມຸມໃໝ່ແນວໃດ?"
+        },
+        "s1q16": {
+          "text": "ທ່ານມີຄຳແນະນຳສຳລັບງານປີໜ້າ ຫຼື ການດູແລໝູ່ໃໝ່ຫຼັງງານຄັ້ງນີ້ບໍ?"
+        }
+      }
+    }
+  }
+}

@@ -16,6 +16,8 @@ const SURVEY_ERROR_KEYS: Record<string, string> = {
   请填写每一道题目: 'survey.needEveryQuestion',
   '请为选择题、排序题和量表题填写至少两个选项': 'survey.needOptions',
   '多选题最多只能选 2 项或 3 项': 'survey.multiMaxInvalid',
+  多选题最多可选数量无效: 'survey.multiMaxInvalid',
+  请为矩阵题填写每一行: 'survey.needMatrixRows',
   显示条件必须引用前面的题目: 'survey.showIfMustEarlier',
   '显示条件只能根据单选、多选或量表题': 'survey.showIfSourceType',
   显示条件的选项无效: 'survey.showIfBadOption',

@@ -1,12 +1,13 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { Logo } from '../components/ui'
 import { useAuth } from '../context/AuthContext'
 import { useUiLanguage } from '../context/UiLanguageContext'
 import { api } from '../lib/api'
 import { formatSurveyAnswer } from '../lib/surveyAnswerText'
+import { type RemoteSurvey, type SurveyResponseRecord } from '../lib/survey'
+import { localizeSurvey, localizedHydratedQuestions } from '../lib/surveyLocale'
 import { useSurveyMessage } from '../lib/surveyErrors'
-import { hydrateQuestions, type RemoteSurvey, type SurveyResponseRecord } from '../lib/survey'
 import { surveyAnswerJoiners, uiLocale } from '../lib/uiLocale'
 
 export default function HostSurveyResultsPage() {
@@ -14,14 +15,10 @@ export default function HostSurveyResultsPage() {
   const navigate = useNavigate()
   const { user, loading: authLoading } = useAuth()
   const { t, lang } = useUiLanguage()
-  const tRef = useRef(t)
-  const [survey, setSurvey] = useState<RemoteSurvey | null>(null)
+  const [rawSurvey, setRawSurvey] = useState<RemoteSurvey | null>(null)
   const [responses, setResponses] = useState<SurveyResponseRecord[]>([])
   const { text: error, setFromError } = useSurveyMessage()
-
-  useEffect(() => {
-    tRef.current = t
-  }, [t])
+  const scaleLabels = [t('survey.scale1'), t('survey.scale2'), t('survey.scale3'), t('survey.scale4'), t('survey.scale5')]
 
   useEffect(() => {
     if (authLoading) return
@@ -32,20 +29,18 @@ export default function HostSurveyResultsPage() {
     if (!id) return
     Promise.all([api.getSurvey(user.token, id), api.listSurveyResponses(user.token, id)])
       .then(([item, rows]) => {
-        setSurvey({
-          ...item,
-          questions: hydrateQuestions(item.questions, [
-            tRef.current('survey.scale1'),
-            tRef.current('survey.scale2'),
-            tRef.current('survey.scale3'),
-            tRef.current('survey.scale4'),
-            tRef.current('survey.scale5'),
-          ]),
-        })
+        setRawSurvey(item)
         setResponses(rows)
       })
       .catch((e) => setFromError(e, 'common.loadFailed'))
   }, [user, authLoading, navigate, id, setFromError])
+
+  const survey = rawSurvey
+    ? {
+        ...localizeSurvey(rawSurvey, lang),
+        questions: localizedHydratedQuestions(rawSurvey, lang, scaleLabels),
+      }
+    : null
 
   if (authLoading || !user || (!survey && !error)) {
     return (

@@ -6,11 +6,12 @@ import { useUiLanguage } from '../context/UiLanguageContext'
 import { api } from '../lib/api'
 import { useSurveyMessage } from '../lib/surveyErrors'
 import { NEW_SURVEY_ID, type RemoteSurvey } from '../lib/survey'
+import { localizeSurvey } from '../lib/surveyLocale'
 
 export default function HostSurveyHomePage() {
   const navigate = useNavigate()
   const { user, loading: authLoading } = useAuth()
-  const { t } = useUiLanguage()
+  const { t, lang } = useUiLanguage()
   const [surveys, setSurveys] = useState<RemoteSurvey[]>([])
   const { text: error, setFromError } = useSurveyMessage()
 
@@ -68,7 +69,7 @@ export default function HostSurveyHomePage() {
               className="flex flex-col gap-3 rounded-2xl bg-white p-4 text-kahoot-purple sm:flex-row sm:items-center sm:justify-between"
             >
               <div>
-                <div className="text-lg font-black">{survey.title}</div>
+                <div className="text-lg font-black">{localizeSurvey(survey, lang).title}</div>
                 <div className="text-sm text-kahoot-purple/60">
                   {t('survey.questionCount', { n: survey.questions.length })}
                 </div>

@@ -1,10 +1,12 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
+import { SurveyQuestionBody } from '../components/SurveyQuestionBody'
 import { Logo } from '../components/ui'
 import { useAuth } from '../context/AuthContext'
 import { useUiLanguage } from '../context/UiLanguageContext'
 import { api } from '../lib/api'
-import { hydrateQuestions, isRequired, type RemoteSurvey, type SurveyAnswer } from '../lib/survey'
+import { isRequired, multiMaxSelect, type RemoteSurvey, type SurveyAnswer } from '../lib/survey'
+import { localizeSurvey, localizedHydratedQuestions } from '../lib/surveyLocale'
 import { useSurveyMessage } from '../lib/surveyErrors'
 import {
   firstVisibleIndex,
@@ -18,18 +20,20 @@ export default function HostSurveyPreviewPage() {
   const { id } = useParams()
   const navigate = useNavigate()
   const { user, loading: authLoading } = useAuth()
-  const { t } = useUiLanguage()
-  const tRef = useRef(t)
-  const [survey, setSurvey] = useState<RemoteSurvey | null>(null)
+  const { t, lang } = useUiLanguage()
+  const [rawSurvey, setRawSurvey] = useState<RemoteSurvey | null>(null)
   const { text: error, clear: clearError, setKey: setErrorKey, setFromError } = useSurveyMessage()
   const [answers, setAnswers] = useState<Record<string, SurveyAnswer>>({})
   const [history, setHistory] = useState<number[]>([])
   const [index, setIndex] = useState(0)
   const [done, setDone] = useState(false)
 
-  useEffect(() => {
-    tRef.current = t
-  }, [t])
+  const scaleLabels = [t('survey.scale1'), t('survey.scale2'), t('survey.scale3'), t('survey.scale4'), t('survey.scale5')]
+  const survey = useMemo(() => (rawSurvey ? localizeSurvey(rawSurvey, lang) : null), [rawSurvey, lang])
+  const questions = useMemo(
+    () => (rawSurvey ? localizedHydratedQuestions(rawSurvey, lang, scaleLabels) : []),
+    [rawSurvey, lang, scaleLabels],
+  )
 
   useEffect(() => {
     if (authLoading) return
@@ -41,25 +45,20 @@ export default function HostSurveyPreviewPage() {
     api
       .getSurvey(user.token, id)
       .then((item) => {
-        const questions = hydrateQuestions(item.questions, [
-          tRef.current('survey.scale1'),
-          tRef.current('survey.scale2'),
-          tRef.current('survey.scale3'),
-          tRef.current('survey.scale4'),
-          tRef.current('survey.scale5'),
-        ])
-        setSurvey({ ...item, questions })
-        const start = firstVisibleIndex(questions, {})
+        setRawSurvey(item)
+        const nextQuestions = localizedHydratedQuestions(item, lang, scaleLabels)
+        const start = firstVisibleIndex(nextQuestions, {})
         setIndex(start < 0 ? 0 : start)
       })
       .catch((e) => setFromError(e, 'common.loadFailed'))
+    // 切换网站语言时不要重新拉取，避免冲掉预览中的作答进度。
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user, authLoading, navigate, id, setFromError])
 
-  const questions = survey?.questions ?? []
   const question = questions[index]
   const options = useMemo(
     () => (question ? optionsForQuestion(question, answers) : []),
-    [question, questions, answers],
+    [question, answers],
   )
 
   const setAnswer = (answer: SurveyAnswer) => {
@@ -76,7 +75,7 @@ export default function HostSurveyPreviewPage() {
       return
     }
     if (current && question.type === 'multi' && current.kind === 'indexes') {
-      const max = question.maxSelect === 3 ? 3 : 2
+      const max = multiMaxSelect(question)
       if (current.value.length > max) {
         setErrorKey('survey.maxSelectN', { n: max })
         return
@@ -117,7 +116,7 @@ export default function HostSurveyPreviewPage() {
     }))
   }, [question, options, answers])
 
-  if (authLoading || !user || (!survey && !error)) {
+  if (authLoading || !user || (!rawSurvey && !error)) {
     return (
       <div className="bg-kahoot-gradient flex min-h-dvh items-center justify-center text-white">
         {error || t('common.loading')}
@@ -148,12 +147,14 @@ export default function HostSurveyPreviewPage() {
         <div>
           <h1 className="font-display text-3xl font-black text-white">{t('survey.previewTitle')}</h1>
           <p className="mt-1 text-sm text-white/70">{survey.title}</p>
+          {survey.intro && <p className="mt-2 whitespace-pre-wrap text-sm font-bold text-white/85">{survey.intro}</p>}
           <p className="text-sm text-white/70">{t('survey.previewHint')}</p>
         </div>
 
         {done ? (
           <div className="rounded-2xl bg-white p-6 text-kahoot-purple shadow-lg">
             <p className="text-xl font-black">{t('survey.previewDone')}</p>
+            {survey.closing && <p className="mt-3 whitespace-pre-wrap text-sm font-bold text-kahoot-purple/80">{survey.closing}</p>}
           </div>
         ) : (
           <article className="space-y-4 rounded-2xl bg-white p-5 text-kahoot-purple shadow-lg">
@@ -163,98 +164,14 @@ export default function HostSurveyPreviewPage() {
                 {isRequired(question) ? t('survey.required') : t('survey.optional')}
               </span>
             </div>
-            <p className="text-lg font-black">{question.text}</p>
-
-            {(question.type === 'choice' || question.type === 'scale') && (
-              <div className="space-y-2">
-                {options.map((opt, oi) => (
-                  <label key={oi} className="flex items-center gap-2 rounded-xl border-2 border-kahoot-purple/10 px-3 py-2 font-bold">
-                    <input
-                      type="radio"
-                      name={`q-${question.id}`}
-                      checked={answer?.kind === 'index' && answer.value === oi}
-                      onChange={() => setAnswer({ kind: 'index', value: oi })}
-                    />
-                    {opt}
-                  </label>
-                ))}
-              </div>
-            )}
-
-            {question.type === 'multi' && (
-              <div className="space-y-2">
-                <p className="text-xs font-bold text-kahoot-purple/60">
-                  {t('survey.multiHint', { n: question.maxSelect === 3 ? 3 : 2 })}
-                </p>
-                {options.map((opt, oi) => {
-                  const selected = answer?.kind === 'indexes' ? answer.value : []
-                  const checked = selected.includes(oi)
-                  const max = question.maxSelect === 3 ? 3 : 2
-                  return (
-                    <label key={oi} className="flex items-center gap-2 rounded-xl border-2 border-kahoot-purple/10 px-3 py-2 font-bold">
-                      <input
-                        type="checkbox"
-                        checked={checked}
-                        onChange={() => {
-                          const next = checked ? selected.filter((item) => item !== oi) : [...selected, oi]
-                          if (next.length > max) {
-                            setErrorKey('survey.maxSelectN', { n: max })
-                            return
-                          }
-                          setAnswer({ kind: 'indexes', value: next })
-                        }}
-                      />
-                      {opt}
-                    </label>
-                  )
-                })}
-              </div>
-            )}
-
-            {question.type === 'fill' && (
-              <textarea
-                value={answer?.kind === 'text' ? answer.value : ''}
-                onChange={(e) => setAnswer({ kind: 'text', value: e.target.value })}
-                rows={3}
-                className="w-full rounded-xl border-2 border-kahoot-purple/15 px-3 py-2 font-bold outline-none"
-              />
-            )}
-
-            {question.type === 'order' && (
-              <div className="space-y-2">
-                <p className="text-xs font-bold text-kahoot-purple/60">{t('survey.orderHint')}</p>
-                {(answer?.kind === 'order' ? answer.value : options.map((_, i) => i)).map((optIndex, rank) => (
-                  <div key={`${optIndex}-${rank}`} className="flex items-center gap-2 rounded-xl border-2 border-kahoot-purple/10 px-3 py-2">
-                    <span className="w-6 font-black">{rank + 1}</span>
-                    <span className="flex-1 font-bold">{options[optIndex]}</span>
-                    <button
-                      type="button"
-                      disabled={rank === 0}
-                      onClick={() => {
-                        const order = [...(answer?.kind === 'order' ? answer.value : options.map((_, i) => i))]
-                        ;[order[rank - 1], order[rank]] = [order[rank], order[rank - 1]]
-                        setAnswer({ kind: 'order', value: order })
-                      }}
-                      className="rounded-lg border-2 border-kahoot-purple/15 px-2 py-1 text-sm font-bold disabled:opacity-40"
-                    >
-                      ↑
-                    </button>
-                    <button
-                      type="button"
-                      disabled={rank >= options.length - 1}
-                      onClick={() => {
-                        const order = [...(answer?.kind === 'order' ? answer.value : options.map((_, i) => i))]
-                        ;[order[rank + 1], order[rank]] = [order[rank], order[rank + 1]]
-                        setAnswer({ kind: 'order', value: order })
-                      }}
-                      className="rounded-lg border-2 border-kahoot-purple/15 px-2 py-1 text-sm font-bold disabled:opacity-40"
-                    >
-                      ↓
-                    </button>
-                  </div>
-                ))}
-              </div>
-            )}
+            <SurveyQuestionBody
+              question={question}
+              options={options}
+              answer={answer}
+              t={t}
+              onChange={setAnswer}
+              onLimit={(max) => setErrorKey('survey.maxSelectN', { n: max })}
+            />
 
             {error && <p className="font-bold text-answer-red">{error}</p>}
 
