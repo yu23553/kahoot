@@ -85,6 +85,31 @@ export function localizeSurvey<T extends SurveyLike>(survey: T, lang: string): T
   }
 }
 
+function surveyFieldForLang(survey: SurveyLike, lang: SurveyLang, field: 'title' | 'intro') {
+  const fallback = isSurveyLang(survey.defaultLanguage) ? survey.defaultLanguage : 'zh'
+  if (lang === fallback) {
+    const value = field === 'title' ? survey.title : survey.intro
+    return value?.trim() ? value : undefined
+  }
+  const localized = survey.locales?.[lang]?.[field]
+  return localized?.trim() ? localized : undefined
+}
+
+function chineseSurveyField(survey: SurveyLike, field: 'title' | 'intro') {
+  const chinese = surveyFieldForLang(survey, 'zh', field)
+  if (chinese) return chinese
+  const original = field === 'title' ? survey.title : survey.intro
+  return original?.trim() ? original : ''
+}
+
+/** 下载二维码：标题和说明跟网站语言；缺该语言文案时用中文。 */
+export function localizeSurveyPosterCopy(survey: SurveyLike, lang: string) {
+  const contentLang: SurveyLang = isSurveyLang(lang) ? lang : 'zh'
+  const title = surveyFieldForLang(survey, contentLang, 'title') ?? chineseSurveyField(survey, 'title')
+  const intro = surveyFieldForLang(survey, contentLang, 'intro') ?? chineseSurveyField(survey, 'intro')
+  return { title, intro: intro || undefined }
+}
+
 export function localizedHydratedQuestions(
   survey: SurveyLike,
   lang: string,

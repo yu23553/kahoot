@@ -3,19 +3,17 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { BrandHeader, StatusScreen } from '../components/BrandHeader'
 import { SurveyQrInvite } from '../components/SurveyQrInvite'
 import { useAuth } from '../context/AuthContext'
-import { useSurveyLanguage } from '../context/SurveyLanguageContext'
 import { useUiLanguage } from '../context/UiLanguageContext'
 import { api } from '../lib/api'
 import { useSurveyMessage } from '../lib/surveyErrors'
 import type { RemoteSurvey } from '../lib/survey'
-import { localizeSurvey } from '../lib/surveyLocale'
+import { localizeSurveyPosterCopy } from '../lib/surveyLocale'
 
 export default function HostSurveyQrPage() {
   const { id } = useParams()
   const navigate = useNavigate()
   const { user, loading: authLoading } = useAuth()
-  const { t } = useUiLanguage()
-  const { lang } = useSurveyLanguage()
+  const { t, lang } = useUiLanguage()
   const [survey, setSurvey] = useState<RemoteSurvey | null>(null)
   const { text: error, setFromError } = useSurveyMessage()
 
@@ -40,7 +38,7 @@ export default function HostSurveyQrPage() {
     return <StatusScreen>{error || t('common.loadFailed')}</StatusScreen>
   }
 
-  const localized = localizeSurvey(survey, lang)
+  const localized = localizeSurveyPosterCopy(survey, lang)
 
   return (
     <div className="bg-kahoot-gradient min-h-dvh px-4 py-6 sm:py-10">
