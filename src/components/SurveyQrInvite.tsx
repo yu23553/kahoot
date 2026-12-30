@@ -3,6 +3,7 @@ import { QRCodeSVG } from 'qrcode.react'
 import { useUiLanguage } from '../context/UiLanguageContext'
 import { isLanOrLocalHost } from '../lib/config'
 import { buildSurveyFillUrl, fetchJoinInfo, type JoinInfo } from '../lib/joinUrl'
+import { downloadSurveyQrPoster } from '../lib/surveyQrPoster'
 
 type Props = {
   surveyId: string
@@ -23,39 +24,13 @@ function isPublicAccessOrigin(origin: string | null | undefined) {
   return !isLanOrLocalHost(hostnameOf(origin))
 }
 
-function downloadSvgAsPng(svg: SVGSVGElement, filename: string) {
-  const xml = new XMLSerializer().serializeToString(svg)
-  const blob = new Blob([xml], { type: 'image/svg+xml;charset=utf-8' })
-  const url = URL.createObjectURL(blob)
-  const image = new Image()
-  image.onload = () => {
-    const size = 512
-    const canvas = document.createElement('canvas')
-    canvas.width = size
-    canvas.height = size
-    const ctx = canvas.getContext('2d')
-    if (!ctx) {
-      URL.revokeObjectURL(url)
-      return
-    }
-    ctx.fillStyle = '#ffffff'
-    ctx.fillRect(0, 0, size, size)
-    ctx.drawImage(image, 0, 0, size, size)
-    URL.revokeObjectURL(url)
-    const link = document.createElement('a')
-    link.href = canvas.toDataURL('image/png')
-    link.download = filename
-    link.click()
-  }
-  image.src = url
-}
-
 export function SurveyQrInvite({ surveyId, title }: Props) {
   const { t } = useUiLanguage()
   const qrRef = useRef<HTMLDivElement>(null)
   const [joinInfo, setJoinInfo] = useState<JoinInfo | null>(null)
   const [selectedIp, setSelectedIp] = useState('')
   const [copied, setCopied] = useState(false)
+  const [downloading, setDownloading] = useState(false)
 
   useEffect(() => {
     let alive = true
@@ -110,11 +85,20 @@ export function SurveyQrInvite({ surveyId, title }: Props) {
     }
   }
 
-  const download = () => {
+  const download = async () => {
     const svg = qrRef.current?.querySelector('svg')
-    if (!svg) return
-    const safe = title.replace(/[\\/:*?"<>|]+/g, '_').slice(0, 40) || 'survey'
-    downloadSvgAsPng(svg, `${safe}-qr.png`)
+    if (!svg || downloading) return
+    setDownloading(true)
+    try {
+      await downloadSurveyQrPoster({
+        title,
+        fillUrl,
+        qrSvg: svg,
+        t,
+      })
+    } finally {
+      setDownloading(false)
+    }
   }
 
   return (
@@ -137,8 +121,9 @@ export function SurveyQrInvite({ surveyId, title }: Props) {
         </button>
         <button
           type="button"
-          onClick={download}
-          className="rounded-xl bg-kahoot-magenta px-3 py-2 text-xs font-black text-white"
+          disabled={downloading}
+          onClick={() => void download()}
+          className="rounded-xl bg-kahoot-magenta px-3 py-2 text-xs font-black text-white disabled:opacity-60"
         >
           {t('survey.downloadQr')}
         </button>

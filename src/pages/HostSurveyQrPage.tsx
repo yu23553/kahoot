@@ -46,6 +46,8 @@ export default function HostSurveyQrPage() {
     )
   }
 
+  const localized = localizeSurvey(survey, lang)
+
   return (
     <div className="bg-kahoot-gradient min-h-dvh px-4 py-6 sm:py-10">
       <div className="mx-auto w-full max-w-xl space-y-6">
@@ -58,7 +60,7 @@ export default function HostSurveyQrPage() {
         <div>
           <h1 className="font-display text-3xl font-black text-white">{t('survey.qrTitle')}</h1>
         </div>
-        <SurveyQrInvite surveyId={survey.id} title={localizeSurvey(survey, lang).title} />
+        <SurveyQrInvite surveyId={survey.id} title={localized.title} />
         <div className="flex flex-wrap gap-2">
           <Link
             to={`/host/survey/${survey.id}`}
