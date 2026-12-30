@@ -6,7 +6,7 @@ import { useAuth } from '../context/AuthContext'
 import { useUiLanguage } from '../context/UiLanguageContext'
 import { api } from '../lib/api'
 import { useSurveyMessage } from '../lib/surveyErrors'
-import type { RemoteSurvey } from '../lib/survey'
+import { hydrateQuestions, type RemoteSurvey } from '../lib/survey'
 import { localizeSurvey } from '../lib/surveyLocale'
 
 export default function HostSurveyQrPage() {
@@ -46,6 +46,10 @@ export default function HostSurveyQrPage() {
     )
   }
 
+  const localized = localizeSurvey(survey, lang)
+  const scaleLabels = [t('survey.scale1'), t('survey.scale2'), t('survey.scale3'), t('survey.scale4'), t('survey.scale5')]
+  const questions = hydrateQuestions(localized.questions, scaleLabels)
+
   return (
     <div className="bg-kahoot-gradient min-h-dvh px-4 py-6 sm:py-10">
       <div className="mx-auto w-full max-w-xl space-y-6">
@@ -58,7 +62,13 @@ export default function HostSurveyQrPage() {
         <div>
           <h1 className="font-display text-3xl font-black text-white">{t('survey.qrTitle')}</h1>
         </div>
-        <SurveyQrInvite surveyId={survey.id} title={localizeSurvey(survey, lang).title} />
+        <SurveyQrInvite
+          surveyId={survey.id}
+          title={localized.title}
+          intro={localized.intro}
+          closing={localized.closing}
+          questions={questions}
+        />
         <div className="flex flex-wrap gap-2">
           <Link
             to={`/host/survey/${survey.id}`}
