@@ -7,6 +7,8 @@ import { api } from '../lib/api'
 import { formatSurveyAnswer } from '../lib/surveyAnswerText'
 import { type RemoteSurvey, type SurveyResponseRecord } from '../lib/survey'
 import { localizeSurvey, localizedHydratedQuestions } from '../lib/surveyLocale'
+import { useSurveyMessage } from '../lib/surveyErrors'
+import { surveyAnswerJoiners, uiLocale } from '../lib/uiLocale'
 
 export default function HostSurveyResultsPage() {
   const { id } = useParams()
@@ -15,8 +17,7 @@ export default function HostSurveyResultsPage() {
   const { t, lang } = useUiLanguage()
   const [rawSurvey, setRawSurvey] = useState<RemoteSurvey | null>(null)
   const [responses, setResponses] = useState<SurveyResponseRecord[]>([])
-  const [error, setError] = useState('')
-
+  const { text: error, setFromError } = useSurveyMessage()
   const scaleLabels = [t('survey.scale1'), t('survey.scale2'), t('survey.scale3'), t('survey.scale4'), t('survey.scale5')]
 
   useEffect(() => {
@@ -31,8 +32,8 @@ export default function HostSurveyResultsPage() {
         setRawSurvey(item)
         setResponses(rows)
       })
-      .catch((e) => setError(e instanceof Error ? e.message : t('common.loadFailed')))
-  }, [user, authLoading, navigate, id, t])
+      .catch((e) => setFromError(e, 'common.loadFailed'))
+  }, [user, authLoading, navigate, id, setFromError])
 
   const survey = rawSurvey
     ? {
@@ -74,7 +75,11 @@ export default function HostSurveyResultsPage() {
         <div>
           <h1 className="font-display text-3xl font-black text-white">{t('survey.resultsTitle')}</h1>
           <p className="mt-1 text-sm text-white/70">{survey.title}</p>
-          <p className="text-sm text-white/70">{t('survey.resultsCount', { n: responses.length })}</p>
+          <p className="text-sm text-white/70">
+            {responses.length === 1
+              ? t('survey.resultsCountOne')
+              : t('survey.resultsCount', { n: responses.length })}
+          </p>
         </div>
 
         {responses.length === 0 ? (
@@ -86,7 +91,7 @@ export default function HostSurveyResultsPage() {
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h2 className="font-black">{t('survey.responseN', { n: responses.length - index })}</h2>
                   <span className="text-xs font-bold text-kahoot-purple/60">
-                    {new Date(row.submittedAt).toLocaleString()}
+                    {new Date(row.submittedAt).toLocaleString(uiLocale(lang))}
                   </span>
                 </div>
                 <dl className="space-y-2">
@@ -101,6 +106,7 @@ export default function HostSurveyResultsPage() {
                           row.answers[question.id],
                           row.answers,
                           t('survey.unanswered'),
+                          surveyAnswerJoiners(lang),
                         )}
                       </dd>
                     </div>

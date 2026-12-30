@@ -20,6 +20,9 @@ import {
   type SurveyQuestionType,
 } from '../lib/survey'
 import { localizeSurvey, writeQuestionLocale, writeSurveyField } from '../lib/surveyLocale'
+import { isSurveyDefaultTitle } from '../lib/surveyDefaultTitle'
+import { useSurveyMessage } from '../lib/surveyErrors'
+import { surveyDraftErrorKey } from '../lib/surveyValidate'
 
 function scaleLabels(t: (key: string) => string) {
   return [t('survey.scale1'), t('survey.scale2'), t('survey.scale3'), t('survey.scale4'), t('survey.scale5')]
@@ -80,11 +83,12 @@ export default function HostSurveyEditPage() {
   const navigate = useNavigate()
   const { user, loading: authLoading } = useAuth()
   const { t, lang } = useUiLanguage()
+  const tRef = useRef(t)
   const labels = scaleLabels(t)
   const [survey, setSurvey] = useState<RemoteSurvey | null>(() =>
     id === NEW_SURVEY_ID ? emptyDraft('', t('survey.defaultTitle')) : null,
   )
-  const [error, setError] = useState('')
+  const { text: error, clear: clearError, setKey: setErrorKey, setFromError } = useSurveyMessage()
   const [saving, setSaving] = useState(false)
   const [saveResult, setSaveResult] = useState<'success' | 'failure' | null>(null)
   const createdIdRef = useRef<string | null>(null)
@@ -94,6 +98,10 @@ export default function HostSurveyEditPage() {
   const title = view?.title ?? ''
   const intro = view?.intro ?? ''
   const closing = view?.closing ?? ''
+
+  useEffect(() => {
+    tRef.current = t
+  }, [t])
 
   useEffect(() => {
     if (authLoading) return
@@ -108,9 +116,9 @@ export default function HostSurveyEditPage() {
         navigate(`/host/survey/${createdIdRef.current}`, { replace: true })
         return
       }
-      const draft = emptyDraft(user.id, t('survey.defaultTitle'))
+      const draft = emptyDraft(user.id, tRef.current('survey.defaultTitle'))
       setSurvey(draft)
-      setError('')
+      clearError()
       return
     }
 
@@ -121,13 +129,23 @@ export default function HostSurveyEditPage() {
       .then((item) => {
         setSurvey({
           ...item,
-          questions: hydrateQuestions(item.questions, labels),
+          questions: hydrateQuestions(item.questions, scaleLabels(tRef.current)),
         })
       })
-      .catch((e) => setError(e instanceof Error ? e.message : t('common.loadFailed')))
+      .catch((e) => setFromError(e, 'common.loadFailed'))
     // 切换网站语言时不要重新拉取，避免冲掉尚未保存、且已按当前语言展开的编辑。
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user, authLoading, navigate, id])
+  }, [user, authLoading, navigate, id, clearError, setFromError])
+
+  useEffect(() => {
+    if (id !== NEW_SURVEY_ID || createdIdRef.current) return
+    setSurvey((prev) => {
+      if (!prev || !isSurveyDefaultTitle(prev.title)) return prev
+      const nextTitle = t('survey.defaultTitle')
+      if (prev.title === nextTitle) return prev
+      return { ...prev, title: nextTitle }
+    })
+  }, [id, lang, t])
 
   const patchCanonicalQuestion = (index: number, patch: Partial<SurveyQuestion>) => {
     setSurvey((prev) => {
@@ -204,13 +222,14 @@ export default function HostSurveyEditPage() {
   const save = async (e?: FormEvent) => {
     e?.preventDefault()
     if (!user || !id || !survey) return
-    if (!survey.title.trim()) {
-      setError(t('survey.needTitle'))
+    const draftError = surveyDraftErrorKey(survey.title, survey.questions)
+    if (draftError) {
+      setErrorKey(draftError)
       setSaveResult('failure')
       return
     }
     setSaving(true)
-    setError('')
+    clearError()
     setSaveResult(null)
     try {
       const payload = {
@@ -239,7 +258,7 @@ export default function HostSurveyEditPage() {
       setSurvey({ ...saved, questions: hydrateQuestions(saved.questions, labels) })
       setSaveResult('success')
     } catch (err) {
-      setError(err instanceof Error ? err.message : t('common.saveFailed'))
+      setFromError(err, 'survey.saveFailed')
       setSaveResult('failure')
     } finally {
       setSaving(false)

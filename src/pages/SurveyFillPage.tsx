@@ -6,6 +6,7 @@ import { useUiLanguage } from '../context/UiLanguageContext'
 import { api } from '../lib/api'
 import { isRequired, multiMaxSelect, type PublicSurvey, type SurveyAnswer } from '../lib/survey'
 import { localizeSurvey, localizedHydratedQuestions } from '../lib/surveyLocale'
+import { useSurveyMessage } from '../lib/surveyErrors'
 import {
   firstVisibleIndex,
   isAnswerComplete,
@@ -18,7 +19,7 @@ export default function SurveyFillPage() {
   const { id } = useParams()
   const { t, lang } = useUiLanguage()
   const [rawSurvey, setRawSurvey] = useState<PublicSurvey | null>(null)
-  const [error, setError] = useState('')
+  const { text: error, clear: clearError, setKey: setErrorKey, setFromError } = useSurveyMessage()
   const [answers, setAnswers] = useState<Record<string, SurveyAnswer>>({})
   const [history, setHistory] = useState<number[]>([])
   const [index, setIndex] = useState(0)
@@ -42,10 +43,10 @@ export default function SurveyFillPage() {
         const start = firstVisibleIndex(nextQuestions, {})
         setIndex(start < 0 ? 0 : start)
       })
-      .catch((e) => setError(e instanceof Error ? e.message : t('common.loadFailed')))
+      .catch((e) => setFromError(e, 'common.loadFailed'))
     // 只在问卷 id 变化时重新拉取；切换语言时用已下载的各语言文案，避免冲掉填写进度。
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [id])
+  }, [id, setFromError])
 
   const question = questions[index]
   const options = useMemo(
@@ -56,18 +57,18 @@ export default function SurveyFillPage() {
   const setAnswer = (answer: SurveyAnswer) => {
     if (!question) return
     setAnswers((prev) => ({ ...prev, [question.id]: answer }))
-    setError('')
+    clearError()
   }
 
   const submit = async () => {
     if (!id || submitting) return
     setSubmitting(true)
-    setError('')
+    clearError()
     try {
       await api.submitPublicSurvey(id, answers)
       setDone(true)
     } catch (e) {
-      setError(e instanceof Error ? e.message : t('survey.submitFailed'))
+      setFromError(e, 'survey.submitFailed')
     } finally {
       setSubmitting(false)
     }
@@ -77,13 +78,13 @@ export default function SurveyFillPage() {
     if (!question) return
     const current = answers[question.id]
     if (requiredBlocked(question, current, options)) {
-      setError(t('survey.needAnswer'))
+      setErrorKey('survey.needAnswer')
       return
     }
     if (current && question.type === 'multi' && current.kind === 'indexes') {
       const max = multiMaxSelect(question)
       if (current.value.length > max) {
-        setError(t('survey.maxSelectN', { n: max }))
+        setErrorKey('survey.maxSelectN', { n: max })
         return
       }
     }
@@ -94,7 +95,7 @@ export default function SurveyFillPage() {
     }
     setHistory((prev) => [...prev, index])
     setIndex(next)
-    setError('')
+    clearError()
     const upcoming = questions[next]
     if (upcoming?.type === 'order' && !answers[upcoming.id]) {
       const nextOptions = optionsForQuestion(upcoming, answers)
@@ -111,7 +112,7 @@ export default function SurveyFillPage() {
     setHistory((items) => items.slice(0, -1))
     setIndex(prev)
     setDone(false)
-    setError('')
+    clearError()
   }
 
   useEffect(() => {
@@ -172,7 +173,7 @@ export default function SurveyFillPage() {
               answer={answer}
               t={t}
               onChange={setAnswer}
-              onLimit={(max) => setError(t('survey.maxSelectN', { n: max }))}
+              onLimit={(max) => setErrorKey('survey.maxSelectN', { n: max })}
             />
 
             {error && <p className="font-bold text-answer-red">{error}</p>}

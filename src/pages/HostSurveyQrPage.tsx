@@ -5,6 +5,7 @@ import { Logo } from '../components/ui'
 import { useAuth } from '../context/AuthContext'
 import { useUiLanguage } from '../context/UiLanguageContext'
 import { api } from '../lib/api'
+import { useSurveyMessage } from '../lib/surveyErrors'
 import type { RemoteSurvey } from '../lib/survey'
 import { localizeSurvey } from '../lib/surveyLocale'
 
@@ -14,7 +15,7 @@ export default function HostSurveyQrPage() {
   const { user, loading: authLoading } = useAuth()
   const { t, lang } = useUiLanguage()
   const [survey, setSurvey] = useState<RemoteSurvey | null>(null)
-  const [error, setError] = useState('')
+  const { text: error, setFromError } = useSurveyMessage()
 
   useEffect(() => {
     if (authLoading) return
@@ -26,8 +27,8 @@ export default function HostSurveyQrPage() {
     api
       .getSurvey(user.token, id)
       .then(setSurvey)
-      .catch((e) => setError(e instanceof Error ? e.message : t('common.loadFailed')))
-  }, [user, authLoading, navigate, id, t])
+      .catch((e) => setFromError(e, 'common.loadFailed'))
+  }, [user, authLoading, navigate, id, setFromError])
 
   if (authLoading || !user || (!survey && !error)) {
     return (

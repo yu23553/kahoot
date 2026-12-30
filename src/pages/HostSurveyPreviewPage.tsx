@@ -7,6 +7,7 @@ import { useUiLanguage } from '../context/UiLanguageContext'
 import { api } from '../lib/api'
 import { isRequired, multiMaxSelect, type RemoteSurvey, type SurveyAnswer } from '../lib/survey'
 import { localizeSurvey, localizedHydratedQuestions } from '../lib/surveyLocale'
+import { useSurveyMessage } from '../lib/surveyErrors'
 import {
   firstVisibleIndex,
   isAnswerComplete,
@@ -21,7 +22,7 @@ export default function HostSurveyPreviewPage() {
   const { user, loading: authLoading } = useAuth()
   const { t, lang } = useUiLanguage()
   const [rawSurvey, setRawSurvey] = useState<RemoteSurvey | null>(null)
-  const [error, setError] = useState('')
+  const { text: error, clear: clearError, setKey: setErrorKey, setFromError } = useSurveyMessage()
   const [answers, setAnswers] = useState<Record<string, SurveyAnswer>>({})
   const [history, setHistory] = useState<number[]>([])
   const [index, setIndex] = useState(0)
@@ -49,9 +50,10 @@ export default function HostSurveyPreviewPage() {
         const start = firstVisibleIndex(nextQuestions, {})
         setIndex(start < 0 ? 0 : start)
       })
-      .catch((e) => setError(e instanceof Error ? e.message : t('common.loadFailed')))
+      .catch((e) => setFromError(e, 'common.loadFailed'))
+    // 切换网站语言时不要重新拉取，避免冲掉预览中的作答进度。
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user, authLoading, navigate, id])
+  }, [user, authLoading, navigate, id, setFromError])
 
   const question = questions[index]
   const options = useMemo(
@@ -62,20 +64,20 @@ export default function HostSurveyPreviewPage() {
   const setAnswer = (answer: SurveyAnswer) => {
     if (!question) return
     setAnswers((prev) => ({ ...prev, [question.id]: answer }))
-    setError('')
+    clearError()
   }
 
   const goNext = () => {
     if (!question) return
     const current = answers[question.id]
     if (requiredBlocked(question, current, options)) {
-      setError(t('survey.needAnswer'))
+      setErrorKey('survey.needAnswer')
       return
     }
     if (current && question.type === 'multi' && current.kind === 'indexes') {
       const max = multiMaxSelect(question)
       if (current.value.length > max) {
-        setError(t('survey.maxSelectN', { n: max }))
+        setErrorKey('survey.maxSelectN', { n: max })
         return
       }
     }
@@ -86,7 +88,7 @@ export default function HostSurveyPreviewPage() {
     }
     setHistory((prev) => [...prev, index])
     setIndex(next)
-    setError('')
+    clearError()
     const upcoming = questions[next]
     if (upcoming?.type === 'order' && !answers[upcoming.id]) {
       const nextOptions = optionsForQuestion(upcoming, answers)
@@ -103,7 +105,7 @@ export default function HostSurveyPreviewPage() {
     setHistory((items) => items.slice(0, -1))
     setIndex(prev)
     setDone(false)
-    setError('')
+    clearError()
   }
 
   useEffect(() => {
@@ -168,7 +170,7 @@ export default function HostSurveyPreviewPage() {
               answer={answer}
               t={t}
               onChange={setAnswer}
-              onLimit={(max) => setError(t('survey.maxSelectN', { n: max }))}
+              onLimit={(max) => setErrorKey('survey.maxSelectN', { n: max })}
             />
 
             {error && <p className="font-bold text-answer-red">{error}</p>}

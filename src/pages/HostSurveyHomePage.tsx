@@ -4,6 +4,7 @@ import { HostLibraryShell } from '../components/HostLibraryShell'
 import { useAuth } from '../context/AuthContext'
 import { useUiLanguage } from '../context/UiLanguageContext'
 import { api } from '../lib/api'
+import { useSurveyMessage } from '../lib/surveyErrors'
 import { NEW_SURVEY_ID, type RemoteSurvey } from '../lib/survey'
 import { localizeSurvey } from '../lib/surveyLocale'
 
@@ -12,7 +13,7 @@ export default function HostSurveyHomePage() {
   const { user, loading: authLoading } = useAuth()
   const { t, lang } = useUiLanguage()
   const [surveys, setSurveys] = useState<RemoteSurvey[]>([])
-  const [error, setError] = useState('')
+  const { text: error, setFromError } = useSurveyMessage()
 
   useEffect(() => {
     if (authLoading) return
@@ -23,8 +24,8 @@ export default function HostSurveyHomePage() {
     api
       .listSurveys(user.token)
       .then(setSurveys)
-      .catch((e) => setError(e instanceof Error ? e.message : t('common.loadFailed')))
-  }, [user, authLoading, navigate, t])
+      .catch((e) => setFromError(e, 'common.loadFailed'))
+  }, [user, authLoading, navigate, setFromError])
 
   const createSurvey = () => {
     navigate(`/host/survey/${NEW_SURVEY_ID}`)
@@ -32,8 +33,12 @@ export default function HostSurveyHomePage() {
 
   const removeSurvey = async (id: string) => {
     if (!user || !confirm(t('survey.confirmDelete'))) return
-    await api.deleteSurvey(user.token, id)
-    setSurveys((prev) => prev.filter((item) => item.id !== id))
+    try {
+      await api.deleteSurvey(user.token, id)
+      setSurveys((prev) => prev.filter((item) => item.id !== id))
+    } catch (e) {
+      setFromError(e, 'common.error')
+    }
   }
 
   if (authLoading || !user) {
