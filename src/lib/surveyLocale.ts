@@ -1,4 +1,4 @@
-import type { UiLang } from '../i18n/translations'
+import { translate } from '../i18n/translations'
 import {
   hydrateQuestions,
   isSurveyLang,
@@ -8,6 +8,16 @@ import {
   type SurveyLocale,
   type SurveyQuestion,
 } from './survey'
+
+export function surveyScaleLabels(lang: SurveyLang) {
+  return [
+    translate(lang, 'survey.scale1'),
+    translate(lang, 'survey.scale2'),
+    translate(lang, 'survey.scale3'),
+    translate(lang, 'survey.scale4'),
+    translate(lang, 'survey.scale5'),
+  ]
+}
 
 type SurveyLike = Pick<
   RemoteSurvey | PublicSurvey,
@@ -79,7 +89,7 @@ export function localizedHydratedQuestions(
 
 export function writeSurveyField(
   survey: RemoteSurvey,
-  lang: UiLang,
+  lang: SurveyLang,
   field: 'title' | 'intro' | 'closing',
   value: string,
 ): RemoteSurvey {
@@ -94,7 +104,7 @@ export function writeSurveyField(
 
 export function writeQuestionLocale(
   survey: RemoteSurvey,
-  lang: UiLang,
+  lang: SurveyLang,
   questionId: string,
   patch: { text?: string; options?: string[]; rows?: string[]; hint?: string },
 ): RemoteSurvey {
