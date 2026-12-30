@@ -68,7 +68,7 @@ export default function JoinByPinPage() {
   }
 
   return (
-    <div className="bg-kahoot-gradient min-h-dvh px-4 pb-10 pt-16 sm:py-10">
+    <div className="bg-kahoot-gradient min-h-dvh px-4 py-10">
       <div className="mx-auto flex w-full max-w-md flex-col items-center gap-6">
         <Logo />
         <div className="w-full rounded-2xl bg-white p-5 text-kahoot-purple shadow-xl">

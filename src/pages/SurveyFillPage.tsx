@@ -144,7 +144,7 @@ export default function SurveyFillPage() {
   return (
     <div className="bg-kahoot-gradient min-h-dvh px-4 py-6 sm:py-10">
       <div className="mx-auto w-full max-w-3xl space-y-5 sm:space-y-6">
-        <div className="flex items-center justify-between pr-28">
+        <div className="flex items-center justify-between sm:pr-28">
           <Logo size="sm" />
         </div>
 

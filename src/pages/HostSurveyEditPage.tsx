@@ -28,6 +28,48 @@ function scaleLabels(t: (key: string) => string) {
   return [t('survey.scale1'), t('survey.scale2'), t('survey.scale3'), t('survey.scale4'), t('survey.scale5')]
 }
 
+function GrowTextarea({
+  value,
+  onChange,
+  placeholder,
+  className,
+  minRows = 3,
+}: {
+  value: string
+  onChange: (value: string) => void
+  placeholder: string
+  className: string
+  minRows?: number
+}) {
+  const ref = useRef<HTMLTextAreaElement>(null)
+
+  const resize = () => {
+    const el = ref.current
+    if (!el) return
+    el.style.height = 'auto'
+    el.style.height = `${el.scrollHeight}px`
+  }
+
+  useEffect(() => {
+    resize()
+    void document.fonts?.ready.then(resize)
+    window.addEventListener('resize', resize)
+    return () => window.removeEventListener('resize', resize)
+  }, [value])
+
+  return (
+    <textarea
+      ref={ref}
+      value={value}
+      rows={minRows}
+      placeholder={placeholder}
+      onChange={(e) => onChange(e.target.value)}
+      onInput={resize}
+      className={className}
+    />
+  )
+}
+
 function starterQuestions(): SurveyQuestion[] {
   return [emptyChoiceQuestion()]
 }
@@ -287,7 +329,7 @@ export default function HostSurveyEditPage() {
     <div className="bg-kahoot-gradient min-h-dvh px-4 py-6 sm:py-10">
       <div className="mx-auto w-full max-w-3xl space-y-6">
         <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-2 sm:pr-28">
-          <div className="pr-28 sm:pr-0">
+          <div>
             <Logo size="sm" />
           </div>
           <div className="flex flex-wrap gap-x-4 gap-y-2">
@@ -331,19 +373,17 @@ export default function HostSurveyEditPage() {
             placeholder={t('survey.titlePlaceholder')}
             className="w-full rounded-xl bg-white px-4 py-3 text-base font-black text-kahoot-purple outline-none"
           />
-          <textarea
+          <GrowTextarea
             value={intro}
-            onChange={(e) => setSurvey((prev) => (prev ? writeSurveyField(prev, lang, 'intro', e.target.value) : prev))}
+            onChange={(value) => setSurvey((prev) => (prev ? writeSurveyField(prev, lang, 'intro', value) : prev))}
             placeholder={t('survey.introPlaceholder')}
-            rows={3}
-            className="w-full rounded-xl bg-white px-4 py-3 text-base font-bold text-kahoot-purple outline-none sm:text-sm"
+            className="w-full resize-none overflow-hidden rounded-xl bg-white px-4 py-3 text-base font-bold leading-relaxed text-kahoot-purple outline-none sm:text-sm"
           />
-          <textarea
+          <GrowTextarea
             value={closing}
-            onChange={(e) => setSurvey((prev) => (prev ? writeSurveyField(prev, lang, 'closing', e.target.value) : prev))}
+            onChange={(value) => setSurvey((prev) => (prev ? writeSurveyField(prev, lang, 'closing', value) : prev))}
             placeholder={t('survey.closingPlaceholder')}
-            rows={3}
-            className="w-full rounded-xl bg-white px-4 py-3 text-base font-bold text-kahoot-purple outline-none sm:text-sm"
+            className="w-full resize-none overflow-hidden rounded-xl bg-white px-4 py-3 text-base font-bold leading-relaxed text-kahoot-purple outline-none sm:text-sm"
           />
 
           {questions.map((q, qi) => {

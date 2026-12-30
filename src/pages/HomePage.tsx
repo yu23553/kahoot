@@ -94,7 +94,7 @@ export default function HomePage() {
   }
 
   return (
-    <div className="bg-kahoot-gradient min-h-dvh px-4 pb-8 pt-16 sm:py-12">
+    <div className="bg-kahoot-gradient min-h-dvh px-4 py-8 sm:py-12">
       <div className="mx-auto flex w-full max-w-md flex-col items-center gap-8">
         <Logo size="lg" />
         <p className="text-center text-base leading-relaxed text-white sm:text-white/80">{t('home.hint')}</p>

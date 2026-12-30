@@ -37,7 +37,7 @@ export default function HostLoginPage() {
   }
 
   return (
-    <div className="bg-kahoot-gradient min-h-dvh px-4 pb-10 pt-16 sm:py-10">
+    <div className="bg-kahoot-gradient min-h-dvh px-4 py-10">
       <div className="mx-auto w-full max-w-md space-y-6">
         <div className="flex items-center justify-between pr-28">
           <Logo size="sm" />

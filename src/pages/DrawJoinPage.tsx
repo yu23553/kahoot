@@ -375,7 +375,7 @@ export default function DrawJoinPage() {
   const showFullscreen = Boolean(joinedName && snapshot && !closed && !kicked)
 
   return (
-    <div className="bg-kahoot-gradient min-h-dvh px-4 pb-10 pt-16 sm:py-10">
+    <div className="bg-kahoot-gradient min-h-dvh px-4 py-10">
       {showFullscreen && <FullscreenToggle />}
       <div className="mx-auto flex w-full max-w-md flex-col items-center gap-6">
         <Logo />
