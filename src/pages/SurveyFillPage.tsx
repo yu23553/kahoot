@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { Logo } from '../components/ui'
 import { useUiLanguage } from '../context/UiLanguageContext'
 import { api } from '../lib/api'
 import { hydrateQuestions, isRequired, type PublicSurvey, type SurveyAnswer } from '../lib/survey'
+import { useSurveyMessage } from '../lib/surveyErrors'
 import {
   firstVisibleIndex,
   isAnswerComplete,
@@ -15,28 +16,37 @@ import {
 export default function SurveyFillPage() {
   const { id } = useParams()
   const { t } = useUiLanguage()
+  const tRef = useRef(t)
   const [survey, setSurvey] = useState<PublicSurvey | null>(null)
-  const [error, setError] = useState('')
+  const { text: error, clear: clearError, setKey: setErrorKey, setFromError } = useSurveyMessage()
   const [answers, setAnswers] = useState<Record<string, SurveyAnswer>>({})
   const [history, setHistory] = useState<number[]>([])
   const [index, setIndex] = useState(0)
   const [done, setDone] = useState(false)
   const [submitting, setSubmitting] = useState(false)
 
-  const scaleLabels = [t('survey.scale1'), t('survey.scale2'), t('survey.scale3'), t('survey.scale4'), t('survey.scale5')]
+  useEffect(() => {
+    tRef.current = t
+  }, [t])
 
   useEffect(() => {
     if (!id) return
     api
       .getPublicSurvey(id)
       .then((item) => {
-        const questions = hydrateQuestions(item.questions, scaleLabels)
+        const questions = hydrateQuestions(item.questions, [
+          tRef.current('survey.scale1'),
+          tRef.current('survey.scale2'),
+          tRef.current('survey.scale3'),
+          tRef.current('survey.scale4'),
+          tRef.current('survey.scale5'),
+        ])
         setSurvey({ ...item, questions })
         const start = firstVisibleIndex(questions, {})
         setIndex(start < 0 ? 0 : start)
       })
-      .catch((e) => setError(e instanceof Error ? e.message : t('common.loadFailed')))
-  }, [id, t])
+      .catch((e) => setFromError(e, 'common.loadFailed'))
+  }, [id, setFromError])
 
   const questions = survey?.questions ?? []
   const question = questions[index]
@@ -48,18 +58,18 @@ export default function SurveyFillPage() {
   const setAnswer = (answer: SurveyAnswer) => {
     if (!question) return
     setAnswers((prev) => ({ ...prev, [question.id]: answer }))
-    setError('')
+    clearError()
   }
 
   const submit = async () => {
     if (!id || submitting) return
     setSubmitting(true)
-    setError('')
+    clearError()
     try {
       await api.submitPublicSurvey(id, answers)
       setDone(true)
     } catch (e) {
-      setError(e instanceof Error ? e.message : t('survey.submitFailed'))
+      setFromError(e, 'survey.submitFailed')
     } finally {
       setSubmitting(false)
     }
@@ -69,13 +79,13 @@ export default function SurveyFillPage() {
     if (!question) return
     const current = answers[question.id]
     if (requiredBlocked(question, current, options)) {
-      setError(t('survey.needAnswer'))
+      setErrorKey('survey.needAnswer')
       return
     }
     if (current && question.type === 'multi' && current.kind === 'indexes') {
       const max = question.maxSelect === 3 ? 3 : 2
       if (current.value.length > max) {
-        setError(t('survey.maxSelectN', { n: max }))
+        setErrorKey('survey.maxSelectN', { n: max })
         return
       }
     }
@@ -86,7 +96,7 @@ export default function SurveyFillPage() {
     }
     setHistory((prev) => [...prev, index])
     setIndex(next)
-    setError('')
+    clearError()
     const upcoming = questions[next]
     if (upcoming?.type === 'order' && !answers[upcoming.id]) {
       const nextOptions = optionsForQuestion(upcoming, answers)
@@ -103,7 +113,7 @@ export default function SurveyFillPage() {
     setHistory((items) => items.slice(0, -1))
     setIndex(prev)
     setDone(false)
-    setError('')
+    clearError()
   }
 
   useEffect(() => {
@@ -191,7 +201,7 @@ export default function SurveyFillPage() {
                         onChange={() => {
                           const next = checked ? selected.filter((item) => item !== oi) : [...selected, oi]
                           if (next.length > max) {
-                            setError(t('survey.maxSelectN', { n: max }))
+                            setErrorKey('survey.maxSelectN', { n: max })
                             return
                           }
                           setAnswer({ kind: 'indexes', value: next })

@@ -153,7 +153,7 @@ export function SurveyQrInvite({ surveyId, title }: Props) {
           >
             {joinInfo!.ips.map((ip) => (
               <option key={ip.address} value={ip.address}>
-                {ip.address}（{ip.name}）
+                {ip.address} ({ip.name})
               </option>
             ))}
           </select>
