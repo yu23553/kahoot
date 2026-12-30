@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { SurveyQuestionBody } from '../components/SurveyQuestionBody'
 import { Logo } from '../components/ui'
@@ -60,6 +60,10 @@ export default function HostSurveyPreviewPage() {
     () => (question ? optionsForQuestion(question, answers) : []),
     [question, answers],
   )
+
+  useLayoutEffect(() => {
+    window.scrollTo(0, 0)
+  }, [index, done])
 
   const setAnswer = (answer: SurveyAnswer) => {
     if (!question) return
@@ -165,6 +169,7 @@ export default function HostSurveyPreviewPage() {
               </span>
             </div>
             <SurveyQuestionBody
+              key={question.id}
               question={question}
               options={options}
               answer={answer}
