@@ -1,11 +1,13 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useState } from 'react'
 import { useParams } from 'react-router-dom'
+import { SurveyLanguageSwitcher } from '../components/SurveyLanguageSwitcher'
 import { SurveyQuestionBody } from '../components/SurveyQuestionBody'
 import { Logo } from '../components/ui'
+import { useSurveyLanguage } from '../context/SurveyLanguageContext'
 import { useUiLanguage } from '../context/UiLanguageContext'
 import { api } from '../lib/api'
 import { isRequired, multiMaxSelect, type PublicSurvey, type SurveyAnswer } from '../lib/survey'
-import { localizeSurvey, localizedHydratedQuestions } from '../lib/surveyLocale'
+import { localizeSurvey, localizedHydratedQuestions, surveyScaleLabels } from '../lib/surveyLocale'
 import { useSurveyMessage } from '../lib/surveyErrors'
 import {
   firstVisibleIndex,
@@ -17,7 +19,8 @@ import {
 
 export default function SurveyFillPage() {
   const { id } = useParams()
-  const { t, lang } = useUiLanguage()
+  const { t } = useUiLanguage()
+  const { lang } = useSurveyLanguage()
   const [rawSurvey, setRawSurvey] = useState<PublicSurvey | null>(null)
   const { text: error, clear: clearError, setKey: setErrorKey, setFromError } = useSurveyMessage()
   const [answers, setAnswers] = useState<Record<string, SurveyAnswer>>({})
@@ -26,7 +29,7 @@ export default function SurveyFillPage() {
   const [done, setDone] = useState(false)
   const [submitting, setSubmitting] = useState(false)
 
-  const scaleLabels = [t('survey.scale1'), t('survey.scale2'), t('survey.scale3'), t('survey.scale4'), t('survey.scale5')]
+  const scaleLabels = surveyScaleLabels(lang)
   const survey = useMemo(() => (rawSurvey ? localizeSurvey(rawSurvey, lang) : null), [rawSurvey, lang])
   const questions = useMemo(
     () => (rawSurvey ? localizedHydratedQuestions(rawSurvey, lang, scaleLabels) : []),
@@ -44,7 +47,7 @@ export default function SurveyFillPage() {
         setIndex(start < 0 ? 0 : start)
       })
       .catch((e) => setFromError(e, 'common.loadFailed'))
-    // 只在问卷 id 变化时重新拉取；切换语言时用已下载的各语言文案，避免冲掉填写进度。
+    // 只在问卷 id 变化时重新拉取；切换问卷语言时用已下载的各语言文案，避免冲掉填写进度。
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id, setFromError])
 
@@ -53,6 +56,10 @@ export default function SurveyFillPage() {
     () => (question ? optionsForQuestion(question, answers) : []),
     [question, answers],
   )
+
+  useLayoutEffect(() => {
+    window.scrollTo(0, 0)
+  }, [index, done])
 
   const setAnswer = (answer: SurveyAnswer) => {
     if (!question) return
@@ -156,6 +163,7 @@ export default function SurveyFillPage() {
             </p>
           )}
           <p className="mt-2 text-base leading-relaxed text-white/95 sm:mt-1 sm:text-sm sm:text-white/70">{t('survey.fillHintPublic')}</p>
+          <SurveyLanguageSwitcher className="mt-4" />
         </div>
 
         {done ? (
@@ -172,6 +180,7 @@ export default function SurveyFillPage() {
               </span>
             </div>
             <SurveyQuestionBody
+              key={question.id}
               question={question}
               options={options}
               answer={answer}
