@@ -2,6 +2,7 @@ type TFn = (key: string, params?: Record<string, string | number>) => string
 
 export type SurveyQrPosterContent = {
   title: string
+  intro?: string
   fillUrl: string
   qrSvg: SVGSVGElement
   t: TFn
@@ -140,11 +141,15 @@ export async function renderSurveyQrPoster(content: SurveyQrPosterContent) {
   const titleLines = wrapText(measure, title, CONTENT_WIDTH)
   measure.font = `600 18px ${FONT}`
   const urlLines = wrapText(measure, content.fillUrl, CONTENT_WIDTH)
+  const intro = content.intro?.trim() ?? ''
+  measure.font = `700 22px ${FONT}`
+  const introLines = intro ? wrapText(measure, intro, CONTENT_WIDTH) : []
 
   const scanHeight = scanLines.length * 32
   const titleHeight = titleLines.length * 48
   const urlHeight = urlLines.length * 28
-  const blockHeight = scanHeight + 18 + titleHeight + 36 + QR_SIZE + 28 + urlHeight
+  const introHeight = introLines.length ? 28 + introLines.length * 32 : 0
+  const blockHeight = scanHeight + 18 + titleHeight + 36 + QR_SIZE + 28 + introHeight + urlHeight
   const cardH = Math.max(920, blockHeight + 112)
   const pageHeight = cardH + CARD_Y * 2
 
@@ -188,6 +193,15 @@ export async function renderSurveyQrPoster(content: SurveyQrPosterContent) {
   ctx.drawImage(qrImage, qrX, y, QR_SIZE, QR_SIZE)
 
   y += QR_SIZE + 28
+  if (introLines.length) {
+    ctx.fillStyle = INK
+    ctx.font = `700 22px ${FONT}`
+    for (const line of introLines) {
+      ctx.fillText(line, PAGE_WIDTH / 2, y)
+      y += 32
+    }
+    y += 28
+  }
   ctx.fillStyle = MUTED
   ctx.font = `600 18px ${FONT}`
   for (const line of urlLines) {

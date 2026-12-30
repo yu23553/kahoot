@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { UiLanguageSwitcher } from './UiLanguageSwitcher'
 import { useUiLanguage } from '../context/UiLanguageContext'
 import type { QuestionType } from '../types'
 
@@ -117,7 +118,10 @@ export function QuestionIntro({
     showQuestionPreview && Boolean(questionText) && (!holdType || elapsedByProgress >= INTRO_REVEAL_MS)
 
   return (
-    <div className="bg-kahoot-gradient flex min-h-dvh flex-col items-center justify-center gap-6 px-4 py-8 text-center sm:gap-8">
+    <div className="bg-kahoot-gradient relative flex min-h-dvh flex-col items-center justify-center gap-6 px-4 py-8 text-center sm:gap-8">
+      <div className="absolute right-4 top-3 sm:hidden">
+        <UiLanguageSwitcher />
+      </div>
       <p className="text-sm font-bold uppercase tracking-[0.25em] text-white/55">
         {t('intro.question', { n: index + 1, total })}
       </p>

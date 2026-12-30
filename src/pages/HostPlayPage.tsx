@@ -5,7 +5,8 @@ import { HostCloseControl } from '../components/HostCloseControl'
 import { HostRoomAuthGate } from '../components/HostRoomAuthGate'
 import { QuestionIntro } from '../components/QuestionIntro'
 import { RoundStatsPanel } from '../components/RoundStatsPanel'
-import { AnswerShape, CountdownRing, Logo } from '../components/ui'
+import { BrandHeader, StatusScreen } from '../components/BrandHeader'
+import { AnswerShape, CountdownRing } from '../components/ui'
 import { useGame } from '../context/GameContext'
 import { useUiLanguage } from '../context/UiLanguageContext'
 import { ANSWER_COLORS } from '../data/mock'
@@ -70,9 +71,9 @@ export default function HostPlayPage() {
 
   if (phase === 'stats' && roundStats) {
     return withExit(
-      <div className="bg-kahoot-gradient min-h-dvh px-4 py-6">
-        <div className="mx-auto mb-4 flex max-w-4xl items-center justify-between pr-28">
-          <Logo size="sm" />
+      <div className="bg-kahoot-gradient min-h-dvh px-4 py-6 pt-16">
+        <div className="mx-auto mb-4 flex max-w-4xl items-center justify-between gap-3 sm:pr-28">
+          <BrandHeader className="min-w-0 flex-1" />
           <span className="rounded-lg bg-white/15 px-3 py-1 text-sm font-bold text-white">
             PIN {pin}
           </span>
@@ -90,19 +91,19 @@ export default function HostPlayPage() {
 
   if (!currentQuestion) {
     return withExit(
-      <div className="bg-kahoot-gradient flex min-h-dvh flex-col items-center justify-center gap-3 text-white">
+      <StatusScreen>
         <p>{reconnecting || !connected ? t('common.reconnect') : t('host.waitingQuestion')}</p>
-      </div>,
+      </StatusScreen>,
     )
   }
 
   const type = currentQuestion.type || 'choice'
 
   return withExit(
-    <div className="bg-kahoot-gradient min-h-dvh px-4 py-4 sm:py-6">
+    <div className="bg-kahoot-gradient min-h-dvh px-4 py-4 pt-16 sm:py-6">
       <div className="mx-auto flex w-full max-w-5xl flex-col gap-4">
-        <header className="flex flex-wrap items-center justify-between gap-3 pr-28">
-          <Logo size="sm" />
+        <header className="flex flex-wrap items-center justify-between gap-3 sm:pr-28">
+          <BrandHeader className="min-w-0 flex-1" />
           <div className="rounded-lg bg-white/15 px-3 py-1.5 text-sm font-bold text-white">
             {t('host.meta', {
               pin: pin || '',

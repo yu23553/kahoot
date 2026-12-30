@@ -3,9 +3,11 @@ import { useNavigate } from 'react-router-dom'
 import { FullscreenToggle } from '../components/FullscreenToggle'
 import { QuestionIntro } from '../components/QuestionIntro'
 import { RoomClosedNotice } from '../components/RoomClosedNotice'
+import { BrandHeader, StatusScreen } from '../components/BrandHeader'
 import { QuizLanguageSwitcher } from '../components/QuizLanguageSwitcher'
 import { RoundStatsPanel } from '../components/RoundStatsPanel'
-import { AnswerShape, CountdownRing, Logo } from '../components/ui'
+import { AnswerShape, CountdownRing } from '../components/ui'
+import { UiLanguageSwitcher } from '../components/UiLanguageSwitcher'
 import { useGame } from '../context/GameContext'
 import { useUiLanguage } from '../context/UiLanguageContext'
 import { ANSWER_COLORS } from '../data/mock'
@@ -109,7 +111,7 @@ export default function PlayerPlayPage() {
   if (waitingLobby) {
     return (
       <div className="bg-kahoot-gradient flex min-h-dvh flex-col items-center justify-center gap-4 px-4 text-center">
-        <Logo />
+        <BrandHeader centered />
         <div className="rounded-2xl bg-white px-6 py-5 text-kahoot-purple shadow-xl">
           <p className="text-base font-bold text-kahoot-purple/80 sm:text-sm sm:text-kahoot-purple/60">{t('player.joined')}</p>
           <p className="font-display text-4xl font-black tracking-widest">{pin}</p>
@@ -146,6 +148,9 @@ export default function PlayerPlayPage() {
   if (phase === 'stats' && roundStats) {
     return withPlayFullscreen(
       <div className="bg-kahoot-gradient min-h-dvh px-4 py-6">
+        <div className="mb-3 flex justify-end sm:hidden">
+          <UiLanguageSwitcher />
+        </div>
         <QuizLanguageSwitcher
           languages={roomLanguages}
           value={myLanguage}
@@ -165,15 +170,18 @@ export default function PlayerPlayPage() {
 
   if (!currentQuestion) {
     return withPlayFullscreen(
-      <div className="bg-kahoot-gradient flex min-h-dvh items-center justify-center text-white">
+      <StatusScreen>
         {reconnecting || !connected ? t('common.reconnect') : t('common.loading')}
-      </div>,
+      </StatusScreen>,
     )
   }
 
   if (myAnswer !== null && phase === 'question') {
     return withPlayFullscreen(
-      <div className="bg-kahoot-gradient flex min-h-dvh flex-col items-center justify-center gap-4 px-4 text-center">
+      <div className="bg-kahoot-gradient relative flex min-h-dvh flex-col items-center justify-center gap-4 px-4 text-center">
+        <div className="absolute right-4 top-3 sm:hidden">
+          <UiLanguageSwitcher />
+        </div>
         <div className="h-2 w-full max-w-sm overflow-hidden rounded-full bg-white/15">
           <div
             className="h-full rounded-full bg-white transition-[width] duration-1000 linear"
@@ -227,7 +235,7 @@ export default function PlayerPlayPage() {
 
   return withPlayFullscreen(
     <div className="flex min-h-dvh flex-col bg-[#1b0a3a]">
-      <header className="flex items-center justify-between gap-2 bg-kahoot-purple px-4 py-3 pr-28">
+      <header className="flex items-center justify-between gap-2 bg-kahoot-purple px-4 py-3 sm:pr-28">
         <div className="text-base font-bold text-white sm:text-sm sm:text-white/80">
           {t('player.header', {
             n: currentQuestionIndex + 1,
@@ -236,7 +244,12 @@ export default function PlayerPlayPage() {
           })}
         </div>
         <div className="truncate text-sm font-bold text-white/95 sm:text-xs sm:text-white/70">{me?.nickname}</div>
-        <CountdownRing timeLeft={timeLeft} total={currentQuestion.timeLimit} size={56} />
+        <div className="flex items-center gap-2">
+          <div className="sm:hidden">
+            <UiLanguageSwitcher />
+          </div>
+          <CountdownRing timeLeft={timeLeft} total={currentQuestion.timeLimit} size={56} />
+        </div>
       </header>
 
       <div className="h-1.5 bg-white/10">

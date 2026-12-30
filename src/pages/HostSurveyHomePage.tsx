@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { StatusScreen } from '../components/BrandHeader'
 import { HostLibraryShell } from '../components/HostLibraryShell'
 import { SurveyLanguageSwitcher } from '../components/SurveyLanguageSwitcher'
 import { useAuth } from '../context/AuthContext'
@@ -45,11 +46,7 @@ export default function HostSurveyHomePage() {
   }
 
   if (authLoading || !user) {
-    return (
-      <div className="bg-kahoot-gradient flex min-h-dvh items-center justify-center text-white">
-        {t('common.loading')}
-      </div>
-    )
+    return <StatusScreen>{t('common.loading')}</StatusScreen>
   }
 
   return (

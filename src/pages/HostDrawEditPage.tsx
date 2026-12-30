@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { SaveResultDialog } from '../components/SaveResultDialog'
-import { Logo } from '../components/ui'
+import { BrandHeader, StatusScreen } from '../components/BrandHeader'
 import { useAuth } from '../context/AuthContext'
 import { useUiLanguage } from '../context/UiLanguageContext'
 import { api } from '../lib/api'
@@ -166,26 +166,18 @@ export default function HostDrawEditPage() {
   }
 
   if (authLoading || !user || (!list && !error)) {
-    return (
-      <div className="bg-kahoot-gradient flex min-h-dvh items-center justify-center text-white">
-        {error || t('common.loading')}
-      </div>
-    )
+    return <StatusScreen>{error || t('common.loading')}</StatusScreen>
   }
 
   if (!list) {
-    return (
-      <div className="bg-kahoot-gradient flex min-h-dvh items-center justify-center text-white">
-        {error || t('common.loadFailed')}
-      </div>
-    )
+    return <StatusScreen>{error || t('common.loadFailed')}</StatusScreen>
   }
 
   return (
     <div className="bg-kahoot-gradient min-h-dvh px-4 py-6 sm:py-10">
       <div className="mx-auto w-full max-w-3xl space-y-6">
-        <div className="flex flex-col gap-2 pr-28 sm:flex-row sm:items-center sm:justify-between">
-          <Logo size="sm" />
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:pr-28">
+          <BrandHeader />
           <Link to="/host/draw" className="inline-flex min-h-11 items-center text-base font-bold text-white hover:text-white sm:min-h-0 sm:text-sm sm:text-white/80">
             {t('draw.backDrawHome')}
           </Link>

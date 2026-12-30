@@ -1,5 +1,6 @@
 import { useEffect, type ReactNode } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
+import { StatusScreen } from './BrandHeader'
 import { useAuth } from '../context/AuthContext'
 import { useUiLanguage } from '../context/UiLanguageContext'
 import { hostLoginPath } from '../lib/hostSession'
@@ -16,11 +17,7 @@ export function HostRoomAuthGate({ children }: { children: ReactNode }) {
   }, [loading, location.pathname, navigate, user])
 
   if (loading || !user) {
-    return (
-      <div className="bg-kahoot-gradient flex min-h-dvh items-center justify-center text-white">
-        {t('common.loading')}
-      </div>
-    )
+    return <StatusScreen>{t('common.loading')}</StatusScreen>
   }
 
   return children

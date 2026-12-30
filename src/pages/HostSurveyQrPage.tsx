@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
+import { BrandHeader, StatusScreen } from '../components/BrandHeader'
 import { SurveyLanguageSwitcher } from '../components/SurveyLanguageSwitcher'
 import { SurveyQrInvite } from '../components/SurveyQrInvite'
-import { Logo } from '../components/ui'
 import { useAuth } from '../context/AuthContext'
 import { useSurveyLanguage } from '../context/SurveyLanguageContext'
 import { useUiLanguage } from '../context/UiLanguageContext'
@@ -34,19 +34,11 @@ export default function HostSurveyQrPage() {
   }, [user, authLoading, navigate, id, setFromError])
 
   if (authLoading || !user || (!survey && !error)) {
-    return (
-      <div className="bg-kahoot-gradient flex min-h-dvh items-center justify-center text-white">
-        {error || t('common.loading')}
-      </div>
-    )
+    return <StatusScreen>{error || t('common.loading')}</StatusScreen>
   }
 
   if (!survey) {
-    return (
-      <div className="bg-kahoot-gradient flex min-h-dvh items-center justify-center text-white">
-        {error || t('common.loadFailed')}
-      </div>
-    )
+    return <StatusScreen>{error || t('common.loadFailed')}</StatusScreen>
   }
 
   const localized = localizeSurvey(survey, lang)
@@ -54,8 +46,8 @@ export default function HostSurveyQrPage() {
   return (
     <div className="bg-kahoot-gradient min-h-dvh px-4 py-6 sm:py-10">
       <div className="mx-auto w-full max-w-xl space-y-5 sm:space-y-6">
-        <div className="flex flex-col gap-2 pr-28 sm:flex-row sm:items-center sm:justify-between">
-          <Logo size="sm" />
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:pr-28">
+          <BrandHeader />
           <Link to="/host/survey" className="inline-flex min-h-11 items-center text-base font-bold text-white hover:text-white sm:min-h-0 sm:text-sm sm:text-white/80">
             {t('survey.backHome')}
           </Link>
@@ -64,7 +56,7 @@ export default function HostSurveyQrPage() {
           <h1 className="font-display text-[1.65rem] font-black leading-snug text-white sm:text-3xl">{t('survey.qrTitle')}</h1>
         </div>
         <SurveyLanguageSwitcher />
-        <SurveyQrInvite surveyId={survey.id} title={localized.title} />
+        <SurveyQrInvite surveyId={survey.id} title={localized.title} intro={localized.intro} />
         <div className="flex flex-wrap gap-3 sm:gap-2">
           <Link
             to={`/host/survey/${survey.id}`}
